@@ -14,6 +14,8 @@ PUBLIC_FILES = {
     "index.html",
     "styles.css",
     "app.js",
+    "native-save.js",
+    "www/native-save.js",
     "audio-processing.js",
     "audio-worker.mjs",
     "audio-alignment.mjs",
@@ -37,12 +39,18 @@ class VoiceForgeHandler(SimpleHTTPRequestHandler):
         return path in PUBLIC_FILES or path == ""
 
     def do_GET(self):
+        requested = unquote(urlsplit(self.path).path).lstrip("/")
+        if requested == "native-save.js":
+            self.path = "/www/native-save.js"
         if not self._is_public_asset():
             self.send_error(404, "Not found")
             return
         super().do_GET()
 
     def do_HEAD(self):
+        requested = unquote(urlsplit(self.path).path).lstrip("/")
+        if requested == "native-save.js":
+            self.path = "/www/native-save.js"
         if not self._is_public_asset():
             self.send_error(404, "Not found")
             return

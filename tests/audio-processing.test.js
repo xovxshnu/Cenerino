@@ -2,8 +2,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Audio = require('../audio-processing.js');
 const Live = require('../realtime-processor.js');
+const NativeSave = require('../native-save-core.cjs');
 const Alignment = import('../audio-alignment.mjs');
 const sr = 16000;
+test('native save base64 helper strips the FileReader data URL prefix',async()=>{class MockFileReader{readAsDataURL(){this.result='data:audio/wav;base64,QUJDRA==';queueMicrotask(()=>this.onload())}}const encoded=await NativeSave.blobToBase64(new Blob(['ABCD']),MockFileReader);assert.equal(encoded,'QUJDRA==')});
+test('native save filename deduplication adds a timestamp before the extension',()=>{assert.equal(NativeSave.deduplicateFileName('take.wav',false,1700000000123),'take.wav');assert.equal(NativeSave.deduplicateFileName('take.wav',true,1700000000123),'take-1700000000123.wav');assert.equal(NativeSave.deduplicateFileName('take',true,1700000000123),'take-1700000000123')});
 function sine(freq, seconds, amp=.1, rate=sr){return Float32Array.from({length:Math.round(seconds*rate)},(_,i)=>amp*Math.sin(2*Math.PI*freq*i/rate))}
 function speech(seconds=2,amp=.02,rate=sr){const x=new Float32Array(Math.round(seconds*rate));for(let i=0;i<x.length;i++){const t=i/rate,phrase=t%1.2;if(phrase<.78){const env=.6+.4*Math.sin(2*Math.PI*3.1*t)**2;x[i]=amp*env*(Math.sin(2*Math.PI*145*t)+.5*Math.sin(2*Math.PI*290*t)+.25*Math.sin(2*Math.PI*435*t))}}return x}
 function rms(x,a=0,b=x.length){let s=0;for(let i=a;i<b;i++)s+=x[i]*x[i];return Math.sqrt(s/Math.max(1,b-a))}
