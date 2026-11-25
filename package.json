@@ -1,0 +1,19 @@
+{
+  "name": "voiceforge-audio-mvp",
+  "version": "1.2.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node tests/audio-processing.test.js",
+    "build:www": "node scripts/build-www.js",
+    "android:sync": "npm run build:www && cap sync android",
+    "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.0",
+    "@capacitor/core": "^8.6.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.0"
+  }
+}

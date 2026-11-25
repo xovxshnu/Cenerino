@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Serve only VoiceForge's browser assets on loopback for local use."""
+from __future__ import annotations
+
+import argparse
+import errno
+import os
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parent
+PUBLIC_FILES = {
+    "index.html",
+    "styles.css",
+    "app.js",
+    "audio-processing.js",
+    "audio-worker.mjs",
+    "audio-alignment.mjs",
+    "realtime-processor.js",
+    "realtime-worklet.js",
+    "realtime-worker.mjs",
+    "vendor/gtcrn/index.mjs",
+    "vendor/gtcrn/gtcrn.wasm",
+    "vendor/gtcrn/LICENSE",
+    "vendor/gtcrn/NOTICE.txt",
+    "favicon.svg",
+}
+
+
+class VoiceForgeHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(ROOT), **kwargs)
+
+    def _is_public_asset(self) -> bool:
+        path = unquote(urlsplit(self.path).path).lstrip("/")
+        return path in PUBLIC_FILES or path == ""
+
+    def do_GET(self):
+        if not self._is_public_asset():
+            self.send_error(404, "Not found")
+            return
+        super().do_GET()
+
+    def do_HEAD(self):
+        if not self._is_public_asset():
+            self.send_error(404, "Not found")
+            return
+        super().do_HEAD()
+
+    def log_message(self, format, *args):
+        print(f"[VoiceForge] {self.address_string()} - {format % args}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Run VoiceForge on localhost")
+    parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
+    parser.add_argument("--port-attempts", type=int, default=20)
+    args = parser.parse_args()
+    if not 1 <= args.port <= 65535:
+        parser.error("--port must be between 1 and 65535")
+    if args.port_attempts < 1:
+        parser.error("--port-attempts must be at least 1")
+
+    server = None
+    selected_port = None
+    for port in range(args.port, min(args.port + args.port_attempts, 65536)):
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", port), VoiceForgeHandler)
+            selected_port = port
+            break
+        except OSError as error:
+            if error.errno != errno.EADDRINUSE:
+                raise
+
+    if server is None:
+        raise SystemExit(
+            f"Could not find a free localhost port in {args.port}-"
+            f"{min(args.port + args.port_attempts - 1, 65535)}. "
+            "Stop another server or set PORT to a free port."
+        )
+
+    server.daemon_threads = True
+    print(f"VoiceForge is running at http://127.0.0.1:{selected_port}", flush=True)
+    print("This server is bound to this computer only. Press Ctrl+C to stop.", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopping VoiceForge server…", flush=True)
+    finally:
+        server.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

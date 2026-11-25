@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101210" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <title>VoiceForge — Voice Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <aside id="fileOriginNotice" class="file-origin-notice hidden" role="alert">
+      VoiceForge needs to run through its local server for audio enhancement. Start VoiceForge using run.sh.
+      <span>Then open the localhost URL printed by the launcher.</span>
+    </aside>
+    <header class="topbar"><a class="brand" href="#"><span class="brand-mark">◖</span> voiceforge</a><span class="local-badge"><i></i> SAVED ON DEVICE</span></header>
+    <section class="hero"><div class="eyebrow">YOUR PERSONAL VOICE STUDIO</div><h1>Sound like<br/><em>your best self.</em></h1><p>Record or import a clip. Clean it up, compare, and share it wherever you need.</p></section>
+    <section class="record-card">
+      <div class="card-head"><div><div class="section-label">NEW RECORDING</div><div class="card-title" id="recordTitle">Ready when you are</div></div><div class="mic-icon">♩</div></div>
+      <div class="meter" id="meter"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="record-controls"><div class="timer" id="timer">00:00</div><button class="record-button" id="recordBtn" aria-label="Start recording"><span></span></button><div class="record-hint" id="recordHint">TAP TO RECORD</div></div>
+      <div class="record-foot"><span>🎙 Built-in mic</span><span>16-bit WAV export</span></div>
+    </section>
+    <div class="or-row"><span></span> OR START WITH A FILE <span></span></div>
+    <label class="import-button">＋ &nbsp; Import audio file<input id="fileInput" type="file" accept="audio/*" hidden /></label>
+    <section class="record-card live-card">
+      <div class="section-label">LIVE VOICE ENHANCEMENT</div>
+      <p>Monitor your microphone with on-device speech cleanup.</p>
+      <div class="preset-row"><button class="preset live-preset active" data-live-preset="studio"><b>Studio</b></button><button class="preset live-preset" data-live-preset="natural"><b>Natural</b></button><button class="preset live-preset" data-live-preset="maximum"><b>Maximum</b></button></div>
+      <small class="live-path-note">Natural uses a 16 kHz path (lower CPU, less high-frequency detail).</small>
+      <label class="live-bypass"><input id="liveBypass" type="checkbox" /> Bypass enhancement</label>
+      <button class="enhance-button" id="liveStart">Start live monitor</button>
+      <div id="liveStatus" class="live-status" role="status">Ready</div>
+      <button class="save-button live-resume hidden" id="liveResume">Resume enhancement</button>
+      <div class="live-meter-pair"><label>Input <meter id="liveInputMeter" min="0" max="0.5" value="0"></meter></label><label>Output <meter id="liveOutputMeter" min="0" max="0.5" value="0"></meter></label></div>
+      <button class="save-button live-export" id="liveExportStats">Export stats</button>
+      <div id="liveWarning" class="live-warning" aria-live="polite"></div>
+    </section>
+    <section class="session hidden" id="session">
+      <div class="section-label">YOUR SESSION</div><div class="file-line"><div class="file-icon">♫</div><div class="file-meta"><div class="file-name" id="fileName">Recording</div><div class="file-sub" id="fileSub">Original audio · 00:00</div></div><button class="icon-button" id="removeBtn" aria-label="Remove clip">×</button></div>
+      <button class="save-button original-save-button" id="saveOriginalBtn">↓ &nbsp; Download original</button>
+      <div class="preset-picker"><div class="section-label">ENHANCEMENT PRESET</div><div class="preset-row"><button class="preset active" data-preset="studio"><b>Studio</b><small>Balanced</small></button><button class="preset" data-preset="natural"><b>Natural</b><small>Gentle</small></button><button class="preset" data-preset="maximum"><b>Maximum</b><small>Stronger cleanup</small></button></div></div>
+      <button class="enhance-button" id="enhanceBtn"><span>✦</span> Enhance voice <span class="arrow">→</span></button>
+      <div class="processing hidden" id="processing"><div class="spinner"></div><div><b id="processingTitle">Cleaning background noise</b><small id="processingDetail">Local processing · your audio stays on device</small></div></div>
+      <div class="results hidden" id="results">
+        <div class="result-head"><span class="section-label">LISTEN & COMPARE</span><span class="ready-tag">● READY</span></div>
+        <div class="compare-row"><button class="play-card" data-version="original"><span class="play-icon">▶</span><span><b>Original</b><small id="originalDuration">Unprocessed</small></span></button><button class="play-card enhanced active" data-version="enhanced"><span class="play-icon">▶</span><span><b>Enhanced</b><small id="enhancedDuration">Voice cleaned</small></span></button></div>
+        <div class="current-file" id="currentFile"><span>▶</span> Playing enhanced version</div>
+        <div class="download-row"><button class="save-button" id="saveBtn">↓ &nbsp; Enhanced WAV</button><button class="share-button" id="shareBtn">Share ↗</button></div>
+        <p class="share-note">The enhanced version downloads as WAV. Share it to Drive or open Google Drive and tap + → Upload.</p>
+        <details class="diagnostics"><summary>Audio diagnostics</summary><pre id="diagnosticsText"></pre></details>
+      </div>
+    </section>
+    <footer><span>Private by design. Audio stays on your device.</span><span class="footer-brand">VOICEFORGE · MVP</span></footer>
+  </main>
+  <audio id="player" hidden></audio>
+  <script src="audio-processing.js"></script>
+  <script src="realtime-processor.js"></script>
+  <script src="app.js"></script>
+</body></html>

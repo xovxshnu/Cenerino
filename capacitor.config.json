@@ -1,0 +1,7 @@
+{
+  "appId": "com.voiceforge.app",
+  "appName": "VoiceForge",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": { "allowMixedContent": false }
+}

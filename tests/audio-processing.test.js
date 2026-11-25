@@ -1,0 +1,81 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Audio = require('../audio-processing.js');
+const Live = require('../realtime-processor.js');
+const Alignment = import('../audio-alignment.mjs');
+const sr = 16000;
+function sine(freq, seconds, amp=.1, rate=sr){return Float32Array.from({length:Math.round(seconds*rate)},(_,i)=>amp*Math.sin(2*Math.PI*freq*i/rate))}
+function speech(seconds=2,amp=.02,rate=sr){const x=new Float32Array(Math.round(seconds*rate));for(let i=0;i<x.length;i++){const t=i/rate,phrase=t%1.2;if(phrase<.78){const env=.6+.4*Math.sin(2*Math.PI*3.1*t)**2;x[i]=amp*env*(Math.sin(2*Math.PI*145*t)+.5*Math.sin(2*Math.PI*290*t)+.25*Math.sin(2*Math.PI*435*t))}}return x}
+function rms(x,a=0,b=x.length){let s=0;for(let i=a;i<b;i++)s+=x[i]*x[i];return Math.sqrt(s/Math.max(1,b-a))}
+function noiseMix(withHorn=false,seconds=3){const n=Math.round(sr*seconds),voice=speech(seconds,.12),mix=new Float32Array(n);let seed=42;const random=()=>{seed=seed*16807%2147483647;return seed/1073741823-1};for(let i=0;i<n;i++){const t=i/sr;mix[i]=voice[i]+.018*Math.sin(2*Math.PI*120*t)+.008*random()+(withHorn&&t>1.25&&t<1.55?.06*Math.sin(2*Math.PI*550*t):0)}return mix}
+test('quiet speech is brought toward -16 LUFS without unbounded gain',()=>{const x=speech(2,.018),r=Audio.process({sampleRate:sr,channels:[x]});assert.ok(r.output[0].lufs>-18&&r.output[0].lufs<-14,`output ${r.output[0].lufs}`);assert.ok(r.appliedGainDb<=Audio.PRESETS.studio.maxGain);assert.equal(r.channels[0].length,x.length)});
+test('loud input is protected below the -1 dBTP ceiling',()=>{const x=speech(2,.8),r=Audio.process({sampleRate:sr,channels:[x]});assert.ok(r.output[0].truePeakDbtp<=-0.95,`true peak ${r.output[0].truePeakDbtp}`);assert.ok(r.channels[0].every(Number.isFinite))});
+test('silence is not boosted',()=>{const x=new Float32Array(sr),r=Audio.process({sampleRate:sr,channels:[x]});assert.equal(r.appliedGainDb,0);assert.ok(r.channels[0].every(v=>v===0));assert.equal(r.output[0].lufs,-Infinity)});
+test('fan and traffic bed is reduced during a speech pause',()=>{const x=noiseMix(false),d=Audio.denoise(x,sr,'studio');const a=rms(x,13200,18800),b=rms(d,13200,18800);assert.ok(20*Math.log10(a/b)>5,`reduction ${20*Math.log10(a/b)} dB`)});
+test('horn-like transient remains finite and does not clip',()=>{const x=noiseMix(true),r=Audio.process({sampleRate:sr,channels:[x]});assert.equal(r.channels[0].length,x.length);assert.ok(r.output[0].truePeakDbtp<=-0.95);assert.ok(r.output[0].truePeakDbtp> -30)});
+test('very short clips preserve duration and produce finite samples',()=>{const x=sine(220,.05),r=Audio.process({sampleRate:sr,channels:[x]});assert.equal(r.channels[0].length,x.length);assert.ok(r.channels[0].every(Number.isFinite))});
+test('long clips process in bounded denoise chunks without truncation',()=>{const x=sine(220,26,.05),r=Audio.process({sampleRate:sr,channels:[x]});assert.equal(r.channels[0].length,x.length);assert.ok(r.channels[0].every(Number.isFinite))});
+test('stereo input keeps channel count, rate, and duration',()=>{const l=speech(1,.03),rr=sine(300,1,.025),r=Audio.process({sampleRate:sr,channels:[l,rr]});assert.equal(r.channels.length,2);assert.equal(r.sampleRate,sr);assert.equal(r.channels[1].length,rr.length)});
+test('bad and empty inputs fail clearly',()=>{assert.throws(()=>Audio.process({sampleRate:sr,channels:[]}),/empty/i);assert.throws(()=>Audio.process({sampleRate:4000,channels:[new Float32Array(10)]}),/sample rate/i)});
+test('WAV export writes correct 16-bit PCM metadata and payload length',()=>{const wav=Audio.encodeWav({sampleRate:sr,channels:[new Float32Array([0,-1,.5])]});const v=new DataView(wav.buffer);assert.equal(String.fromCharCode(...wav.slice(0,4)),'RIFF');assert.equal(v.getUint16(20,true),1);assert.equal(v.getUint16(22,true),1);assert.equal(v.getUint32(24,true),sr);assert.equal(v.getUint16(34,true),16);assert.equal(v.getUint32(40,true),6);assert.equal(wav.length,50);assert.throws(()=>Audio.encodeWav({sampleRate:sr,channels:[]}),/invalid/i)});
+
+const { Worker } = require('node:worker_threads');
+const path = require('node:path');
+function recordedVoice(seconds, rate=48000) {
+  const x=new Float32Array(Math.round(seconds*rate));
+  let seed=7;const noise=()=>{seed=(seed*16807)%2147483647;return seed/1073741823-1};
+  for(let i=0;i<x.length;i++){
+    const t=i/rate, phrase=t%3, env=phrase<.22||phrase>2.65?0:(.55+.45*Math.sin(2*Math.PI*2.1*t)**2);
+    const f0=118+18*Math.sin(2*Math.PI*.22*t);
+    const voice=env*(.12*Math.sin(2*Math.PI*f0*t)+.06*Math.sin(2*Math.PI*2*f0*t)+.028*Math.sin(2*Math.PI*3*f0*t)+.015*Math.sin(2*Math.PI*4*f0*t));
+    x[i]=voice+.006*Math.sin(2*Math.PI*120*t)+.003*noise();
+  }
+  return x;
+}
+function decodePcm16Wav(wav){const view=new DataView(wav.buffer,wav.byteOffset,wav.byteLength);if(String.fromCharCode(...wav.slice(0,4))!=='RIFF'||String.fromCharCode(...wav.slice(8,12))!=='WAVE')throw Error('Invalid WAV container');if(view.getUint16(20,true)!==1||view.getUint16(34,true)!==16)throw Error('Expected PCM16 WAV');const channels=view.getUint16(22,true),sampleRate=view.getUint32(24,true),bytes=view.getUint32(40,true),frames=bytes/(channels*2),out=Array.from({length:channels},()=>new Float32Array(frames));let offset=44;for(let i=0;i<frames;i++)for(let c=0;c<channels;c++){out[c][i]=view.getInt16(offset,true)/32768;offset+=2}return{sampleRate,channels:out}}
+function runWorker(samples,rate,preset){
+  return new Promise((resolve,reject)=>{
+    const worker=new Worker(path.join(__dirname,'../audio-worker.mjs'));
+    const stages=[];worker.on('message',m=>{if(m.type==='stage'){stages.push(m.stage);return}worker.terminate();m.type==='success'?resolve({result:m.result,stages,meta:m.meta}):resolve({error:m.error,stages})});
+    worker.on('error',e=>{worker.terminate();reject(e)});
+    const copy=samples.slice();worker.postMessage({sampleRate:rate,channels:[copy.buffer],preset},[copy.buffer]);
+  });
+}
+function runRealtimeFrames(preset,count=4){
+  return new Promise((resolve,reject)=>{const worker=new Worker(path.join(__dirname,'../realtime-worker.mjs'));let index=0;const results=[];const timeout=setTimeout(()=>{worker.terminate();reject(new Error('Realtime worker timed out'))},20000);const finish=(error,value)=>{clearTimeout(timeout);worker.terminate();error?reject(error):resolve(value)};const sendFrame=()=>{const frame=recordedVoice(.016,48000);worker.postMessage({type:'frame',samples:frame.buffer,sampleRate:48000,frame:index},[frame.buffer])};worker.on('error',e=>finish(e));worker.on('message',m=>{if(m.type==='failure')return finish(new Error(`${m.name}: ${m.message}`));if(m.type==='ready'){assert.equal(m.frameSize,768);sendFrame();return}if(m.type==='result'){const y=new Float32Array(m.samples);assert.equal(y.length,768);assert.ok(y.every(Number.isFinite));assert.ok(Number.isFinite(m.ms));results.push(m);index++;if(index>=count)return finish(null,{results});sendFrame()}});worker.postMessage({type:'init',preset})});
+}
+test('15-second voice-like fixture passes the exact worker pipeline in Studio',async()=>{
+  const x=recordedVoice(15),fixture=Audio.encodeWav({sampleRate:48000,channels:[x]}),decoded=decodePcm16Wav(fixture);
+  assert.equal(String.fromCharCode(...fixture.slice(0,4)),'RIFF');assert.equal(fixture.length,44+x.length*2);assert.equal(decoded.channels[0].length,x.length);assert.equal(decoded.sampleRate,48000);
+  const {result,stages,meta}=await runWorker(decoded.channels[0],decoded.sampleRate,'studio');
+  assert.deepEqual(stages,['model-load','denoise','compression','loudness','limiter']);assert.equal(meta.duration,15);assert.equal(result.sampleRate,48000);assert.equal(result.engine,'GTCRN neural speech enhancement (WebAssembly)');assert.equal(result.channels[0].byteLength/4,x.length);
+  const y=new Float32Array(result.channels[0]);assert.ok(y.every(Number.isFinite));assert.ok(rms(y)>0.01);assert.equal(result.output[0].duration,15);assert.ok(Math.abs(result.output[0].lufs+16)<.2);
+});
+test('15-second worker pipeline accepts all three presets',async()=>{
+  const x=recordedVoice(15);for(const preset of ['natural','studio','maximum']){const {result,stages}=await runWorker(x,48000,preset);assert.equal(result.preset,preset);assert.deepEqual(stages,['model-load','denoise','compression','loudness','limiter']);assert.equal(result.engine,'GTCRN neural speech enhancement (WebAssembly)');assert.equal(result.channels[0].byteLength/4,x.length);assert.ok(new Float32Array(result.channels[0]).every(Number.isFinite))}
+});
+test('GTCRN impulse probe measures delay and applies the measured offline offset',async()=>{
+  const x=recordedVoice(2),{result}=await runWorker(x,48000,'natural');const {alignDenoised,measureModelDelay}=await Alignment;const {readFile}=require('node:fs/promises');const {loadGtcrnModule}=await import('../vendor/gtcrn/index.mjs');const model=await loadGtcrnModule({wasmBinary:await readFile(path.join(__dirname,'../vendor/gtcrn/gtcrn.wasm'))});const measured=measureModelDelay(model,48000);assert.ok(Math.abs(measured-result.denoiseDelaySamples)<=2,`worker=${result.denoiseDelaySamples}, measured=${measured}`);const probe=new Float32Array(measured+1000);probe[measured+333]=1;const aligned=alignDenoised(probe,measured);assert.equal(aligned[333],1);assert.equal(aligned[measured+333],0);assert.equal(result.output[0].duration,2);assert.equal(new Float32Array(result.channels[0]).length,x.length);
+});
+test('lag guard downgrades to Natural above 12 ms and resets its window',()=>{const timings=[11,12,13];const state=Live.advanceLagGuard(Live.createLagState('studio'),12.01,timings);assert.equal(state.activePreset,'natural');assert.equal(state.requestedPreset,'studio');assert.equal(state.resetWindow,true);assert.equal(state.autoBypassed,false);assert.deepEqual(timings,[])});
+test('lag guard does not flip at the 8 to 12 ms hysteresis boundary',()=>{let state=Live.createLagState('studio');state=Live.adaptivePreset(state,12);assert.equal(state.activePreset,'studio');state=Live.adaptivePreset(state,12.1);assert.equal(state.activePreset,'natural');for(const ms of [12,11.9,8,8.1,12])state=Live.adaptivePreset(state,ms);assert.equal(state.activePreset,'natural');assert.equal(state.autoBypassed,false)});
+test('lag guard restores requested preset only after 200 consecutive low frames',()=>{let state=Live.adaptivePreset(Live.createLagState('maximum'),13);for(let i=0;i<199;i++)state=Live.adaptivePreset(state,7.9);assert.equal(state.activePreset,'natural');state=Live.adaptivePreset(state,8);assert.equal(state.lowFrames,0);for(let i=0;i<199;i++)state=Live.adaptivePreset(state,7.9);assert.equal(state.activePreset,'natural');state=Live.adaptivePreset(state,7.9);assert.equal(state.activePreset,'maximum');assert.equal(state.resetWindow,true)});
+test('Natural lag pause really bypasses and Resume resets the timing window',()=>{let state=Live.adaptivePreset(Live.createLagState('studio'),13);assert.equal(Live.isBypassed(false,state),false);assert.notEqual(state.message,'Live enhancement paused: this phone is too slow for the current setting. Monitoring raw mic.');state=Live.adaptivePreset(state,13);assert.equal(state.autoBypassed,true);assert.equal(Live.isBypassed(false,state),true);assert.equal(state.message,'Live enhancement paused: this phone is too slow for the current setting. Monitoring raw mic.');const resumed=Live.resumeLagGuard(state);assert.equal(resumed.autoBypassed,false);assert.equal(Live.isBypassed(false,resumed),false);assert.equal(resumed.lowFrames,0);assert.equal(resumed.resetWindow,true);assert.equal(resumed.message,'')});
+test('live stats export exact CSV header and keeps only the latest 3600 frames',()=>{const rows=[];for(let frame=0;frame<3602;frame++)Live.appendMeasurement(rows,{frame,timestamp_ms:frame*16,preset:'studio',path_rate:48000,process_ms:frame/100,dropped:0});assert.equal(rows.length,3600);assert.equal(rows[0].frame,2);const csv=Live.measurementsToCsv(rows),lines=csv.split('\n');assert.equal(lines[0],'frame,timestamp_ms,preset,path_rate,process_ms,dropped');assert.equal(lines.length,3601);const stats=Live.summarizeMeasurements(rows);assert.ok(stats.averageMs>0);assert.ok(stats.maxMs>=stats.p95Ms);assert.ok(Number.isFinite(stats.realTimeFactor))});
+test('live bypass returns the untouched microphone block',()=>{const mic=new Float32Array([.1,-.2,.3]),clean=new Float32Array([0,0,0]);assert.equal(Live.chooseLiveOutput(mic,clean,true),mic)});
+test('live GTCRN worker processes bounded 48 kHz frames for every preset',async()=>{for(const preset of ['studio','natural','maximum']){const {results}=await runRealtimeFrames(preset,3);assert.equal(results.length,3)}});
+test('live pipeline handles a full 10 seconds in 768-sample frames',async()=>{const {results}=await runRealtimeFrames('studio',625);const samples=results.flatMap(r=>Array.from(new Float32Array(r.samples)));const average=results.reduce((s,r)=>s+r.ms,0)/results.length,max=Math.max(...results.map(r=>r.ms));assert.equal(results.length,625);assert.equal(samples.length,48000*10);assert.ok(samples.every(Number.isFinite));assert.ok(Number.isFinite(average)&&Number.isFinite(max));console.log(`Realtime harness: average ${average.toFixed(3)} ms/frame, max ${max.toFixed(3)} ms/frame, factor ${(average/16).toFixed(4)}x`)});
+test('GTCRN worker reduces synthetic pause noise relative to voice',async()=>{
+  const x=recordedVoice(15),{result}=await runWorker(x,48000,'studio'),y=new Float32Array(result.channels[0]);let voiceIn=0,voiceOut=0,noiseIn=0,noiseOut=0,nVoice=0,nNoise=0;
+  for(let i=0;i<x.length;i++){const phrase=(i/48000)%3;if(phrase>.26&&phrase<2.6){voiceIn+=x[i]*x[i];voiceOut+=y[i]*y[i];nVoice++}else if(phrase<.18||phrase>2.7){noiseIn+=x[i]*x[i];noiseOut+=y[i]*y[i];nNoise++}}
+  const snrIn=10*Math.log10((voiceIn/nVoice)/(noiseIn/nNoise)),snrOut=10*Math.log10((voiceOut/nVoice)/(noiseOut/nNoise));assert.ok(snrOut-snrIn>5,`SNR improvement ${snrOut-snrIn} dB`)
+});
+test('GTCRN worker resamples 44.1 kHz audio and preserves its output format',async()=>{
+  const rate=44100,x=recordedVoice(2,rate),{result}=await runWorker(x,rate,'studio'),y=new Float32Array(result.channels[0]);assert.equal(result.engine,'GTCRN neural speech enhancement (WebAssembly)');assert.equal(result.sampleRate,rate);assert.equal(y.length,x.length);assert.ok(y.every(Number.isFinite));assert.equal(result.output[0].duration,2)
+});
+test('longer 35-second clip succeeds through the worker without truncation',async()=>{
+  const x=recordedVoice(35),{result}=await runWorker(x,48000,'studio');assert.equal(result.channels[0].byteLength/4,x.length);assert.equal(result.output[0].duration,35);assert.ok(new Float32Array(result.channels[0]).every(Number.isFinite))
+});
+test('worker reports processing failures with name, stage, stack and audio metadata',async()=>{
+  const {error,stages}=await runWorker(new Float32Array(4800),4000,'maximum');assert.equal(error.name,'RangeError');assert.match(error.message,/sample rate/i);assert.equal(error.stage,'validation');assert.equal(error.meta.duration,1.2);assert.equal(error.meta.sampleRate,4000);assert.equal(error.meta.channelCount,1);assert.equal(error.meta.preset,'maximum');assert.ok(error.stack.includes('RangeError'));assert.deepEqual(stages,[])
+});

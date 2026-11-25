@@ -1,0 +1,8 @@
+VoiceForge bundles @sapphi-red/gtcrn-wasm version 0.0.3 (MIT), including the GTCRN model based on the official Xiaobin-Rong/gtcrn project (MIT).
+
+The bundled WASM build includes pffft code. Copyright notices and the UCAR license terms for pffft are retained in index.mjs. The full pffft license text is available in the package source and at https://github.com/marton78/pffft.
+
+Sources:
+- https://www.npmjs.com/package/@sapphi-red/gtcrn-wasm
+- https://github.com/sapphi-red/gtcrn-wasm
+- https://github.com/Xiaobin-Rong/gtcrn
