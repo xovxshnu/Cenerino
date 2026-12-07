@@ -1,6 +1,6 @@
-# VoiceForge — local voice recording and enhancement
+# Cenerino— local voice recording and enhancement
 
-VoiceForge records or imports audio, runs speech enhancement in a WebAssembly worker on this device, lets you compare the original and enhanced versions, and exports audio for sharing. No account or cloud audio service is used.
+Cenerino records or imports audio, runs speech enhancement in a WebAssembly worker on this device, lets you compare the original and enhanced versions, and exports audio for sharing. No account or cloud audio service is used.
 
 ## Enhancement engine
 
@@ -59,7 +59,7 @@ npm run build:www
 npx cap sync android
 ```
 
-Build a debug APK with `cd android && ./gradlew assembleDebug`. The APK will be at `android/app/build/outputs/apk/debug/app-debug.apk`; install it with `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` or transfer the APK to the phone and open it. If local Gradle/Android tools are unavailable, push the project to GitHub and run the **Android debug APK** workflow; download its `voiceforge-debug-apk` artifact.
+Build a debug APK with `cd android && ./gradlew assembleDebug`. The APK will be at `android/app/build/outputs/apk/debug/app-debug.apk`; install it with `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` or transfer the APK to the phone and open it. If local Gradle/Android tools are unavailable, push the project to GitHub and run the **Android debug APK** workflow; download its `Cenerino-debug-apk` artifact.
 
 This project includes `.github/workflows/android.yml` for that build. This development environment did not produce an APK: the Gradle wrapper could not download Gradle from `https://services.gradle.org/distributions/gradle-8.14.3-all.zip` (connection timeout), no Android SDK platform/build-tools are installed, and ADB could not start its daemon (`could not install *smartsocket* listener: Operation not permitted`). A physical Android mic session therefore still needs verification after installing the CI artifact.
 
