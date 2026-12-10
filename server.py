@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve only VoiceForge's browser assets on loopback for local use."""
+"""Serve only Cenerino's browser assets on loopback for local use."""
 from __future__ import annotations
 
 import argparse
@@ -27,10 +27,12 @@ PUBLIC_FILES = {
     "vendor/gtcrn/LICENSE",
     "vendor/gtcrn/NOTICE.txt",
     "favicon.svg",
+    "assets/cenerino-emblem.png",
+    "assets/cenerino-mark.png",
 }
 
 
-class VoiceForgeHandler(SimpleHTTPRequestHandler):
+class CenerinoHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
@@ -57,11 +59,11 @@ class VoiceForgeHandler(SimpleHTTPRequestHandler):
         super().do_HEAD()
 
     def log_message(self, format, *args):
-        print(f"[VoiceForge] {self.address_string()} - {format % args}")
+        print(f"[Cenerino] {self.address_string()} - {format % args}")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run VoiceForge on localhost")
+    parser = argparse.ArgumentParser(description="Run Cenerino on localhost")
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
     parser.add_argument("--port-attempts", type=int, default=20)
     args = parser.parse_args()
@@ -74,7 +76,7 @@ def main() -> int:
     selected_port = None
     for port in range(args.port, min(args.port + args.port_attempts, 65536)):
         try:
-            server = ThreadingHTTPServer(("127.0.0.1", port), VoiceForgeHandler)
+            server = ThreadingHTTPServer(("127.0.0.1", port), CenerinoHandler)
             selected_port = port
             break
         except OSError as error:
@@ -89,12 +91,12 @@ def main() -> int:
         )
 
     server.daemon_threads = True
-    print(f"VoiceForge is running at http://127.0.0.1:{selected_port}", flush=True)
+    print(f"Cenerino is running at http://127.0.0.1:{selected_port}", flush=True)
     print("This server is bound to this computer only. Press Ctrl+C to stop.", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nStopping VoiceForge server…", flush=True)
+        print("\nStopping Cenerino server…", flush=True)
     finally:
         server.server_close()
     return 0

@@ -1,4 +1,4 @@
-class VoiceForgeRealtimeProcessor extends AudioWorkletProcessor {
+class CenerinoRealtimeProcessor extends AudioWorkletProcessor {
   constructor() {
     super(); this.blockSize = Math.max(128, Math.round(sampleRate * 0.016));
     this.input = new Float32Array(this.blockSize); this.inputOffset = 0;
@@ -30,4 +30,4 @@ class VoiceForgeRealtimeProcessor extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('voiceforge-realtime',VoiceForgeRealtimeProcessor);
+registerProcessor('cenerino-realtime',CenerinoRealtimeProcessor);

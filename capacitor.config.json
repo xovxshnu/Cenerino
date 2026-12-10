@@ -1,7 +1,9 @@
 {
   "appId": "com.voiceforge.app",
-  "appName": "VoiceForge",
-  "webDir": "www",
+  "appName": "Cenerino",
+  "webDir": "www-android",
   "bundledWebRuntime": false,
-  "android": { "allowMixedContent": false }
+  "android": {
+    "allowMixedContent": false
+  }
 }

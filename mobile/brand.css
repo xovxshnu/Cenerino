@@ -1,0 +1,97 @@
+/* Cenerino website palette and enlarged white brand header for the APK. */
+:root {
+  color-scheme: dark;
+  --bg: #080c1a;
+  --surface: #11182d;
+  --surface2: #151e37;
+  --line: rgba(167, 184, 235, .18);
+  --text: #f5f5ff;
+  --muted: #a9b1c9;
+  --cyan: #9cecff;
+  --blue: #66a7ff;
+  --violet: #a28bff;
+  --lime: #a28bff;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 70% 50% at 83% 11%, rgba(53, 65, 137, .2), transparent 67%),
+    radial-gradient(ellipse 65% 35% at 7% 57%, rgba(45, 99, 145, .12), transparent 70%),
+    var(--bg);
+}
+
+.mobile-header {
+  min-height: 94px;
+  padding: calc(16px + env(safe-area-inset-top)) clamp(22px, 5vw, 52px) 16px;
+  border: 0;
+  border-radius: 0 0 22px 22px;
+  background: #f7f8ff;
+  box-shadow: 0 14px 42px rgba(0, 0, 0, .2);
+  backdrop-filter: none;
+}
+
+.mobile-brand { gap: 13px; color: #151a2c; }
+.mobile-brand img {
+  width: 56px;
+  height: 56px;
+  border: 1px solid rgba(180, 188, 255, .28);
+  border-radius: 50%;
+  background: #080c1a;
+  box-shadow: 0 0 20px rgba(118, 89, 232, .18);
+}
+.mobile-brand b { font-size: 16px; letter-spacing: .22em; }
+.mobile-brand small { color: #68718a; font-size: 9px; letter-spacing: .2em; }
+.local-badge { color: #35405a; font-size: 10px; }
+.local-badge i { background: #42b9c9; box-shadow: 0 0 12px rgba(66, 185, 201, .5); }
+
+.welcome h1 em {
+  background: linear-gradient(100deg, var(--cyan) 5%, #8ebcff 42%, var(--violet) 90%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.record-panel, .session {
+  border-color: rgba(167, 184, 235, .18);
+  background: linear-gradient(145deg, rgba(18, 24, 45, .97), rgba(11, 16, 34, .98));
+  box-shadow: 0 22px 55px rgba(0, 0, 0, .3), inset 0 1px rgba(255, 255, 255, .025);
+}
+.step-number { border-color: rgba(162, 139, 255, .42); background: rgba(162, 139, 255, .12); color: #c8bdff; }
+.record-display { border-color: rgba(167, 184, 235, .1); background: rgba(6, 9, 22, .52); }
+.meter.live span:nth-child(3n) { background: var(--cyan); box-shadow: 0 0 8px rgba(156, 236, 255, .55); }
+.record-button {
+  border-color: rgba(162, 139, 255, .7);
+  background: radial-gradient(circle, rgba(162, 139, 255, .24), rgba(102, 167, 255, .06) 70%);
+  box-shadow: 0 0 28px rgba(118, 89, 232, .22);
+}
+.record-button span { background: linear-gradient(135deg, var(--cyan), var(--violet)); box-shadow: 0 0 16px rgba(162, 139, 255, .65); }
+.import-button { border-color: rgba(162, 139, 255, .48); background: rgba(118, 89, 232, .12); color: #f0edff; }
+.privacy-note span { color: var(--cyan); }
+.file-icon { border-color: rgba(162, 139, 255, .36); background: rgba(162, 139, 255, .12); color: #c8bdff; }
+.save-button { border-color: rgba(162, 139, 255, .42); background: linear-gradient(112deg, #a897ff, #8365f3); color: #10132a; }
+.original-save-button, .share-button { border-color: rgba(167, 184, 235, .24); background: rgba(255, 255, 255, .025); color: #e5e8f7; }
+.preset.active { border-color: rgba(162, 139, 255, .75); background: rgba(139, 117, 246, .16); color: #e2dcff; }
+.enhance-button { background: linear-gradient(112deg, #a897ff, #8365f3); color: #10132a; }
+.spinner { border-color: rgba(162, 139, 255, .28); border-top-color: var(--cyan); }
+.ready-tag { border-color: rgba(156, 236, 255, .24); color: var(--cyan); }
+.play-card.active { border-color: rgba(162, 139, 255, .6); background: rgba(139, 117, 246, .1); }
+.play-icon { background: #29334e; color: var(--cyan); }
+.mobile-footer a { color: var(--cyan); }
+button:focus-visible, a:focus-visible, label:focus-within { outline-color: var(--cyan); }
+
+@media (min-width: 700px) {
+  body { padding-top: 0; }
+  .mobile-header { max-width: 1200px; min-height: 108px; margin: 0 auto; border-radius: 0 0 24px 24px; }
+  .mobile-brand img { width: 64px; height: 64px; }
+  .mobile-brand b { font-size: 18px; }
+  .welcome { padding-top: 48px; }
+  .record-panel, .session { padding: 28px; }
+  .mobile-footer { max-width: 1200px; margin: 0 auto; }
+}
+
+@media (max-width: 380px) {
+  .mobile-header { min-height: 82px; padding-inline: 16px; }
+  .mobile-brand { gap: 9px; }
+  .mobile-brand img { width: 48px; height: 48px; }
+  .mobile-brand b { font-size: 13px; }
+  .local-badge { font-size: 8px; }
+}

@@ -106,7 +106,7 @@ function resample(input, fromRate, toRate) {
 let lastModelDelay = 0;
 
 function makeDenoiser(model) {
-  return (channel, sourceRate, preset) => {
+  return (channel, sourceRate, preset, requestedStrength) => {
     const modelRate = sourceRate === 48000 ? 48000 : 16000;
     const modelInput = modelRate === sourceRate ? channel : resample(channel, sourceRate, modelRate);
       const delay = measureModelDelay(model, modelRate);
@@ -122,7 +122,8 @@ function makeDenoiser(model) {
       }
       const aligned = alignDenoised(cleaned, delay);
       const atSourceRate = modelRate === sourceRate ? aligned : resample(aligned, modelRate, sourceRate).subarray(0, channel.length);
-      const wet = { natural: 0.62, studio: 0.84, maximum: 1 }[preset] ?? 0.84;
+      const presetStrength = { natural: 0.62, studio: 0.84, maximum: 1 }[preset] ?? 0.84;
+      const wet = Number.isFinite(requestedStrength) ? Math.max(0, Math.min(1, requestedStrength / 100)) : presetStrength;
       const mixed = new Float32Array(channel.length);
       for (let i = 0; i < mixed.length; i++) mixed[i] = channel[i] * (1 - wet) + atSourceRate[i] * wet;
       return mixed;
@@ -142,6 +143,7 @@ async function processMessage(data) {
     const model = await getModel();
     const result = DSP.process(input, {
       preset: data.preset,
+      ...(data.controls || {}),
       denoiser: makeDenoiser(model),
       onStage(nextStage) {
         stage = nextStage;

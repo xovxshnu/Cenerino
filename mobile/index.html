@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#080c1a" />
+  <meta name="description" content="Cenerino Voice Studio — private, on-device recording and enhancement." />
+  <link rel="icon" href="../assets/cenerino-mark.png" type="image/png" />
+  <title>Cenerino — Voice Studio</title>
+  <link rel="stylesheet" href="mobile.css" />
+  <link rel="stylesheet" href="brand.css" />
+  <link rel="stylesheet" href="studio.css" />
+  <link rel="stylesheet" href="latency.css" />
+</head>
+<body>
+  <aside id="fileOriginNotice" class="file-origin-notice hidden" role="alert">Cenerino needs to run through its local server for audio enhancement. Start it using run.sh.</aside>
+  <header class="mobile-header">
+    <a class="mobile-brand" href="#studio" aria-label="Cenerino Studio">
+      <img src="../assets/cenerino-emblem.png" alt="" />
+      <span><b>CENERINO</b><small>VOICE STUDIO</small></span>
+    </a>
+    <span class="local-badge"><i></i> ON DEVICE</span>
+  </header>
+
+  <main id="appMain">
+    <section class="app-screen" id="studioScreen" data-screen="studio">
+      <div class="welcome studio-welcome">
+        <p class="eyebrow">YOUR POCKET STUDIO</p>
+        <h1>Let’s record<br /><em>something.</em></h1>
+        <p>Capture, clean and enhance your voice with a professional touch.</p>
+      </div>
+      <section class="record-panel" id="recordPanel" aria-label="Record or import audio">
+        <div class="record-display">
+          <canvas class="waveform-canvas" id="waveformCanvas" aria-label="Live microphone waveform"></canvas>
+          <div class="record-controls">
+            <span class="timer" id="timer">00:00</span>
+            <button class="record-button" id="recordBtn" type="button" aria-label="Start recording"><span></span></button>
+            <span class="record-hint" id="recordHint">TAP TO RECORD</span>
+          </div>
+          <div class="record-title" id="recordTitle">Ready when you are</div>
+          <div class="record-action-row hidden" id="recordActions">
+            <button class="soft-button" id="pauseRecordBtn" type="button">Ⅱ &nbsp; Pause</button>
+            <button class="stop-record-button" id="stopRecordBtn" type="button">■ &nbsp; Finish recording</button>
+          </div>
+        </div>
+        <div class="studio-actions">
+          <label class="import-button">＋ &nbsp; Import Audio<input id="fileInput" type="file" accept="audio/*" hidden /></label>
+          <button class="quick-button" id="quickEnhanceBtn" type="button">✦ &nbsp; Quick Enhance</button>
+        </div>
+        <div class="privacy-note"><span>◈</span> Audio stays on this phone</div>
+      </section>
+      <section class="recent-section">
+        <div class="section-heading"><h2>Recent Recordings</h2><button class="text-button" data-go="library" type="button">See all →</button></div>
+        <div id="recentList" class="clip-list compact-list"><div class="empty-state">Your recent clips will appear here.</div></div>
+      </section>
+      <section class="app-info compact-info"><p class="eyebrow">POWERED BY TEENOFES</p><h2>Your voice,<br />with more clarity.</h2><p>On-device enhancement. Your original recording stays available.</p></section>
+    </section>
+
+    <section class="app-screen hidden" id="enhanceScreen" data-screen="enhance">
+      <div class="screen-topline"><button class="back-button" data-go="studio" type="button">← Studio</button><span class="screen-kicker">VOICE ENHANCEMENT</span></div>
+      <section class="session" id="session" aria-label="Enhance your recording">
+        <div class="file-line"><div class="file-icon">♫</div><div class="file-meta"><div class="file-name" id="fileName">Recording</div><div class="file-sub" id="fileSub">Original audio · 00:00</div></div><button class="remove-button" id="removeBtn" type="button" aria-label="Close clip">×</button></div>
+        <div id="saveNotice" class="save-notice hidden" role="status" aria-live="polite"></div>
+        <button class="save-button original-save-button" id="saveOriginalBtn" type="button">↓ &nbsp; Download original</button>
+        <div class="preset-picker">
+          <div class="section-label">CHOOSE YOUR SOUND</div>
+          <div class="preset-row">
+            <button class="preset" data-preset="natural" type="button"><span class="preset-symbol">◌</span><b>Natural</b><small>Keep it real</small></button>
+            <button class="preset active" data-preset="studio" type="button"><span class="preset-symbol">▥</span><b>Studio</b><small>Balanced &amp; clear</small></button>
+            <button class="preset" data-preset="maximum" type="button"><span class="preset-symbol">✦</span><b>Maximum</b><small>Strong cleanup</small></button>
+          </div>
+        </div>
+        <details class="advanced-controls" open>
+          <summary>Enhancement Controls</summary>
+          <label class="range-control"><span><b>Noise Reduction</b><output id="noiseReductionValue">84%</output></span><input id="noiseReductionSlider" type="range" min="0" max="100" value="84" /></label>
+          <label class="range-control"><span><b>Voice Clarity</b><output id="voiceClarityValue">60%</output></span><input id="voiceClaritySlider" type="range" min="0" max="100" value="60" /></label>
+          <label class="range-control"><span><b>Loudness target</b><output id="loudnessValue">−16 LUFS</output></span><input id="loudnessSlider" type="range" min="-24" max="-12" value="-16" /></label>
+        </details>
+        <button class="enhance-button" id="enhanceBtn" type="button"><span>✦</span> Apply Enhancement <span aria-hidden="true">↗</span></button>
+        <div class="processing hidden" id="processing" role="status"><div class="spinner"></div><div><b id="processingTitle">Cleaning background noise</b><small id="processingDetail">Local processing · your audio stays on device</small></div></div>
+        <div class="results hidden" id="results">
+          <div class="result-heading"><div><span class="section-label">PREVIEW A / B</span><h2>Hear the difference.</h2></div><span class="ready-tag">READY</span></div>
+          <div class="compare-row"><button class="play-card" type="button" data-version="original"><span class="play-icon">A</span><span><b>Original</b><small id="originalDuration">Unprocessed</small></span></button><button class="play-card enhanced active" type="button" data-version="enhanced"><span class="play-icon">B</span><span><b>Enhanced</b><small id="enhancedDuration">Voice cleaned</small></span></button></div>
+          <div class="current-file" id="currentFile"><span>▶</span> Ready to compare</div>
+          <div class="download-row"><button class="save-button" id="saveBtn" type="button">↓ &nbsp; Enhanced WAV</button><button class="share-button" id="shareBtn" type="button">Share ↗</button></div>
+          <p class="share-note">Choose Drive or another app from Android’s share sheet.</p>
+          <details class="diagnostics"><summary>Audio details</summary><pre id="diagnosticsText"></pre></details>
+        </div>
+      </section>
+    </section>
+
+    <section class="app-screen hidden" id="editScreen" data-screen="edit">
+      <div class="screen-topline"><div><span class="screen-kicker">EDIT YOUR CLIP</span><h1 class="screen-title">Shape the moment.</h1></div></div>
+      <section class="tool-card">
+        <div class="editor-source" id="editorSourceLabel">Open a recording from Studio or Library to edit it.</div>
+        <canvas id="editorWaveform" class="editor-waveform" aria-label="Audio waveform and trim selection"></canvas>
+        <div class="trim-range-row"><label>Start <input id="trimStart" type="number" min="0" step="0.01" value="0" /></label><label>End <input id="trimEnd" type="number" min="0" step="0.01" value="0" /></label></div>
+        <p class="selection-readout" id="selectionReadout">Select a clip to see its duration.</p>
+        <div class="edit-tools">
+          <label class="edit-control"><span>Fade in <output id="fadeInValue">0 ms</output></span><input id="fadeInSlider" type="range" min="0" max="3000" step="100" value="0" /></label>
+          <label class="edit-control"><span>Fade out <output id="fadeOutValue">0 ms</output></span><input id="fadeOutSlider" type="range" min="0" max="3000" step="100" value="0" /></label>
+          <label class="edit-control"><span>Gain <output id="gainValue">0 dB</output></span><input id="gainSlider" type="range" min="-12" max="12" step="1" value="0" /></label>
+          <label class="edit-control"><span>Speed <output id="speedValue">1.00×</output></span><input id="speedSlider" type="range" min="0.75" max="1.25" step="0.05" value="1" /></label>
+        </div>
+        <div class="editor-actions"><button class="soft-button" id="previewEditBtn" type="button">▶ &nbsp; Preview selection</button><button class="enhance-button" id="saveEditBtn" type="button">Save Edit</button></div>
+        <p class="share-note">Edits create a new local clip. Your source recording remains in the Library.</p>
+      </section>
+    </section>
+
+    <section class="app-screen hidden" id="libraryScreen" data-screen="library">
+      <div class="screen-topline library-title-row"><div><span class="screen-kicker">YOUR AUDIO</span><h1 class="screen-title">Library</h1></div><div class="library-header-actions"><button class="select-toggle" id="librarySelectToggle" type="button" aria-pressed="false">Select</button><button class="round-action" id="libraryImportBtn" type="button" aria-label="Import audio">＋</button></div></div>
+      <div class="library-filters" role="tablist" aria-label="Filter recordings">
+        <button class="filter-chip active" data-filter="all" type="button">All</button><button class="filter-chip" data-filter="recording" type="button">Recordings</button><button class="filter-chip" data-filter="enhanced" type="button">Enhanced</button><button class="filter-chip" data-filter="imported" type="button">Imported</button>
+      </div>
+      <div id="collectionChips" class="collection-chips" aria-label="Collections"></div>
+      <div class="select-all-row hidden" id="selectAllRow"><label><input id="selectAllClips" type="checkbox" /> Select all shown</label><span id="selectionCount">0 selected</span></div>
+      <div id="libraryStatus" class="library-status" role="status" aria-live="polite"></div>
+      <div id="libraryList" class="clip-list"><div class="empty-state">No clips yet. Record or import audio to get started.</div></div>
+      <details class="settings-card"><summary>Settings &amp; device diagnostics</summary><p>Audio processing and clip storage stay on this phone.</p></details>
+      <section class="latency-lab" id="latencyLab"><details><summary>On-device latency diagnostics <span>EXPERIMENTAL</span></summary><p>This acoustic test measures the audio route only; it does not predict enhancement quality.</p><button class="save-button" id="runLatencyProbe" type="button">Run acoustic loopback test</button><button class="save-button hidden" id="exportLatencyCsv" type="button">Export results CSV</button><div id="latencyProbeStatus" role="status" aria-live="polite">No measurements yet.</div><pre id="latencyProbeResults" class="latency-results"></pre></details></section>
+    </section>
+  </main>
+
+  <div class="bulk-toolbar hidden" id="bulkToolbar" role="toolbar" aria-label="Selected clip actions">
+    <button id="bulkShareBtn" type="button"><span>↗</span>Share</button>
+    <button id="bulkMoveBtn" type="button"><span>↪</span>Move</button>
+    <button id="bulkDeleteBtn" type="button"><span>⌫</span>Delete</button>
+  </div>
+  <dialog class="move-dialog" id="moveDialog">
+    <form method="dialog" id="moveForm">
+      <span class="screen-kicker">ORGANIZE CLIPS</span><h2>Move selected audio</h2>
+      <label class="move-label" for="moveCollectionSelect">Collection</label><select id="moveCollectionSelect"></select>
+      <label class="move-label" for="newCollectionName">Or create a collection</label><input id="newCollectionName" type="text" maxlength="32" placeholder="e.g. Podcast ideas" />
+      <div class="move-dialog-actions"><button class="soft-button" id="closeMoveDialog" type="button">Cancel</button><button class="enhance-button" id="confirmMoveBtn" type="button">Move clips</button></div>
+    </form>
+  </dialog>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-item active" data-go="studio" type="button"><span>♩</span>Studio</button>
+    <button class="nav-item" data-go="edit" type="button"><span>✂</span>Edit</button>
+    <button class="nav-item" data-go="library" type="button"><span>▤</span>Library</button>
+  </nav>
+  <footer class="mobile-footer"><span>Powered by Teenofes</span><a href="https://github.com/xovxshnu/Cenerino" target="_blank" rel="noopener noreferrer">Help &amp; updates ↗</a></footer>
+  <audio id="player" hidden></audio>
+  <script src="audio-processing.js"></script>
+  <script src="app.js"></script>
+  <script src="studio-app.js"></script>
+  <script src="latency-ui.js"></script>
+</body>
+</html>

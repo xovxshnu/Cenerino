@@ -70,13 +70,42 @@ function createNativeSave({isNative,Filesystem,Directory,Share,FileReaderClass})
 
     onSaved({fileName:savedName,uri});
     if(share) {
-      try { await Share.share({title,files:[uri],dialogTitle:'Save or share VoiceForge audio'}); }
+      try { await Share.share({title,files:[uri],dialogTitle:'Save or share Cenerino audio'}); }
       catch(error) { throw makeStageError('share',error,savedName); }
     }
     return {native:true,fileName:savedName,uri,shared:!!share};
   }
 
-  return {saveOrShare,isNative};
+  async function saveManyOrShare({files,title='Cenerino audio',share=true,webDownload,webShare,onSaved=()=>{}}) {
+    if(!Array.isArray(files)||files.length===0)throw makeStageError('encode',new Error('Select at least one audio file'));
+    if(!isNative()) {
+      if(share)return webShare?.(files);
+      return webDownload?.(files);
+    }
+    const saved=[];
+    for(const file of files) {
+      let base64;
+      try { base64=await blobToBase64(file.blob,FileReaderClass); }
+      catch(error) { throw makeStageError('encode',error,saved.map(item=>item.fileName).join(', ')); }
+      try {
+        const savedName=await findAvailableName(file.fileName);
+        const result=await Filesystem.writeFile({path:savedName,data:base64,directory:Directory.Documents,recursive:true});
+        const uri=result?.uri||(await Filesystem.getUri({path:savedName,directory:Directory.Documents})).uri;
+        if(!uri)throw new Error('Filesystem did not return a saved file URI');
+        const item={fileName:savedName,uri};saved.push(item);onSaved(item);
+      } catch(error) {
+        if(error?.stage==='write')throw makeStageError('write',error,saved.map(item=>item.fileName).join(', '));
+        throw makeStageError('write',error,saved.map(item=>item.fileName).join(', '));
+      }
+    }
+    if(share) {
+      try { await Share.share({title,files:saved.map(item=>item.uri),dialogTitle:'Save or share Cenerino audio'}); }
+      catch(error) { throw makeStageError('share',error,saved.map(item=>item.fileName).join(', ')); }
+    }
+    return {native:true,files:saved,shared:!!share};
+  }
+
+  return {saveOrShare,saveManyOrShare,isNative};
 }
 
 module.exports={blobToBase64,timestampedFileName,deduplicateFileName,isMissingFileError,createNativeSave};

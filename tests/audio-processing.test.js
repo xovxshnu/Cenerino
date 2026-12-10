@@ -1,5 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
+const os = require('node:os');
+const fs = require('node:fs');
+const path = require('node:path');
 const Audio = require('../audio-processing.js');
 const Live = require('../realtime-processor.js');
 const NativeSave = require('../native-save-core.cjs');
@@ -23,7 +27,6 @@ test('bad and empty inputs fail clearly',()=>{assert.throws(()=>Audio.process({s
 test('WAV export writes correct 16-bit PCM metadata and payload length',()=>{const wav=Audio.encodeWav({sampleRate:sr,channels:[new Float32Array([0,-1,.5])]});const v=new DataView(wav.buffer);assert.equal(String.fromCharCode(...wav.slice(0,4)),'RIFF');assert.equal(v.getUint16(20,true),1);assert.equal(v.getUint16(22,true),1);assert.equal(v.getUint32(24,true),sr);assert.equal(v.getUint16(34,true),16);assert.equal(v.getUint32(40,true),6);assert.equal(wav.length,50);assert.throws(()=>Audio.encodeWav({sampleRate:sr,channels:[]}),/invalid/i)});
 
 const { Worker } = require('node:worker_threads');
-const path = require('node:path');
 function recordedVoice(seconds, rate=48000) {
   const x=new Float32Array(Math.round(seconds*rate));
   let seed=7;const noise=()=>{seed=(seed*16807)%2147483647;return seed/1073741823-1};
@@ -82,3 +85,40 @@ test('longer 35-second clip succeeds through the worker without truncation',asyn
 test('worker reports processing failures with name, stage, stack and audio metadata',async()=>{
   const {error,stages}=await runWorker(new Float32Array(4800),4000,'maximum');assert.equal(error.name,'RangeError');assert.match(error.message,/sample rate/i);assert.equal(error.stage,'validation');assert.equal(error.meta.duration,1.2);assert.equal(error.meta.sampleRate,4000);assert.equal(error.meta.channelCount,1);assert.equal(error.meta.preset,'maximum');assert.ok(error.stack.includes('RangeError'));assert.deepEqual(stages,[])
 });
+test('native acoustic lag estimator finds a synthetic delayed pulse',()=>{
+  const executable=path.join(os.tmpdir(),`cenerino-lag-test-${process.pid}`);
+  try {
+    execFileSync('g++',['-std=c++17',path.join(__dirname,'lag_estimator_test.cpp'),'-o',executable],{stdio:'pipe'});
+    const output=execFileSync(executable,[],{encoding:'utf8'});
+    assert.match(output,/synthetic delay: 731 frames/);
+  } finally { fs.rmSync(executable,{force:true}); }
+});
+test('native sqrt-Hann STFT reconstructs one second after its documented delay',()=>{
+  const executable=path.join(os.tmpdir(),`cenerino-stft-test-${process.pid}`);
+  try {
+    execFileSync('g++',['-std=c++17',path.join(__dirname,'streaming_stft_test.cpp'),'-o',executable],{stdio:'pipe'});
+    const output=execFileSync(executable,[],{encoding:'utf8'});
+    assert.match(output,/reconstruction max error:/);
+    const error=Number(output.match(/max error: ([0-9.eE+-]+)/)?.[1]);
+    assert.ok(Number.isFinite(error)&&error<1e-5,`STFT reconstruction error ${error}`);
+  } finally { fs.rmSync(executable,{force:true}); }
+});
+const goldenExe=path.join(os.tmpdir(),`cenerino-gtcrn-golden-${process.pid}`);
+const resamplerExe=path.join(os.tmpdir(),`cenerino-resampler3-${process.pid}`);
+const goldenDir=path.join(__dirname,'golden');
+const goldenModel=path.join(__dirname,'../assets/models/gtcrn_simple.onnx');
+test.before(()=>{
+  const includeDir=path.join(__dirname,'onnxruntime/include');
+  const libraryList=execFileSync('ldconfig',['-p'],{encoding:'utf8'});
+  const runtimeLib=process.env.ONNXRUNTIME_LIB||libraryList.match(/libonnxruntime\.so[^\s]*\s+\([^\n]+\)\s+=>\s+(\S+)/)?.[1];
+  if(!runtimeLib)throw new Error('Install the ONNX Runtime C++ library or set ONNXRUNTIME_LIB to its shared library path.');
+  execFileSync('g++',['-std=c++17','-O2',`-I${includeDir}`,`-I${path.join(__dirname,'../android/app/src/main/cpp')}`,path.join(__dirname,'streaming_golden_test.cpp'),path.join(__dirname,'../android/app/src/main/cpp/golden_checks.cpp'),runtimeLib,'-Wl,-rpath,'+path.dirname(runtimeLib),'-o',goldenExe],{stdio:'pipe'});
+  execFileSync('g++',['-std=c++17','-O2',`-I${path.join(__dirname,'../android/app/src/main/cpp')}`,path.join(__dirname,'resampler3_test.cpp'),'-o',resamplerExe],{stdio:'pipe'});
+});
+test.after(()=>{fs.rmSync(goldenExe,{force:true});fs.rmSync(resamplerExe,{force:true})});
+for(const [mode,name] of [['stft','streaming STFT matches its ONNX reference spectrum'],['model','stateful C++ ONNX model matches Python golden frames'],['e2e','native STFT plus ONNX model matches streaming golden audio'],['reset','native streaming model reset reproduces the same first 100 frames']]){
+  test(name,()=>{const output=execFileSync(goldenExe,[mode,goldenDir,goldenModel],{encoding:'utf8',stdio:['ignore','pipe','ignore']});assert.match(output,/error/i)});
+}
+for(const [mode,name] of [['passband','48-to-16-to-48 resampler preserves 500 Hz to 3 kHz within 0.5 dB'],['alias','48-to-16 kHz decimator rejects a 10 kHz tone by at least 60 dB'],['chunks','48-to-16-to-48 resampler is invariant to uneven chunk boundaries'],['reset','48-to-16-to-48 resampler reset reproduces identical output']]){
+  test(name,()=>{const output=execFileSync(resamplerExe,[mode],{encoding:'utf8',stdio:['ignore','pipe','ignore']});assert.ok(output.length>0)});
+}

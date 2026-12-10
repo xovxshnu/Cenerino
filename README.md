@@ -1,6 +1,6 @@
-# VoiceForge — local voice recording and enhancement
+# Cenerino — local voice recording and enhancement
 
-VoiceForge records or imports audio, runs speech enhancement in a WebAssembly worker on this device, lets you compare the original and enhanced versions, and exports audio for sharing. No account or cloud audio service is used.
+Cenerino records or imports audio, runs speech enhancement in a WebAssembly worker on this device, lets you compare the original and enhanced versions, and exports audio for sharing. No account or cloud audio service is used.
 
 ## Enhancement engine
 
@@ -10,13 +10,13 @@ The processing path is: validate and decode → GTCRN speech enhancement → 65 
 
 The three presets mix different amounts of the model output with the original signal: Natural 62%, Studio 84%, Maximum 100%. They are strength choices, not separate trained models. The output keeps the source duration and sample rate.
 
-GTCRN is a lightweight single-channel speech enhancer, not an Adobe Podcast implementation and not a source-separation system. Adobe describes newer Enhance Speech features that can separately adjust speech, background, and music. VoiceForge does not produce those separate stems. Horns, birds, echo, music, competing voices, wind, or clipped speech can still be audible, especially when they overlap speech. Compare the result with the original and choose the gentler preset if speech sounds artificial.
+GTCRN is a lightweight single-channel speech enhancer, not an Adobe Podcast implementation and not a source-separation system. Adobe describes newer Enhance Speech features that can separately adjust speech, background, and music. Cenerino does not produce those separate stems. Horns, birds, echo, music, competing voices, wind, or clipped speech can still be audible, especially when they overlap speech. Compare the result with the original and choose the gentler preset if speech sounds artificial.
 
 ### Model and licenses
 
 The bundled runtime is `@sapphi-red/gtcrn-wasm` 0.0.3, MIT licensed. Its model is derived from the official Xiaobin-Rong GTCRN implementation, also MIT licensed; the bundled FFT includes pffft/UCAR notices retained in the runtime file. See `vendor/gtcrn/NOTICE.txt` and `vendor/gtcrn/LICENSE`.
 
-## Run VoiceForge
+## Run Cenerino
 
 From this project folder:
 
@@ -48,23 +48,43 @@ The suite covers DSP validation, WAV encoding, the real GTCRN WASM worker for al
 
 A 19.08-second, 48 kHz mono user recording was also processed through the same worker for all three presets. Each output stayed 19.08 seconds at 48 kHz with finite samples; Studio and Maximum measured near −16.5 LUFS with peaks near −1.1 dBFS. The local development machine took about 2.1 seconds to process it; mobile timing and subjective quality still need checking on the target phone. There is no test that can guarantee every horn or bird sound will disappear.
 
-## Live monitoring and Android
+## Separate Android app and website
 
-The **Live voice enhancement** panel processes the microphone locally through a persistent GTCRN WASM worker. It provides Natural, Studio, and Maximum wet mixes, a manual raw-microphone bypass, input/output RMS meters, bounded frame buffering, and a live stats CSV export. Natural uses the model's 16 kHz frame mode (lower CPU, less high-frequency detail); Studio and Maximum use 48 kHz. The lag guard moves to Natural when the last-50-frame average exceeds 12 ms, and restores the requested preset only after 200 consecutive frames average below 8 ms. If Natural still exceeds 12 ms, enhancement pauses and routes the raw mic until Resume is pressed. The status reports average, maximum, p95 processing time, path rate, and real-time factor. Export stats saves the latest 3,600 measurements as CSV with `frame,timestamp_ms,preset,path_rate,process_ms,dropped` columns. Android must be granted microphone permission when prompted. Stopping the monitor closes the audio context and releases the mic track. Live mode is for monitoring while recording; offline enhancement and download/export remain available.
+The website remains the Cenerino product overview. The APK has its own mobile-first entry screen in `mobile/`, and starts directly at recording and editing. Both builds reuse the same on-device speech engine, Studio/Natural/Maximum presets, original/enhanced comparison, and file save/share modules.
 
-The Android shell uses Capacitor. Build web assets and sync them with:
+Build the website bundle with:
 
 ```sh
 npm run build:www
-npx cap sync android
 ```
 
-Build a debug APK with `cd android && ./gradlew assembleDebug`. The APK will be at `android/app/build/outputs/apk/debug/app-debug.apk`; install it with `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` or transfer the APK to the phone and open it. If local Gradle/Android tools are unavailable, push the project to GitHub and run the **Android debug APK** workflow; download its `voiceforge-debug-apk` artifact.
+Build or sync the dedicated Android app with:
 
-This project includes `.github/workflows/android.yml` for that build. This development environment did not produce an APK: the Gradle wrapper could not download Gradle from `https://services.gradle.org/distributions/gradle-8.14.3-all.zip` (connection timeout), no Android SDK platform/build-tools are installed, and ADB could not start its daemon (`could not install *smartsocket* listener: Operation not permitted`). A physical Android mic session therefore still needs verification after installing the CI artifact.
+```sh
+npm run build:android-www
+npm run android:sync
+```
 
-### Live audio limits
+Build a local debug APK with `npm run android:build`. The output is `android/app/build/outputs/apk/debug/app-debug.apk`. It is a test build, not a release-signed Play Store package.
 
-Realtime GTCRN is a speech denoiser. **Echo and reverb, background speakers, and car horns are not removed reliably in realtime mode.** Browser and phone echo cancellation may reduce some room echo, but behavior depends on the device. Live and offline modes do not provide source separation.
+The website’s **View Android APK builds** button links to the project’s GitHub Releases page. The `Cenerino Android test release` workflow publishes a test APK there when a `v*` tag is pushed. The regular **Android debug APK** workflow uploads a downloadable `cenerino-android-test-apk` artifact for QA. The website link remains stable while new test builds are added to Releases.
 
-The regression suite includes a 10-second stream of 625 consecutive 768-sample frames through the same persistent realtime worker, all three live presets, finite/output-length checks, lag-guard selection and recovery, automatic raw-mic bypass/resume, CSV schema and buffer limit, and manual bypass identity. `npm test` reports the desktop harness average and maximum per-frame time; these timings are desktop-only and are not phone performance claims. The suite also checks runtime delay estimation and offset application in the offline worker. A physical microphone and Android device still need testing.
+The mobile app opens to a dedicated Studio screen with microphone recording, a live input waveform, pause/resume, import, and quick enhance. Enhancement includes Natural, Studio, and Maximum presets, adjustable noise-reduction mix, voice-presence EQ, loudness target, original/enhanced comparison, and WAV export/share. Edit supports trim, fades, gain, and speed; edits create a new clip. The Library stores clip audio locally in the app's IndexedDB database for reopening, playback, and editing. Library selection supports multi-file share, bulk delete, and moving clips between local collections. Per-clip download saves to Android Documents or downloads from a web browser. Native share opens Android's share sheet; choose Drive there to send exported files. There is no Cenerino cloud audio sync or Drive API integration. These screens still need hands-on phone verification.
+
+A device installation and microphone session still need testing on the target Android phone.
+
+## Android acoustic latency diagnostics (experimental)
+
+The Android APK includes a hidden-by-default **On-device latency diagnostics** section near the bottom of the mobile screen. It uses Oboe full-duplex input/output and short, low-level pseudorandom pulses to estimate **acoustic speaker-to-microphone loopback latency**. It also reports sample rate, stream burst and buffer sizes, stream mode, available MMAP status, device/route inventory, and the number of valid trials. Export the result as a CSV from the panel.
+
+Run it on the phone in a quiet room, grant microphone permission when prompted, and keep the phone speaker close to its microphone. Wired headset routes can be tried separately. Bluetooth is likely to give unreliable acoustic timing. Results with a max-minus-min spread above 2 ms are flagged for a repeat. The measurement is not electronic round-trip latency, does not assess denoising quality, and does not establish real-time enhancement capability. Run the test on each target phone and route; desktop tests cannot provide phone performance data.
+
+To build the Android app with the Oboe probe, install Android SDK platform 36, NDK 27.2.12479018, and CMake 3.22.1, then run `npm run android:build`. The native estimator has a synthetic delayed-pulse regression test included in `npm test`.
+
+The native `stream_stft.h` is an isolated STFT building block and is not connected to the current enhancement path. `npm test` checks square-root Hann analysis/synthesis reconstruction with one-hop delay and a separate ONNX Runtime Python-to-C++ golden comparison. This is not a PyTorch parity test, and the native streaming model is still not connected to the app. Upstream describes its separate streaming GTCRN deployment as ONNX-based; the bundled browser runtime remains the existing path ([upstream streaming notes](https://github.com/Xiaobin-Rong/gtcrn/blob/main/stream/README.md)).
+
+The native golden harness now uses the upstream `gtcrn_simple.onnx` streaming graph and CPU ONNX Runtime against a deterministic, synthetic 5-second 16 kHz speech-like/noise fixture. `npm test` runs four parity checks: STFT spectra, stateful model frames, end-to-end audio after the first two frames, and cache reset/replay. The test headers are under `tests/onnxruntime/include`; Linux builds need `g++` and the ONNX Runtime C++ shared library (`libonnxruntime-dev` on the CI runner). The Python golden generator uses `tools/requirements-golden.txt`; rerun `tools/make_test_fixture.py` and `tools/make_golden.py` only when intentionally refreshing the fixture or reference vectors. These host golden checks do not mean the native streaming model is wired into the Android app or measured on a phone.
+
+The Android debug build pins `com.microsoft.onnxruntime:onnxruntime-android:1.23.2`. Gradle extracts its AAR headers and ABI libraries for CMake. `./gradlew :app:assembleDebug :app:assembleDebugAndroidTest` builds the app and isolated golden-test APK. `./gradlew :app:connectedDebugAndroidTest` runs the shared C++ parity checks on a connected Android device; it reports ABI/device and per-frame inference mean and p95. The model and golden vectors are test-APK assets only, and this instrumentation runner does not connect the native model to the app's enhancement path. Until the test runs on a physical arm64 phone, no phone parity or performance result is established.
+
+`android/app/src/main/cpp/resample3.h` adds a streaming 3:1 Kaiser-windowed sinc resampler for 48 kHz ↔ 16 kHz. Its checks cover 500 Hz, 1 kHz, and 3 kHz round-trip gain, 10 kHz alias rejection, uneven chunk boundaries, and reset replay. At the default 144 taps, each stage has 71.5 samples of 48 kHz group delay; the round-trip adds 143 samples (about 3 ms). The resampler is not yet wired into the app callback.

@@ -1,19 +1,53 @@
 apply plugin: 'com.android.application'
 
+configurations {
+    ortNativeAar
+}
+
+def ortVersion = '1.23.2'
+def ortExtractDir = layout.buildDirectory.dir('onnxruntime-aar')
+
+tasks.register('extractOnnxRuntimeAar', Sync) {
+    from { zipTree(configurations.ortNativeAar.singleFile) }
+    into ortExtractDir
+    include 'headers/**', 'jni/**'
+}
+
 android {
     namespace = "com.voiceforge.app"
     compileSdk = rootProject.ext.compileSdkVersion
+    ndkVersion "27.2.12479018"
     defaultConfig {
         applicationId "com.voiceforge.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+        ndk { abiFilters "arm64-v8a", "armeabi-v7a", "x86_64" }
+        externalNativeBuild {
+            cmake {
+                arguments "-DANDROID_STL=c++_shared",
+                        "-DORT_AAR_DIR=${ortExtractDir.get().asFile.absolutePath}"
+            }
+        }
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildFeatures { prefab true }
+    packaging {
+        jniLibs { pickFirsts += ['**/libonnxruntime.so'] }
+    }
+    sourceSets {
+        androidTest.assets.srcDirs += ["$projectDir/../../tests/golden", "$projectDir/../../assets/models"]
+    }
+    externalNativeBuild {
+        cmake {
+            path "src/main/cpp/CMakeLists.txt"
+            version "3.22.1"
         }
     }
     buildTypes {
@@ -31,6 +65,8 @@ repositories {
 }
 
 dependencies {
+    implementation "com.microsoft.onnxruntime:onnxruntime-android:$ortVersion"
+    ortNativeAar "com.microsoft.onnxruntime:onnxruntime-android:$ortVersion"
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
@@ -40,6 +76,13 @@ dependencies {
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
+    implementation "com.google.oboe:oboe:1.9.0"
+}
+
+tasks.configureEach { task ->
+    if (task.name.startsWith('configureCMake') || task.name.startsWith('buildCMake')) {
+        task.dependsOn(tasks.named('extractOnnxRuntimeAar'))
+    }
 }
 
 apply from: 'capacitor.build.gradle'

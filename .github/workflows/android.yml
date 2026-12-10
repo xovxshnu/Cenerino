@@ -17,6 +17,8 @@ on:
       - 'vendor/gtcrn/**'
       - 'package*.json'
       - 'capacitor.config.json'
+      - 'mobile/**'
+      - 'scripts/build-android-www.js'
       - '.github/workflows/android.yml'
 jobs:
   build:
@@ -31,11 +33,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - run: sudo apt-get update && sudo apt-get install -y libonnxruntime-dev
       - run: npm ci
       - run: npm test
       - run: npm run android:sync
       - run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: voiceforge-debug-apk
+          name: cenerino-android-test-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk

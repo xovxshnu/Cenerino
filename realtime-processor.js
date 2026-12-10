@@ -84,12 +84,12 @@
     const start=async()=>{
       if(active)return;
       try {
-        if(location.protocol==='file:')throw new Error('VoiceForge needs to run through its local server for audio enhancement. Start VoiceForge using run.sh.');
+        if(location.protocol==='file:')throw new Error('Cenerino needs to run through its local server for audio enhancement. Start Cenerino using run.sh.');
         if(!navigator.mediaDevices?.getUserMedia||!window.AudioWorkletNode)throw new Error('This browser does not support live microphone enhancement.');
         stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
         try{context=new AudioContext({sampleRate:48000,latencyHint:'interactive'})}catch{context=new AudioContext({latencyHint:'interactive'})}
         await context.audioWorklet.addModule(new URL('realtime-worklet.js',document.baseURI));
-        node=new AudioWorkletNode(context,'voiceforge-realtime',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
+        node=new AudioWorkletNode(context,'cenerino-realtime',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
         source=context.createMediaStreamSource(stream);sink=context.createGain();sink.gain.value=1;source.connect(node);node.connect(sink).connect(context.destination);
         worker=new Worker(new URL('realtime-worker.mjs',document.baseURI),{type:'module'});active=true;resetTimingWindow();workletDropped=0;
         setAudioBypass();
@@ -152,5 +152,5 @@
 
   const api={MAX_MEASUREMENTS,FRAME_DURATION_MS,createLagState,adaptivePreset,advanceLagGuard,resumeLagGuard,isBypassed,chooseLiveOutput,appendMeasurement,summarizeMeasurements,measurementsToCsv,createLiveAudio};
   if(typeof module==='object'&&module.exports)module.exports=api;
-  root.VoiceForgeRealtime=api;
+  root.CenerinoRealtime=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">VoiceForge</string>
-    <string name="title_activity_main">VoiceForge</string>
-    <string name="package_name">app.voiceforge.mobile</string>
-    <string name="custom_url_scheme">app.voiceforge.mobile</string>
+    <string name="app_name">Cenerino</string>
+    <string name="title_activity_main">Cenerino</string>
+    <string name="package_name">com.voiceforge.app</string>
+    <string name="custom_url_scheme">com.voiceforge.app</string>
 </resources>

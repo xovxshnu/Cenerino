@@ -6,10 +6,14 @@ const out = path.join(root, 'www');
 async function build() {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  for (const file of ['index.html', 'styles.css', 'app.js', 'audio-processing.js', 'audio-worker.mjs', 'audio-alignment.mjs', 'favicon.svg', 'realtime-processor.js', 'realtime-worklet.js', 'realtime-worker.mjs']) {
+  for (const file of ['index.html', 'styles.css', 'app.js', 'audio-processing.js', 'audio-worker.mjs', 'audio-alignment.mjs', 'favicon.svg']) {
     fs.copyFileSync(path.join(root, file), path.join(out, file));
   }
   fs.cpSync(path.join(root, 'vendor'), path.join(out, 'vendor'), { recursive: true });
+  fs.mkdirSync(path.join(out, 'assets'), { recursive: true });
+  for (const asset of ['cenerino-emblem.png', 'cenerino-mark.png']) {
+    fs.copyFileSync(path.join(root, 'assets', asset), path.join(out, 'assets', asset));
+  }
   await esbuild.build({
     entryPoints: [path.join(root, 'native-save.js')],
     bundle: true,
