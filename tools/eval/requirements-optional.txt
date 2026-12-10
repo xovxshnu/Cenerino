@@ -1,0 +1,5 @@
+numpy>=1.26
+scipy>=1.11
+soundfile>=0.12
+pesq>=0.0.4
+pystoi>=0.4.1

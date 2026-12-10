@@ -1,0 +1,28 @@
+{
+  "createdAt": "2026-12-10T15:50:55.946Z",
+  "host": "linux/x64",
+  "sampleRate": 48000,
+  "clipCount": 19,
+  "processedRows": 57,
+  "presets": [
+    "natural",
+    "studio",
+    "maximum"
+  ],
+  "fixture": "LibriSpeech dev-clean excerpt plus deterministic synthetic noise",
+  "realRecordings": 0,
+  "realStatus": "no real recordings supplied",
+  "sourceSha256": {
+    "audio-worker.mjs": "05d9ae615ff3ca3816d0b6569392d36fb24efaef61df24d62871f5fc67740db6",
+    "audio-processing.js": "0ee39d02bc1c8a2d4ce69f490f1dbeaa9cf43e5b880bc859834a4eb19200e038",
+    "vendor/gtcrn/gtcrn.wasm": "01a5286ddaa1ce6d0dd5510bd9241f3bf0cc727a05d5767ae6881d85d9983719"
+  },
+  "qualityMetrics": "PESQ wideband/STOI computed locally with optional Python packages",
+  "notes": [
+    "PESQ wideband/STOI computed locally with optional Python packages",
+    "Whisper-small WER is unavailable unless a local Whisper-small evaluator is configured; no cloud calls are made.",
+    "Band bins above each input Nyquist are not defined (reported as NA in noise input/output if there is no band energy).",
+    "Synthetic results use exact generated noise-only masks. Real recordings have energy-VAD estimates and no reference metrics.",
+    "WAVs are saved using each input sample rate as PCM16."
+  ]
+}

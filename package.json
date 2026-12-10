@@ -4,10 +4,11 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "test": "node tests/audio-processing.test.js",
+    "test": "node --test tests/audio-processing.test.js tests/eval-harness.test.js",
     "build:www": "node scripts/build-www.js",
     "android:sync": "npm run build:www && cap sync android",
-    "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug"
+    "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "eval": "node tools/eval/run.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
