@@ -18,9 +18,11 @@ test('evaluation noise generator is repeatable and each synthetic SNR has known 
 });
 
 test('worker evaluation uses the app preset strength, clarity, and loudness defaults',()=>{
-  assert.deepEqual(Eval.presetControls('natural'),{noiseReduction:62,voiceClarity:60,targetLufs:-16});
-  assert.deepEqual(Eval.presetControls('studio'),{noiseReduction:84,voiceClarity:60,targetLufs:-16});
+  assert.deepEqual(Eval.presetControls('natural'),{noiseReduction:84,voiceClarity:60,targetLufs:-16});
+  assert.deepEqual(Eval.presetControls('studio'),{noiseReduction:90,voiceClarity:60,targetLufs:-16});
   assert.deepEqual(Eval.presetControls('maximum'),{noiseReduction:100,voiceClarity:60,targetLufs:-16});
+  assert.ok(Eval.presetControls('natural').noiseReduction<Eval.presetControls('studio').noiseReduction);
+  assert.ok(Eval.presetControls('studio').noiseReduction<Eval.presetControls('maximum').noiseReduction);
 });
 
 test('band evaluator reports energy for available Nyquist bands and SI-SDR',()=>{
