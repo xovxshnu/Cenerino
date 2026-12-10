@@ -52,10 +52,6 @@ for after in sorted(results.glob("*-*-after.wav")):
         if source.ndim > 1:
             source = source.mean(axis=1)
         clean, sample_rate = reference, rate
-        # Mix construction gates the utterance at these exact source times.
-        t = np.arange(len(clean), dtype=np.float32) / rate
-        gate = ((t >= .2) & (t < 1.78)) | ((t >= 2.12) & (t < 3.73)) | ((t >= 3.95) & (t < 4.82))
-        clean = clean * gate
     enhanced, sample_rate = sf.read(after, dtype="float32", always_2d=False)
     if enhanced.ndim > 1:
         enhanced = enhanced.mean(axis=1)

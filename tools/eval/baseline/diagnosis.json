@@ -1,0 +1,334 @@
+{
+  "createdAt": "2026-12-10T16:08:22.891Z",
+  "scope": "Host-only diagnosis using current app worker and direct GTCRN WASM path; no phone performance claim.",
+  "hypotheses": {
+    "H1": {
+      "finding": "The neural worker path does not apply the spectral mask floor/exponent/smooth controls in the hypothesis. It dry/wet blends model output with input using the preset strength. The standalone DSP floor/oversub settings apply only without a denoiser.",
+      "wetFraction": {
+        "natural": 0.62,
+        "studio": 0.84,
+        "maximum": 1
+      },
+      "theoreticalDryComponentAttenuationDb": {
+        "natural": -8.4,
+        "studio": -15.92,
+        "maximum": "No direct dry component (wet=1)"
+      }
+    },
+    "H2": {
+      "finding": "Upper bands are not copied from the dry path at Maximum because wet=1, but actual residuals remain model-dependent; per-band noise-only residual energy is listed below. Negative per-band reductions mean energy increased.",
+      "maximumBandRows": [
+        {
+          "noise": "fan-hum",
+          "preset": "natural",
+          "meanResidualDbfs": [
+            -30.44,
+            -55.72,
+            -49.87,
+            -48.21,
+            -46.17,
+            -46.15
+          ]
+        },
+        {
+          "noise": "fan-hum",
+          "preset": "studio",
+          "meanResidualDbfs": [
+            -36.81,
+            -59.82,
+            -54.84,
+            -52.8,
+            -53.01,
+            -53
+          ]
+        },
+        {
+          "noise": "fan-hum",
+          "preset": "maximum",
+          "meanResidualDbfs": [
+            -53.56,
+            -64.03,
+            -60.42,
+            -57.52,
+            -91.41,
+            -126.02
+          ]
+        },
+        {
+          "noise": "babble",
+          "preset": "natural",
+          "meanResidualDbfs": [
+            -28,
+            -32.66,
+            -46.62,
+            -44.89,
+            -42.74,
+            -42.75
+          ]
+        },
+        {
+          "noise": "babble",
+          "preset": "studio",
+          "meanResidualDbfs": [
+            -30.74,
+            -37.07,
+            -51.83,
+            -49.76,
+            -49.55,
+            -49.57
+          ]
+        },
+        {
+          "noise": "babble",
+          "preset": "maximum",
+          "meanResidualDbfs": [
+            -32.7,
+            -42.15,
+            -58.64,
+            -55.42,
+            -89.12,
+            -122.55
+          ]
+        },
+        {
+          "noise": "keyboard",
+          "preset": "natural",
+          "meanResidualDbfs": [
+            -47.13,
+            -42.74,
+            -36.56,
+            -34.84,
+            -32.12,
+            -32.12
+          ]
+        },
+        {
+          "noise": "keyboard",
+          "preset": "studio",
+          "meanResidualDbfs": [
+            -51.44,
+            -48.04,
+            -42.34,
+            -40.31,
+            -38.49,
+            -38.49
+          ]
+        },
+        {
+          "noise": "keyboard",
+          "preset": "maximum",
+          "meanResidualDbfs": [
+            -57.43,
+            -58.26,
+            -56.21,
+            -49.83,
+            -85.77,
+            -118.76
+          ]
+        },
+        {
+          "noise": "wind",
+          "preset": "natural",
+          "meanResidualDbfs": [
+            -32.93,
+            -48.4,
+            -52.57,
+            -57.33,
+            -63.24,
+            -66.36
+          ]
+        },
+        {
+          "noise": "wind",
+          "preset": "studio",
+          "meanResidualDbfs": [
+            -38.41,
+            -53.39,
+            -57.09,
+            -59.78,
+            -70.04,
+            -73.18
+          ]
+        },
+        {
+          "noise": "wind",
+          "preset": "maximum",
+          "meanResidualDbfs": [
+            -45.62,
+            -59.55,
+            -61.99,
+            -61.62,
+            -97.96,
+            -131.52
+          ]
+        },
+        {
+          "noise": "birds",
+          "preset": "natural",
+          "meanResidualDbfs": [
+            -48.2,
+            -38.56,
+            -34.85,
+            -31.24,
+            -31.64,
+            -39.05
+          ]
+        },
+        {
+          "noise": "birds",
+          "preset": "studio",
+          "meanResidualDbfs": [
+            -52.13,
+            -44.22,
+            -40.87,
+            -37.23,
+            -37.85,
+            -45.38
+          ]
+        },
+        {
+          "noise": "birds",
+          "preset": "maximum",
+          "meanResidualDbfs": [
+            -57.69,
+            -59.44,
+            -60.91,
+            -55.54,
+            -85.52,
+            -122.8
+          ]
+        },
+        {
+          "noise": "street",
+          "preset": "natural",
+          "meanResidualDbfs": [
+            -29.75,
+            -31.08,
+            -35.15,
+            -40.09,
+            -37.61,
+            -37.62
+          ]
+        },
+        {
+          "noise": "street",
+          "preset": "studio",
+          "meanResidualDbfs": [
+            -34.06,
+            -32.17,
+            -41.51,
+            -45.46,
+            -44.27,
+            -44.28
+          ]
+        },
+        {
+          "noise": "street",
+          "preset": "maximum",
+          "meanResidualDbfs": [
+            -38.57,
+            -32.66,
+            -56.16,
+            -53.1,
+            -87.86,
+            -123.21
+          ]
+        }
+      ]
+    },
+    "H3": {
+      "finding": "Maximum is already 100% model wet. Direct GTCRN removes the dry/wet blend and post-processing; per-noise model residuals are listed.",
+      "directModelByNoise": [
+        {
+          "noise": "fan-hum",
+          "delaySamples": 890,
+          "noiseReductionDb": 33.14,
+          "siSdrDb": 8.59,
+          "noiseOnlyInputDb": -23.17,
+          "noiseOnlyOutputDb": -56.32
+        },
+        {
+          "noise": "babble",
+          "delaySamples": 890,
+          "noiseReductionDb": 9.49,
+          "siSdrDb": 1.99,
+          "noiseOnlyInputDb": -23.18,
+          "noiseOnlyOutputDb": -32.66
+        },
+        {
+          "noise": "keyboard",
+          "delaySamples": 890,
+          "noiseReductionDb": 31.35,
+          "siSdrDb": 11.42,
+          "noiseOnlyInputDb": -23.1,
+          "noiseOnlyOutputDb": -54.45
+        },
+        {
+          "noise": "wind",
+          "delaySamples": 890,
+          "noiseReductionDb": 19.53,
+          "siSdrDb": 10.87,
+          "noiseOnlyInputDb": -21.11,
+          "noiseOnlyOutputDb": -40.63
+        },
+        {
+          "noise": "birds",
+          "delaySamples": 890,
+          "noiseReductionDb": 36.29,
+          "siSdrDb": 12.32,
+          "noiseOnlyInputDb": -22.33,
+          "noiseOnlyOutputDb": -58.62
+        },
+        {
+          "noise": "street",
+          "delaySamples": 890,
+          "noiseReductionDb": 13.88,
+          "siSdrDb": 5.53,
+          "noiseOnlyInputDb": -22.57,
+          "noiseOnlyOutputDb": -36.45
+        }
+      ]
+    },
+    "H4": {
+      "finding": "Worker uses continuous 480-sample model frames, measures the model delay, and aligns the output before mixing. No 24-second chunk split exists in the neural worker path; the existing 35-second worker test covers duration, not seam audio. The known DSP fallback chunking path is not used when a denoiser is passed.",
+      "delaySamples": 890,
+      "boundaryEvaluation": "No fixed 24-second neural chunk boundary exists in current worker code; not an applicable worker seam hypothesis."
+    },
+    "H5": {
+      "finding": "The model receives unnormalized input; loudness normalization occurs after denoising. Level sweep below measures actual worker impact at fixed SNR.",
+      "levelSweep": [
+        {
+          "scale": 0.25,
+          "inputRmsDb": -32.63,
+          "inputNoiseDb": -35.21,
+          "outputNoiseDb": -46.09,
+          "noiseReductionDb": 10.88,
+          "siSdrDb": 4.69,
+          "appliedGainDb": 20.52,
+          "inputPeak": 0.1077
+        },
+        {
+          "scale": 1,
+          "inputRmsDb": -20.59,
+          "inputNoiseDb": -23.17,
+          "outputNoiseDb": -48.54,
+          "noiseReductionDb": 25.37,
+          "siSdrDb": 4.27,
+          "appliedGainDb": 10.53,
+          "inputPeak": 0.4309
+        },
+        {
+          "scale": 2,
+          "inputRmsDb": -14.57,
+          "inputNoiseDb": -17.15,
+          "outputNoiseDb": -48.87,
+          "noiseReductionDb": 31.72,
+          "siSdrDb": 4,
+          "appliedGainDb": 7.82,
+          "inputPeak": 0.8618
+        }
+      ]
+    }
+  },
+  "note": "PESQ/STOI computed in the baseline report. Whisper-small WER remains unavailable until local model sweep is run."
+}

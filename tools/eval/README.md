@@ -10,9 +10,11 @@ python3.12 -m venv /tmp/cenerino-eval-venv
 CENERINO_EVAL_PYTHON=/tmp/cenerino-eval-venv/bin/python npm run eval
 ```
 
-PESQ/STOI fields are explicitly marked unavailable if those optional packages are absent. Whisper-small WER is not yet automated; the report marks it unavailable rather than substituting another recognizer. A local Whisper-small model/evaluator can be added without sending recordings to a service.
+PESQ/STOI fields are explicitly marked unavailable if those optional packages are absent. Whisper-small WER is optional and is marked unavailable unless a local model and CLI are configured; the harness does not substitute another recognizer.
 
-The fixed synthetic suite has one clean speech excerpt, then six deterministic noise-like signals (fan/hum, babble-like, keyboard-like, wind-like, bird-like chirps, and street-like noise) mixed at 0, 5, and 10 dB SNR. These generated signals are repeatable but are not recordings of real environments. All synthetic cases include the clean reference and exact noise-only masks. The six reported bands are 0–300 Hz, 300 Hz–1 kHz, 1–4 kHz, 4–8 kHz, 8–16 kHz, and 16–24 kHz; unavailable bins are `NA`. Band reduction is output noise energy relative to input noise energy.
+To run the optional Whisper-small WER pass, use a local `whisper.cpp` CLI build and its English small model; set `WHISPER_CLI` and `WHISPER_SMALL_MODEL`. The harness sends all generated WAV paths to that local executable, writes its text sidecars inside the ignored results directory, and calculates WER against the LibriSpeech transcript. This CPU-only pass is computationally expensive; model inference stays on the host.
+
+The fixed synthetic suite has one clean speech excerpt, then six deterministic noise-like signals (fan/hum, babble-like, keyboard-like, wind-like, bird-like chirps, and street-like noise) mixed at 0, 5, and 10 dB SNR. These generated signals are repeatable but are not recordings of real environments. All synthetic cases retain the full speech utterance and clean reference; a 20 ms energy VAD on the clean reference defines known noise-only frames. The six reported bands are 0–300 Hz, 300 Hz–1 kHz, 1–4 kHz, 4–8 kHz, 8–16 kHz, and 16–24 kHz; unavailable bins are `NA`. Band reduction is output noise energy relative to input noise energy.
 
 Put user-owned mono/stereo PCM or float WAV files at 8–192 kHz in `tests/eval/real/`. The harness handles an empty folder. Real-file noise-only sections use a simple 20 ms energy VAD and have no clean reference, so SI-SDR/PESQ/STOI/WER are not computed for those clips. Review the VAD masks before using their reductions to make product decisions. User recordings are ignored by Git.
 

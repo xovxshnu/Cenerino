@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-12-10T15:50:55.946Z",
+  "createdAt": "2026-12-10T16:06:31.817Z",
   "host": "linux/x64",
   "sampleRate": 48000,
   "clipCount": 19,
@@ -18,11 +18,13 @@
     "vendor/gtcrn/gtcrn.wasm": "01a5286ddaa1ce6d0dd5510bd9241f3bf0cc727a05d5767ae6881d85d9983719"
   },
   "qualityMetrics": "PESQ wideband/STOI computed locally with optional Python packages",
+  "whisperMetrics": "Whisper-small WER unavailable (set WHISPER_CLI and WHISPER_SMALL_MODEL to local files)",
   "notes": [
     "PESQ wideband/STOI computed locally with optional Python packages",
-    "Whisper-small WER is unavailable unless a local Whisper-small evaluator is configured; no cloud calls are made.",
+    "Whisper-small WER unavailable (set WHISPER_CLI and WHISPER_SMALL_MODEL to local files)",
+    "No remote audio processing occurs.",
     "Band bins above each input Nyquist are not defined (reported as NA in noise input/output if there is no band energy).",
-    "Synthetic results use exact generated noise-only masks. Real recordings have energy-VAD estimates and no reference metrics.",
+    "Synthetic results use exact generated noise-only masks. Real recordings have energy-VAD estimates and no clean reference.",
     "WAVs are saved using each input sample rate as PCM16."
   ]
 }
