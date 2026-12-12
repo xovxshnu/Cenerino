@@ -83,7 +83,7 @@ function resample(input, fromRate, toRate) {
   if (fromRate === toRate) return Float32Array.from(input);
   const length = Math.max(1, Math.round(input.length * toRate / fromRate));
   const output = new Float32Array(length);
-  const radius = 12;
+  const radius = 24;
   const cutoff = 0.94 * Math.min(1, toRate / fromRate);
   const sinc = x => Math.abs(x) < 1e-9 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x);
   for (let i = 0; i < length; i++) {
@@ -105,31 +105,47 @@ function resample(input, fromRate, toRate) {
 
 let lastModelDelay = 0;
 
-function makeDenoiser(model) {
+function makeDenoiser(model, options = {}) {
+  const identityMask = options.identityMask === true;
   return (channel, sourceRate, preset, requestedStrength) => {
-    const modelRate = sourceRate === 48000 ? 48000 : 16000;
+    const modelRate = sourceRate >= 44100 ? 48000 : 16000;
     const modelInput = modelRate === sourceRate ? channel : resample(channel, sourceRate, modelRate);
-      const delay = measureModelDelay(model, modelRate);
-      lastModelDelay = delay;
+    const delay = measureModelDelay(model, modelRate);
+    lastModelDelay = delay;
+    // Pad with the model latency so the aligned output still covers the final
+    // samples instead of zeroing the last `delay` samples of the recording.
+    const paddedInput = new Float32Array(modelInput.length + delay);
+    paddedInput.set(modelInput);
+    let aligned;
+    if (identityMask) {
+      // The shipped WASM exposes no mask override. Emulate mask=1 by delaying the
+      // input by the measured model latency and then applying the same alignment
+      // step the real model output uses. This exercises the resampler, delay and
+      // dry/wet path without changing the compiled artifact.
+      const cleaned = new Float32Array(paddedInput.length);
+      cleaned.set(paddedInput.subarray(0, Math.max(0, paddedInput.length - delay)), delay);
+      aligned = alignDenoised(cleaned, delay).subarray(0, modelInput.length);
+    } else {
       const processor = new GtcrnProcessor(model, { sampleRate: modelRate });
-    try {
-      const cleaned = new Float32Array(modelInput.length);
-      for (let start = 0; start < modelInput.length; start += processor.frameSize) {
-        const frame = new Float32Array(processor.frameSize);
-        frame.set(modelInput.subarray(start, Math.min(start + processor.frameSize, modelInput.length)));
-        const result = processor.process(frame);
-        cleaned.set(result.subarray(0, Math.min(result.length, cleaned.length - start)), start);
+      try {
+        const cleaned = new Float32Array(paddedInput.length);
+        for (let start = 0; start < paddedInput.length; start += processor.frameSize) {
+          const frame = new Float32Array(processor.frameSize);
+          frame.set(paddedInput.subarray(start, Math.min(start + processor.frameSize, paddedInput.length)));
+          const result = processor.process(frame);
+          cleaned.set(result.subarray(0, Math.min(result.length, cleaned.length - start)), start);
+        }
+        aligned = alignDenoised(cleaned, delay).subarray(0, modelInput.length);
+      } finally {
+        processor.destroy();
       }
-      const aligned = alignDenoised(cleaned, delay);
-      const atSourceRate = modelRate === sourceRate ? aligned : resample(aligned, modelRate, sourceRate).subarray(0, channel.length);
-      const presetStrength = { natural: 0.62, studio: 0.84, maximum: 1 }[preset] ?? 0.84;
-      const wet = Number.isFinite(requestedStrength) ? Math.max(0, Math.min(1, requestedStrength / 100)) : presetStrength;
-      const mixed = new Float32Array(channel.length);
-      for (let i = 0; i < mixed.length; i++) mixed[i] = channel[i] * (1 - wet) + atSourceRate[i] * wet;
-      return mixed;
-    } finally {
-      processor.destroy();
     }
+    const atSourceRate = modelRate === sourceRate ? aligned : resample(aligned, modelRate, sourceRate).subarray(0, channel.length);
+    const presetStrength = { natural: 0.62, studio: 0.84, maximum: 1 }[preset] ?? 0.84;
+    const wet = Number.isFinite(requestedStrength) ? Math.max(0, Math.min(1, requestedStrength / 100)) : presetStrength;
+    const mixed = new Float32Array(channel.length);
+    for (let i = 0; i < mixed.length; i++) mixed[i] = channel[i] * (1 - wet) + atSourceRate[i] * wet;
+    return mixed;
   };
 }
 
@@ -144,7 +160,7 @@ async function processMessage(data) {
     const result = DSP.process(input, {
       preset: data.preset,
       ...(data.controls || {}),
-      denoiser: makeDenoiser(model),
+      denoiser: makeDenoiser(model, { identityMask: data.controls?.identityMask === true }),
       onStage(nextStage) {
         stage = nextStage;
         send({ type: 'stage', stage, meta });
