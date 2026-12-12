@@ -1,0 +1,35 @@
+{
+  "createdAt": "2026-12-12T07:17:29.189Z",
+  "note": "mask=1 is emulated because the compiled GTCRN WASM exposes no mask override; the path under test is resample -> measured delay -> align -> wet mix. Dynamics are bypassed; the 65 Hz high-pass is matched on the reference.",
+  "rows": [
+    {
+      "label": "48 kHz identity mask=1",
+      "sampleRate": 48000,
+      "modelDelaySamples": 890,
+      "alignedSiSdrDb": 147.1179074396792,
+      "lagSamples": 0,
+      "lagMs": 0,
+      "correlation": 0.9999999999999707,
+      "unfilteredSiSdrDb": 5.956816400943331,
+      "unfilteredLagSamples": 0,
+      "inputGainDb": -2.243624594387178,
+      "appliedGainDb": 0,
+      "engine": "GTCRN neural speech enhancement (WebAssembly)"
+    },
+    {
+      "label": "44.1 kHz identity mask=1",
+      "sampleRate": 44100,
+      "modelDelaySamples": 890,
+      "alignedSiSdrDb": 87.89566519544312,
+      "lagSamples": 0,
+      "lagMs": 0,
+      "correlation": 0.9999999999806157,
+      "unfilteredSiSdrDb": 5.9569833940645704,
+      "unfilteredLagSamples": 0,
+      "inputGainDb": -2.2436245682561733,
+      "appliedGainDb": 0,
+      "engine": "GTCRN neural speech enhancement (WebAssembly)"
+    }
+  ],
+  "pass": true
+}
