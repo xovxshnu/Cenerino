@@ -1,5 +1,7 @@
 # Step 1 — measured preset wet retune
 
+> **Corrected-metric note (2026-12-12):** the SI-SDR values below used an unfiltered reference and were dominated by the product's 65 Hz high-pass phase shift. On the corrected matched-high-pass metric, clean SI-SDR is 18.31→17.58 dB (Natural) and 15.32→15.18 dB (Studio), not 5.52→5.46 and 5.20→5.17. The retune remains a noise/quality trade-off, not a free improvement. See `step4-aligned-acceptance.md`.
+
 This is a host-only test of the actual worker and bundled GTCRN WASM. It used one LibriSpeech clean utterance, 18 deterministic synthetic mixtures (fan/hum, babble, keyboard, wind, birds, street at 0/5/10 dB SNR), and all three presets. Noise reduction is the harness's average noise-only energy reduction relative to the corresponding input. No user recordings were present.
 
 ## Wet-strength grid

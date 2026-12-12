@@ -1,5 +1,7 @@
 # Step 3 — second denoising pass experiment
 
+> **Corrected-metric note (2026-12-12):** re-scored with aligned SI-SDR, the second pass improves noise reduction (stationary 22.49→27.48 dB, non-stationary 14.95→18.28 dB) but collapses clean SI-SDR from 20.76 to 6.25 dB. The rejection stands, but the reason is speech damage rather than a non-stationary noise regression. See `step4-aligned-acceptance.md`.
+
 I tested the existing local spectral denoiser as a second pass after the full GTCRN Maximum app pipeline. It was applied to the already enhanced output and followed by the same high-pass, compression, loudness normalization and limiter. This was a host-only experiment on the same 19 fixed clips. No product DSP was changed.
 
 ## Noise-only reduction by family

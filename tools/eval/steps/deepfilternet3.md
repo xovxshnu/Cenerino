@@ -1,5 +1,7 @@
 # DeepFilterNet3 ONNX candidate check
 
+> **Corrected-metric note (2026-12-12):** re-scored against a matched 65 Hz high-pass reference, DeepFilterNet3 clean SI-SDR is 29.24 dB vs 20.76 dB for GTCRN Maximum (not 5.13 vs 4.95). Stationary NR is 25.66 vs 22.82 dB and non-stationary 17.47 vs 15.43 dB, but birds collapse to 1.43 dB vs 25.44 dB. It is still not adopted: it misses 28/18 dB and has not been tested on real clips. See `step4-aligned-acceptance.md`.
+
 Host-only local comparison. The official DeepFilterNet v0.5.6 Linux x86_64 CLI and its `DeepFilterNet3_onnx.tar.gz` package were downloaded to `/tmp/cenerino-deepfilter/`; no model or executable was added to the project. The 19 fixed inputs (clean speech plus six synthetic noise families at 0/5/10 dB) were processed by the official CLI at 48 kHz. Its output was passed through Cenerino's existing shared high-pass/compressor/loudness/limiter stage before measuring, to compare with the app's current Maximum output. The CLI's `-D` delay compensation was used; its output is 1,440 samples (30 ms) shorter, and metrics use the common aligned portion.
 
 ## Mean noise-only reduction by noise family

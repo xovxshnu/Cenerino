@@ -1,5 +1,7 @@
 # Cenerino enhancement evaluation
 
+> **Superseded metric:** SI-SDR in this historical baseline used an unfiltered reference and under-reported clean quality by roughly 10–16 dB because of the 65 Hz high-pass phase shift. Re-scores with the aligned, matched-high-pass metric are in `../steps/step4-aligned-acceptance.md`.
+
 - Host: linux/x64 (desktop/host only; no phone test).
 - Fixture count: 19 (1 clean, 18 synthetic mixes, 0 real user files).
 - Pipeline: current `audio-worker.mjs` + bundled GTCRN WASM and `audio-processing.js`; output engine reported per row.
