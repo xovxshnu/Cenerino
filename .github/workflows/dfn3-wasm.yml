@@ -1,0 +1,44 @@
+name: Build DeepFilterNet3 WASM
+# Builds upstream libDF (DFN3 default model baked in) for the browser from a
+# pinned commit. Output is uploaded as an artifact and vendored by hand after
+# review; nothing here runs on push.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  DFN_REPO: Rikorose/DeepFilterNet
+  DFN_SHA: 7b14b895fe7fc42cab72b4a4c1e49c982bd6404b
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [simd, plain]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DFN_REPO }}
+          ref: ${{ env.DFN_SHA }}
+          lfs: true
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - run: cargo install wasm-pack --locked
+      - name: Build
+        env:
+          RUSTFLAGS: ${{ matrix.variant == 'simd' && '-C target-feature=+simd128' || '' }}
+        run: wasm-pack build libDF --release --target web --features wasm --out-dir pkg-${{ matrix.variant }}
+      - name: Record provenance
+        run: |
+          cd libDF/pkg-${{ matrix.variant }}
+          echo "repo=$DFN_REPO sha=$DFN_SHA variant=${{ matrix.variant }} rustc=$(rustc --version)" > PROVENANCE.txt
+          cp ../LICENSE-MIT ../LICENSE-APACHE .
+          sha256sum *.wasm *.js >> PROVENANCE.txt
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dfn3-wasm-${{ matrix.variant }}
+          path: libDF/pkg-${{ matrix.variant }}
+          retention-days: 30
