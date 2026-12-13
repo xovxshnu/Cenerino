@@ -207,8 +207,8 @@ select:focus, input[type='text']:focus, input[type='number']:focus { outline: no
 .track-check { display: none; }
 .track-check input { position: absolute; opacity: 0; pointer-events: none; }
 .track-check i, .filter-option i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--c-text-muted); display: grid; place-items: center; }
-.track-check input:checked + i, .filter-option input:checked + i { background: var(--c-accent); border-color: var(--c-accent); }
-.track-check input:checked + i::after, .filter-option input:checked + i::after { content: ''; width: 10px; height: 6px; margin-top: -3px; border: solid var(--c-accent-ink); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+.track-check input:checked + i, .filter-option input:checked ~ i { background: var(--c-accent); border-color: var(--c-accent); }
+.track-check input:checked + i::after, .filter-option input:checked ~ i::after { content: ''; width: 10px; height: 6px; margin-top: -3px; border: solid var(--c-accent-ink); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
 .selection-mode .track-fav { display: none; }
 .selection-mode .track-check { display: grid; }
 /* Rows fade out above the tab bar, like the end of a long list. */
@@ -228,6 +228,8 @@ body.selection-mode[data-screen='library'] .tab-bar::before { display: none; }
 .filter-group { display: grid; }
 .filter-option { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-4); min-height: 56px; font-size: 22px; font-weight: 700; text-align: right; cursor: pointer; }
 .filter-option input { position: absolute; opacity: 0; pointer-events: none; }
+.filter-option:active span { opacity: 0.7; }
+.filter-option:has(input:checked) span { color: var(--c-accent-strong); }
 .filter-option i { width: 30px; height: 30px; flex: none; }
 .filter-actions { display: grid; justify-items: center; gap: var(--s-3); padding-top: var(--s-5); }
 .filter-actions .btn { max-width: 340px; }
