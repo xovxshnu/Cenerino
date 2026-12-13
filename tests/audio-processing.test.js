@@ -157,3 +157,20 @@ test('zero-phase low-cut keeps speech-band phase and level',()=>{
   assert.ok(20*Math.log10(r(yl)/r(low))<-25,'40 Hz rumble should drop by more than 25 dB at 100 Hz');
 });
 test('clean speech skips the adaptive low-cut in the full pipeline',()=>{const x=recordedVoice(3),r=Audio.process({sampleRate:48000,channels:[x]});assert.ok(r.lowCut.every(l=>l.extraCutHz===null),JSON.stringify(r.lowCut))});
+test('de-esser tames harsh sibilant bursts and leaves vowels alone',()=>{
+  const sr=48000,n=sr*3,x=new Float32Array(n);let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/1073741823-1};
+  // Vowel-like 200 Hz tone, with a loud 7 kHz-region hiss burst (an exaggerated "s") every 0.5 s.
+  for(let i=0;i<n;i++){x[i]=0.2*Math.sin(2*Math.PI*200*i/sr);if(i%(sr/2)<sr*0.06)x[i]+=0.6*rnd()}
+  const {y,info}=Audio.deEss(x,sr);
+  assert.ok(info.activeFrames>0&&info.maxReductionDb>2,JSON.stringify(info));
+  const hp=a=>Audio.zeroPhaseHighpass(Audio.zeroPhaseHighpass(a,sr,5000),sr,5000),e=a=>a.reduce((s,v)=>s+v*v,0);
+  assert.ok(10*Math.log10(e(hp(y))/e(hp(x)))<-2,'sibilant band should drop');
+  const lowX=Audio.highpass(x,sr,20).map((v,i)=>v),tone=a=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*Math.sin(2*Math.PI*200*i/sr);return s};
+  assert.ok(Math.abs(20*Math.log10(tone(y)/tone(x)))<0.2,'200 Hz vowel level should not change');
+  assert.ok(lowX.length===y.length&&y.every(Number.isFinite));
+});
+test('de-esser is transparent when nothing crosses the threshold',()=>{
+  const sr=48000,x=sine(300,2,.2,48000),{y,info}=Audio.deEss(x,sr);
+  assert.equal(info.activeFrames,0);let d=0;for(let i=0;i<x.length;i++)d=Math.max(d,Math.abs(y[i]-x[i]));assert.ok(d<1e-6);
+});
+test('de-esser stays idle on ordinary voice in the full pipeline',()=>{const r=Audio.process({sampleRate:48000,channels:[recordedVoice(3)]});assert.ok(r.deEsser.every(d=>!d.enabled||d.activeFrames===0),JSON.stringify(r.deEsser))});
