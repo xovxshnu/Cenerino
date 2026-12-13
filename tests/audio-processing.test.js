@@ -131,6 +131,6 @@ test('Outdoor engine runs DeepFilterNet3 in the worker at 48 and 44.1 kHz',async
   const speechWav=require('../tools/eval/run.js').decodeWav(path.join(__dirname,'eval/librispeech-dev-clean-1272-128104-0000.wav'));const s=speechWav.channels[0];
   const {result}=await runWorker(s,speechWav.sampleRate,'maximum',{engine:'dfn3'});const lag=bestLagSamples(s,new Float32Array(result.channels[0]),600);assert.ok(Math.abs(lag)<=2,`output lag ${lag} samples`);
 });
-test('Standard engine stays the default when no engine is requested',async()=>{const x=recordedVoice(1);const {result}=await runWorker(x,48000,'studio',{});assert.equal(result.engine,'GTCRN neural speech enhancement (WebAssembly)')});
+test('worker uses GTCRN when a request names no engine',async()=>{const x=recordedVoice(1);const {result}=await runWorker(x,48000,'studio',{});assert.equal(result.engine,'GTCRN neural speech enhancement (WebAssembly)')});
 
 test('bundled vendor assets avoid names the Android build rewrites',()=>{const fs=require('node:fs');for(const dir of ['gtcrn','deepfilternet3']){for(const name of fs.readdirSync(path.join(__dirname,'../vendor',dir))){assert.ok(!/\.gz$/i.test(name),`vendor/${dir}/${name}: Android decompresses and renames .gz assets`)}}});

@@ -8,9 +8,9 @@ The app now uses **GTCRN**, a compact, neural speech-enhancement model. It is bu
 
 The processing path is: validate and decode → GTCRN speech enhancement → 65 Hz rumble filter → gentle compression → gated loudness normalization toward −16 LUFS → true-peak limiter near −1 dBTP → 16-bit PCM WAV. The input rate is kept in the output. GTCRN runs at 48 kHz for 48 kHz sources and at 16 kHz for other rates, with local resampling where needed. Stereo channels are processed independently.
 
-### Outdoor engine (DeepFilterNet3, beta)
+### Outdoor engine (DeepFilterNet3, default)
 
-The **AI engine** choice adds **Outdoor**, which runs DeepFilterNet3 in the same worker. It is opt-in; GTCRN stays the default. DFN3 is built from upstream source by `.github/workflows/dfn3-wasm.yml` and vendored in `vendor/deepfilternet3/` with its MIT/Apache-2.0 licenses and checksums. It works at 48 kHz, so other rates are resampled, and its 30 ms latency is compensated. On the synthetic eval it removes more babble, keyboard and wind noise and damages clean speech less than GTCRN, but it does worse on bird noise. See `tools/eval/steps/step5-dfn3-browser.md`. The first use downloads about 10 MB.
+The **AI engine** choice has **Outdoor**, which runs DeepFilterNet3 in the same worker, and **Standard** (GTCRN). Outdoor is the default in the app and website since 1.4.0, chosen after phone listening tests; Standard stays available and is faster. A worker request with no `engine` still uses GTCRN. DFN3 is built from upstream source by `.github/workflows/dfn3-wasm.yml` and vendored in `vendor/deepfilternet3/` with its MIT/Apache-2.0 licenses and checksums. It works at 48 kHz, so other rates are resampled, and its 30 ms latency is compensated. On the synthetic eval it removes more babble, keyboard and wind noise and damages clean speech less than GTCRN, but it does worse on bird noise. See `tools/eval/steps/step5-dfn3-browser.md`. The first use downloads about 10 MB.
 
 The three presets mix different amounts of the model output with the original signal: Natural 62%, Studio 84%, Maximum 100%. They are strength choices, not separate trained models. The output keeps the source duration and sample rate.
 
