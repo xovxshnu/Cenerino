@@ -20,25 +20,25 @@
   color-scheme: dark;
 
   /* Surfaces */
-  --c-bg: #0b0d12;
-  --c-bg-raised: #0f1218;
-  --c-surface: #12151c;
-  --c-surface-2: #1a1e27;
-  --c-surface-3: #232834;
-  --c-border: rgba(255, 255, 255, 0.08);
-  --c-border-strong: rgba(255, 255, 255, 0.14);
+  --c-bg: #080c1a;
+  --c-bg-raised: #0d1326;
+  --c-surface: #11182d;
+  --c-surface-2: #151e37;
+  --c-surface-3: #1f2a4a;
+  --c-border: rgba(167, 184, 235, 0.16);
+  --c-border-strong: rgba(183, 177, 255, 0.3);
 
   /* Text */
-  --c-text: #f2f4f8;
-  --c-text-muted: #9aa3b5;
-  --c-text-subtle: #6b7385;
+  --c-text: #f5f5ff;
+  --c-text-muted: #a9b1c9;
+  --c-text-subtle: #77829f;
 
   /* Brand accent and states */
-  --c-accent: #2dd4bf;
-  --c-accent-strong: #5eead4;
-  --c-accent-ink: #04201c;
-  --c-accent-soft: rgba(45, 212, 191, 0.12);
-  --c-accent-line: rgba(45, 212, 191, 0.35);
+  --c-accent: #a28bff;
+  --c-accent-strong: #c8bdff;
+  --c-accent-ink: #10132a;
+  --c-accent-soft: rgba(162, 139, 255, 0.12);
+  --c-accent-line: rgba(162, 139, 255, 0.35);
   --c-record: #f43f5e;
   --c-record-soft: rgba(244, 63, 94, 0.14);
   --c-success: #34d399;
@@ -80,7 +80,7 @@
   --r-lg: 20px;
   --r-full: 999px;
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 12px 32px rgba(0, 0, 0, 0.35);
-  --focus: 0 0 0 3px rgba(45, 212, 191, 0.45);
+  --focus: 0 0 0 3px rgba(162, 139, 255, 0.45);
 
   /* Motion */
   --t-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);

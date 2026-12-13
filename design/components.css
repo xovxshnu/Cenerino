@@ -3,7 +3,8 @@
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: var(--c-bg);
+  background: radial-gradient(ellipse 70% 50% at 83% 11%, rgba(53, 65, 137, 0.2), transparent 67%), radial-gradient(ellipse 65% 35% at 7% 57%, rgba(45, 99, 145, 0.12), transparent 70%), var(--c-bg);
+  background-attachment: fixed;
   color: var(--c-text);
   font-family: var(--font-sans);
   font-size: var(--fs-16);
@@ -40,8 +41,8 @@ button { cursor: pointer; }
 }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-primary { background: var(--c-accent); color: var(--c-accent-ink); }
-.btn-primary:hover { background: var(--c-accent-strong); }
+.btn-primary { background: linear-gradient(112deg, #a897ff, #8365f3); color: var(--c-accent-ink); box-shadow: 0 8px 28px rgba(107, 83, 220, 0.2); }
+.btn-primary:hover { background: linear-gradient(112deg, #b6a8ff, #9177f6); }
 .btn-secondary { background: var(--c-surface-2); border-color: var(--c-border-strong); color: var(--c-text); }
 .btn-secondary:hover { background: var(--c-surface-3); }
 .btn-ghost { background: transparent; color: var(--c-text-muted); }

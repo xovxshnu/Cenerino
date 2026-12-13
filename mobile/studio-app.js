@@ -313,9 +313,9 @@
     canvas.height = Math.max(1, Math.round(rect.height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, rect.width, rect.height);
-    ctx.fillStyle = '#12151c'; ctx.fillRect(0, 0, rect.width, rect.height);
+    ctx.fillStyle = '#11182d'; ctx.fillRect(0, 0, rect.width, rect.height);
     if (!editorBuffer) {
-      ctx.fillStyle = '#6b7385'; ctx.font = '13px Inter, system-ui'; ctx.textAlign = 'center'; ctx.fillText('Choose a clip to see its waveform', rect.width / 2, rect.height / 2);
+      ctx.fillStyle = '#a9b1c9'; ctx.font = '13px Inter, system-ui'; ctx.textAlign = 'center'; ctx.fillText('Choose a clip to see its waveform', rect.width / 2, rect.height / 2);
       return;
     }
     const data = editorBuffer.getChannelData(0), bins = Math.max(30, Math.floor(rect.width / 4)), mid = rect.height / 2;
@@ -326,7 +326,7 @@
       let peak = 0; for (let j = from; j < Math.min(to, data.length); j++) peak = Math.max(peak, Math.abs(data[j]));
       const x = (i + .5) * rect.width / bins, h = Math.max(2, peak * (rect.height * .39));
       const selected = i / bins >= start && i / bins <= end;
-      ctx.fillStyle = selected ? '#2dd4bf' : '#3a4150';
+      ctx.fillStyle = selected ? '#bd83ff' : '#625678';
       ctx.beginPath(); ctx.roundRect(x - 1.5, mid - h, 3, h * 2, 2); ctx.fill();
     }
     ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(rect.width, mid); ctx.stroke();

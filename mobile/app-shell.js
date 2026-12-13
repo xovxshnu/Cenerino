@@ -19,7 +19,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
   /* Status bar: dark content area under a dark bar. */
   if (native) {
     StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
-    StatusBar.setBackgroundColor({ color: '#0b0d12' }).catch(() => {});
+    StatusBar.setBackgroundColor({ color: '#080c1a' }).catch(() => {});
   }
 
   /* Haptics */

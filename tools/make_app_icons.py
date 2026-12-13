@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the Android launcher icons and splash images from assets/cenerino-emblem.png.
 
-Dark studio background (#0b0d12) with the emblem kept inside the adaptive-icon safe zone,
+Dark studio background (#080c1a) with the emblem kept inside the adaptive-icon safe zone,
 so launchers that mask the icon to a circle or squircle never clip the beak.
 Run from the repository root: python3 tools/make_app_icons.py
 """
@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / 'android/app/src/main/res'
-BG = (11, 13, 18, 255)
+BG = (8, 12, 26, 255)
 DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
 
 emblem = Image.open(ROOT / 'assets/cenerino-emblem.png').convert('RGBA')
