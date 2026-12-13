@@ -199,7 +199,7 @@
     if(!save?.saveManyOrShare){$('libraryStatus').textContent='Multi-file sharing is unavailable. Update Cenerino and try again.';return;}
     try {
       await save.saveManyOrShare({files,title:`${files.length} Cenerino audio clips`,share:true,
-        onSaved:()=>{ $('libraryStatus').textContent=`Saved ${files.length} selected clips to Documents. Opening share options…`; },
+        onSaved:()=>{ $('libraryStatus').textContent=`Saved ${files.length} selected ${files.length === 1 ? 'clip' : 'clips'} to Documents. Opening share options…`; },
         webDownload:list=>{list.forEach((file,index)=>setTimeout(()=>browserDownload(file.blob,file.fileName),index*350));$('libraryStatus').textContent=`Downloaded ${list.length} audio files.`;},
         webShare:async list=>{const shareFiles=list.map(file=>new File([file.blob],file.fileName,{type:file.blob.type||'audio/wav'}));if(navigator.share&&navigator.canShare?.({files:shareFiles}))await navigator.share({title:`${list.length} Cenerino audio clips`,files:shareFiles});else{list.forEach((file,index)=>setTimeout(()=>browserDownload(file.blob,file.fileName),index*350));$('libraryStatus').textContent=`This browser can’t share several files together, so ${list.length} downloads were started.`;}}
       });
@@ -212,7 +212,7 @@
   async function deleteSelected() {
     const ids=[...selectedIds];if(!ids.length)return;
     if(!window.confirm(`Delete ${ids.length} selected audio ${ids.length===1?'clip':'clips'} from this phone? This can’t be undone.`))return;
-    try { await deleteClips(ids);selectedIds.clear();selectionMode=false;$('libraryStatus').textContent=`Deleted ${ids.length} clips from this phone.`;await renderLibrary(); }
+    try { await deleteClips(ids);selectedIds.clear();selectionMode=false;$('libraryStatus').textContent=`Deleted ${ids.length} ${ids.length === 1 ? 'clip' : 'clips'} from this phone.`;await renderLibrary(); }
     catch(error){$('libraryStatus').textContent=`Delete failed: ${error.message||error}`;}
   }
   async function openMoveDialog() {
@@ -236,7 +236,7 @@
     if(!collection){$('libraryStatus').textContent='Choose or name a collection first.';return;}
     try {
       for(const id of selectedIds){const clip=await getClip(id);if(clip){clip.collection=collection;clip.updatedAt=Date.now();await putClip(clip)}}
-      $('moveDialog').close();$('libraryStatus').textContent=`Moved ${selectedIds.size} clips to ${collection}.`;selectedIds.clear();selectionMode=false;await renderLibrary();
+      $('moveDialog').close();$('libraryStatus').textContent=`Moved ${selectedIds.size} ${selectedIds.size === 1 ? 'clip' : 'clips'} to ${collection}.`;selectedIds.clear();selectionMode=false;await renderLibrary();
     } catch(error){$('libraryStatus').textContent=`Move failed: ${error.message||error}`;}
   });
   window.addEventListener('cenerino:playback',event=>{currentPlayingId=event.detail?.id||null;updatePlaybackIcons()});

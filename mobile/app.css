@@ -86,7 +86,10 @@ input:focus-visible + .switch { box-shadow: var(--focus); }
 #recentList .clip-actions { display: none; }
 
 /* Enhance */
-.session { display: grid; gap: var(--s-5); }
+.session { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+/* Long file names must never widen a screen past the phone width. */
+.app-screen > *, .session > *, .field > *, .results > * { min-width: 0; }
+.clip-card .clip-name, .clip-card .clip-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .clip-card { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4); border-radius: var(--r-lg); background: var(--c-surface); border: 1px solid var(--c-border); }
 .clip-icon { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--r-md); background: var(--c-accent-soft); color: var(--c-accent); }
 .clip-card .clip-meta { flex: 1; min-width: 0; }
