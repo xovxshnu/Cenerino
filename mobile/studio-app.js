@@ -99,13 +99,12 @@
     }
     return `<svg class="track-art" viewBox="0 0 60 40" aria-hidden="true">${bars.join('')}</svg>`;
   }
-  const hueFor = id => { let n = 0; for (const ch of String(id)) n = (n + ch.charCodeAt(0)) % 4; return n; };
   function trackMarkup(clip) {
     const playing = currentPlayingId === clip.id && player && !player.paused;
     const selected = selectedIds.has(clip.id);
     const tags = [clip.enhancedBlob ? 'Enhanced' : null, kindLabel(clip), (clip.collection || 'Inbox') === 'Inbox' ? null : clip.collection].filter(Boolean);
     return `<article class="track ${selected ? 'selected' : ''}" data-clip-row="${escaped(clip.id)}">
-      <button class="track-play tone-${hueFor(clip.id)} ${playing ? 'is-playing' : ''}" data-play="${escaped(clip.id)}" type="button" aria-label="${playing ? 'Pause' : 'Play'} ${escaped(clip.name)}">${tileArt(clip.id)}<span class="track-play-icon">${svgIcon(playing ? 'pause' : 'play')}</span></button>
+      <button class="track-play ${playing ? 'is-playing' : ''}" data-play="${escaped(clip.id)}" type="button" aria-label="${playing ? 'Pause' : 'Play'} ${escaped(clip.name)}">${tileArt(clip.id)}<span class="track-play-icon">${svgIcon(playing ? 'pause' : 'play')}</span></button>
       <button class="track-main" data-open="${escaped(clip.id)}" type="button">
         <span class="track-meta">${trackDate(clip.createdAt)} <b>|</b> ${formatDuration(clip.duration)}</span>
         <span class="track-name">${escaped(clip.name)}</span>
@@ -184,8 +183,34 @@
     });
   }
   player.addEventListener('play',updatePlaybackIcons);player.addEventListener('pause',updatePlaybackIcons);player.addEventListener('ended',()=>{currentPlayingId=null;updatePlaybackIcons()});
+  // Long-press a Library row to start selecting, with that clip already selected.
+  let suppressClick = false;
+  function bindLongPress(container) {
+    let timer = null, startX = 0, startY = 0;
+    const cancel = () => { clearTimeout(timer); timer = null; };
+    container.addEventListener('pointerdown', event => {
+      const row = event.target.closest('[data-clip-row]');
+      if (!row || selectionMode || event.target.closest('[data-fav]')) return;
+      startX = event.clientX; startY = event.clientY;
+      cancel();
+      timer = setTimeout(async () => {
+        timer = null;
+        suppressClick = true;
+        setTimeout(() => { suppressClick = false; }, 700);
+        selectionMode = true;
+        selectedIds.add(row.dataset.clipRow);
+        window.CenerinoBuzz?.('medium');
+        await renderLibrary();
+      }, 450);
+    });
+    container.addEventListener('pointermove', event => { if (timer && Math.hypot(event.clientX - startX, event.clientY - startY) > 10) cancel(); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => container.addEventListener(type, cancel));
+    container.addEventListener('contextmenu', event => { if (event.target.closest('[data-clip-row]')) event.preventDefault(); });
+  }
+  bindLongPress($('libraryList'));
   function bindClipActions(container) {
     container.onclick = async event => {
+      if (suppressClick) { suppressClick = false; event.preventDefault(); return; }
       const selectInput = event.target.closest('[data-select]');
       const playButton = event.target.closest('[data-play]');
       const openButton = event.target.closest('[data-open]');

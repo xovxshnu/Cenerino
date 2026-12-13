@@ -30,6 +30,8 @@ import { StatusBar, Style } from '@capacitor/status-bar';
     else Haptics.impact({ style: kind === 'medium' ? ImpactStyle.Medium : ImpactStyle.Light }).catch(() => {});
   };
 
+  window.CenerinoBuzz = buzz;
+
   /* Toasts replace alert() and the library status line. */
   const region = $('toastRegion');
   let lastToast = { text: '', at: 0 };
