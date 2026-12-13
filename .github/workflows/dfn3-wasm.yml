@@ -29,7 +29,7 @@ jobs:
       - name: Build
         env:
           RUSTFLAGS: ${{ matrix.variant == 'simd' && '-C target-feature=+simd128' || '' }}
-        run: wasm-pack build libDF --release --target web --features wasm --out-dir pkg-${{ matrix.variant }}
+        run: wasm-pack build --release --target web --out-dir pkg-${{ matrix.variant }} libDF -- --features wasm
       - name: Record provenance
         run: |
           cd libDF/pkg-${{ matrix.variant }}
