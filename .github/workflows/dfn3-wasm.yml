@@ -32,6 +32,24 @@ jobs:
           open(p, 'w').write(s[:start] + block + s[end:])
           PY
           grep -A8 '^wasm = \[' libDF/Cargo.toml
+      - name: Add df_set_thresholds (Cenerino patch, additive)
+        # libDF picks a processing path per frame from its local-SNR estimate (zero mask,
+        # ERB gains only, ERB + deep filter, or untouched). Switching paths mid-utterance
+        # misaligns the deep-filtered low band, which hurt speech at 10-20 dB SNR. This
+        # exposes the thresholds so the app can keep every frame on one path.
+        run: |
+          cat >> libDF/src/wasm.rs <<'RS'
+
+          /// Set the local-SNR thresholds (dB) that choose the processing stage of each frame.
+          #[wasm_bindgen]
+          pub unsafe fn df_set_thresholds(st: *mut DFState, min_db: f32, max_db_erb: f32, max_db_df: f32) {
+              let state = st.as_mut().expect("Invalid pointer");
+              state.0.min_db_thresh = min_db;
+              state.0.max_db_erb_thresh = max_db_erb;
+              state.0.max_db_df_thresh = max_db_df;
+          }
+          RS
+          tail -12 libDF/src/wasm.rs
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
@@ -43,7 +61,7 @@ jobs:
       - name: Record provenance
         run: |
           cd libDF/pkg-${{ matrix.variant }}
-          echo "repo=$DFN_REPO sha=$DFN_SHA variant=${{ matrix.variant }} rustc=$(rustc --version)" > PROVENANCE.txt
+          echo "repo=$DFN_REPO sha=$DFN_SHA variant=${{ matrix.variant }} patch=df_set_thresholds rustc=$(rustc --version)" > PROVENANCE.txt
           cp ../LICENSE-MIT ../LICENSE-APACHE .
           sha256sum *.wasm *.js >> PROVENANCE.txt
           ls -la
