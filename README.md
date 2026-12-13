@@ -16,6 +16,10 @@ The three presets mix different amounts of the model output with the original si
 
 GTCRN is a lightweight single-channel speech enhancer, not an Adobe Podcast implementation and not a source-separation system. Adobe describes newer Enhance Speech features that can separately adjust speech, background, and music. Cenerino does not produce those separate stems. Horns, birds, echo, music, competing voices, wind, or clipped speech can still be audible, especially when they overlap speech. Compare the result with the original and choose the gentler preset if speech sounds artificial.
 
+### Video (MP4)
+
+Import a phone video (MP4/MOV) like an audio file. The app decodes its audio track and enhances it as usual. After that, **Enhanced video (MP4)** writes a new MP4. The video stream is copied packet by packet, so there is no re-encode and no quality loss, and the rotation is kept. The audio is encoded as AAC when the device supports it (Android Chrome and WebView) or as Opus otherwise. The AAC priming samples are trimmed, so the audio stays in sync. All of this runs on the device through WebCodecs and [Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0, unmodified, bundled into `video-remux.js` with its license header). The bundle is about 140 KB gzipped and loads only when a video is opened. In the APK, large files are saved in 3 MB chunks.
+
 ### Model and licenses
 
 The bundled runtime is `@sapphi-red/gtcrn-wasm` 0.0.3, MIT licensed. Its model is derived from the official Xiaobin-Rong GTCRN implementation, also MIT licensed; the bundled FFT includes pffft/UCAR notices retained in the runtime file. See `vendor/gtcrn/NOTICE.txt` and `vendor/gtcrn/LICENSE`.

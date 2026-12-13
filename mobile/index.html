@@ -44,7 +44,7 @@
           </div>
         </div>
         <div class="studio-actions">
-          <label class="import-button">＋ &nbsp; Import Audio<input id="fileInput" type="file" accept="audio/*" hidden /></label>
+          <label class="import-button">＋ &nbsp; Import Audio / Video<input id="fileInput" type="file" accept="audio/*,video/*" hidden /></label>
           <button class="quick-button" id="quickEnhanceBtn" type="button">✦ &nbsp; Quick Enhance</button>
         </div>
         <div class="privacy-note"><span>◈</span> Audio stays on this phone</div>
@@ -90,6 +90,7 @@
           <div class="compare-row"><button class="play-card" type="button" data-version="original"><span class="play-icon">A</span><span><b>Original</b><small id="originalDuration">Unprocessed</small></span></button><button class="play-card enhanced active" type="button" data-version="enhanced"><span class="play-icon">B</span><span><b>Enhanced</b><small id="enhancedDuration">Voice cleaned</small></span></button></div>
           <div class="current-file" id="currentFile"><span>▶</span> Ready to compare</div>
           <div class="download-row"><button class="save-button" id="saveBtn" type="button">↓ &nbsp; Enhanced WAV</button><button class="share-button" id="shareBtn" type="button">Share ↗</button></div>
+          <div class="download-row video-row"><button class="save-button hidden" id="saveVideoBtn" type="button">▶ &nbsp;Enhanced video (MP4)</button></div>
           <p class="share-note">Choose Drive or another app from Android’s share sheet.</p>
           <details class="diagnostics"><summary>Audio details</summary><pre id="diagnosticsText"></pre></details>
         </div>

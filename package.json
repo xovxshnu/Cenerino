@@ -4,7 +4,7 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "test": "node --test tests/audio-processing.test.js tests/eval-harness.test.js",
+    "test": "node --test tests/audio-processing.test.js tests/eval-harness.test.js tests/native-save.test.js",
     "build:www": "node scripts/build-www.js",
     "android:sync": "npm run build:android-www && cap sync android",
     "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug",
@@ -15,7 +15,8 @@
     "@capacitor/android": "^8.6.0",
     "@capacitor/core": "^8.6.0",
     "@capacitor/filesystem": "^8.1.5",
-    "@capacitor/share": "^8.0.3"
+    "@capacitor/share": "^8.0.3",
+    "mediabunny": "^1.66.7"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.0",

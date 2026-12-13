@@ -31,6 +31,16 @@ async function build() {
     outfile: path.join(out, 'studio-app.js'),
   });
   await esbuild.build({
+    entryPoints: [path.join(root, 'video-remux.js')],
+    bundle: true,
+    minify: true,
+    format: 'iife',
+    platform: 'browser',
+    target: ['es2020'],
+    legalComments: 'eof',
+    outfile: path.join(out, 'video-remux.js'),
+  });
+  await esbuild.build({
     entryPoints: [path.join(root, 'native-save.js')],
     bundle: true,
     format: 'iife',

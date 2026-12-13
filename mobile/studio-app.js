@@ -69,7 +69,7 @@
   }
   function clipMarkup(clip, compact = false) {
     const hasEnhanced = Boolean(clip.enhancedBlob);
-    const label = clip.kind === 'imported' ? 'IMPORTED' : clip.kind === 'edit' ? 'EDITED' : 'RECORDING';
+    const label = clip.kind === 'imported' ? 'IMPORTED' : clip.kind === 'video' ? 'VIDEO' : clip.kind === 'edit' ? 'EDITED' : 'RECORDING';
     const playing = currentPlayingId === clip.id && player && !player.paused;
     const selected = selectedIds.has(clip.id);
     const outputName = hasEnhanced ? clip.name.replace(/\.[^.]+$/, '') + '-enhanced.wav' : clip.name;

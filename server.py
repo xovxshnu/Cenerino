@@ -15,6 +15,8 @@ PUBLIC_FILES = {
     "styles.css",
     "app.js",
     "native-save.js",
+    "video-remux.js",
+    "www/video-remux.js",
     "www/native-save.js",
     "audio-processing.js",
     "audio-worker.mjs",
@@ -55,6 +57,8 @@ class CenerinoHandler(SimpleHTTPRequestHandler):
         requested = unquote(urlsplit(self.path).path).lstrip("/")
         if requested == "native-save.js":
             self.path = "/www/native-save.js"
+        if requested == "video-remux.js":
+            self.path = "/www/video-remux.js"
         if not self._is_public_asset():
             self.send_error(404, "Not found")
             return
@@ -64,6 +68,8 @@ class CenerinoHandler(SimpleHTTPRequestHandler):
         requested = unquote(urlsplit(self.path).path).lstrip("/")
         if requested == "native-save.js":
             self.path = "/www/native-save.js"
+        if requested == "video-remux.js":
+            self.path = "/www/video-remux.js"
         if not self._is_public_asset():
             self.send_error(404, "Not found")
             return

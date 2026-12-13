@@ -40,6 +40,8 @@ function makeStageError(stage,error,savedName) {
   return result;
 }
 
+const NATIVE_CHUNK_BYTES=3*1024*1024;
+
 function createNativeSave({isNative,Filesystem,Directory,Share,FileReaderClass}) {
   async function findAvailableName(fileName) {
     const timestamp=Date.now();
@@ -56,17 +58,27 @@ function createNativeSave({isNative,Filesystem,Directory,Share,FileReaderClass})
       if(share)return webShare?.();
       return webDownload?.();
     }
+    // Large files (videos) are sent to the native side in chunks: one huge base64 string
+    // can exhaust WebView memory. Chunk size is a multiple of 3, so each piece is valid base64.
+    const chunked=blob.size>NATIVE_CHUNK_BYTES&&typeof Filesystem.appendFile==='function'&&typeof blob.slice==='function';
     let base64;
-    try { base64=await blobToBase64(blob,FileReaderClass); }
+    try { base64=await blobToBase64(chunked?blob.slice(0,NATIVE_CHUNK_BYTES):blob,FileReaderClass); }
     catch(error) { throw makeStageError('encode',error); }
 
     let savedName,uri;
     try {
       savedName=await findAvailableName(fileName);
       const result=await Filesystem.writeFile({path:savedName,data:base64,directory:Directory.Documents,recursive:true});
+      base64=null;
+      for(let offset=NATIVE_CHUNK_BYTES;chunked&&offset<blob.size;offset+=NATIVE_CHUNK_BYTES) {
+        let piece;
+        try { piece=await blobToBase64(blob.slice(offset,offset+NATIVE_CHUNK_BYTES),FileReaderClass); }
+        catch(error) { throw makeStageError('encode',error); }
+        await Filesystem.appendFile({path:savedName,data:piece,directory:Directory.Documents});
+      }
       uri=result?.uri||(await Filesystem.getUri({path:savedName,directory:Directory.Documents})).uri;
       if(!uri)throw new Error('Filesystem did not return a saved file URI');
-    } catch(error) { if(error?.stage==='write')throw error; throw makeStageError('write',error); }
+    } catch(error) { if(error?.stage==='write'||error?.stage==='encode')throw error; throw makeStageError('write',error); }
 
     onSaved({fileName:savedName,uri});
     if(share) {

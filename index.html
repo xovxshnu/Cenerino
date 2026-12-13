@@ -75,7 +75,7 @@
           <div class="record-controls"><div class="timer" id="timer">00:00</div><button class="record-button" id="recordBtn" aria-label="Start recording"><span></span></button><div class="record-hint" id="recordHint">TAP TO RECORD</div></div>
           <div class="record-foot"><span>🎙 Microphone</span><span>WAV export</span></div>
           <div class="or-row"><span></span> OR START WITH A FILE <span></span></div>
-          <label class="import-button">＋ &nbsp; Import audio file<input id="fileInput" type="file" accept="audio/*" hidden /></label>
+          <label class="import-button">＋ &nbsp; Import audio or video<input id="fileInput" type="file" accept="audio/*,video/*" hidden /></label>
         </section>
 
       </div>
@@ -93,6 +93,7 @@
           <div class="compare-row"><button class="play-card" data-version="original"><span class="play-icon">▶</span><span><b>Original</b><small id="originalDuration">Unprocessed</small></span></button><button class="play-card enhanced active" data-version="enhanced"><span class="play-icon">▶</span><span><b>Enhanced</b><small id="enhancedDuration">Voice cleaned</small></span></button></div>
           <div class="current-file" id="currentFile"><span>▶</span> Playing enhanced version</div>
           <div class="download-row"><button class="save-button" id="saveBtn">↓ &nbsp; Enhanced WAV</button><button class="share-button" id="shareBtn">Share ↗</button></div>
+          <div class="download-row video-row"><button class="save-button hidden" id="saveVideoBtn" type="button">▶ &nbsp;Enhanced video (MP4)</button></div>
           <p class="share-note">On Android, save to Documents or use the share sheet. In a browser, download the WAV.</p>
           <details class="diagnostics"><summary>Audio diagnostics</summary><pre id="diagnosticsText"></pre></details>
         </div>

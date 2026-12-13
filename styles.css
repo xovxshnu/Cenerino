@@ -279,3 +279,6 @@ button.preview-play:focus-visible { outline: 2px solid var(--cyan); outline-offs
 .waveform-muted.has-peaks span.played { background: #c3cbe0; }
 .waveform-color.has-peaks span.played { background: #8e9cff; box-shadow: 0 0 6px rgba(133,110,255,.55); }
 .preview-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
+.download-row.video-row { grid-template-columns: 1fr; margin-top: 9px; }
+.download-row.video-row:has(.hidden) { display: none; }
