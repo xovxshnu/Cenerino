@@ -2,6 +2,15 @@
 
 User-facing changes in each release. The Android app and the website ship together.
 
+## 1.6.2
+A new Studio, recorder, editor and Library in the app.
+
+- Studio has a large record button, Import and Quick enhance, and your recent recordings with a menu to enhance, edit, save or delete.
+- Recording fills the screen with a large timer, a live waveform and pause and finish buttons.
+- The editor has trim handles you drag on the waveform, a time ruler, Trim, Fade, Gain and Speed tools, and a preview with progress.
+- The Library has search, a filter screen (type, enhanced, favourites, collections), favourites, and long-press to select several clips.
+- Three tabs: Studio, Edit and Library. Settings opens from the gear at the top.
+
 ## 1.6.1
 Small fixes to the new app design.
 
