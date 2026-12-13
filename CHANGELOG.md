@@ -2,6 +2,12 @@
 
 User-facing changes in each release. The Android app and the website ship together.
 
+## 1.6.1
+Small fixes to the new app design.
+
+- A clip with a long file name no longer pushes the Enhance screen wider than the phone.
+- Library messages now say "1 clip" instead of "1 clips".
+
 ## 1.6.0
 A redesigned website and app.
 
