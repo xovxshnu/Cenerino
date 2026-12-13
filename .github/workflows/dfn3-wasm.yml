@@ -15,20 +15,30 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [simd, plain]
+        variant: [plain]
     steps:
       - uses: actions/checkout@v4
         with:
           repository: ${{ env.DFN_REPO }}
           ref: ${{ env.DFN_SHA }}
           lfs: true
+      - name: Drop the embedded model (Cenerino ships the model file separately)
+        run: |
+          python3 - <<'PY'
+          import re
+          p = 'libDF/Cargo.toml'; s = open(p).read()
+          start = s.index('wasm = ['); end = s.index(']', start)
+          block = s[start:end].replace('"default-model",', '')
+          open(p, 'w').write(s[:start] + block + s[end:])
+          PY
+          grep -A8 '^wasm = \[' libDF/Cargo.toml
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
       - run: cargo install wasm-pack --locked
       - name: Build
         env:
-          RUSTFLAGS: ${{ matrix.variant == 'simd' && '-C target-feature=+simd128' || '' }}
+          RUSTFLAGS: ''
         run: wasm-pack build --release --target web --out-dir pkg-${{ matrix.variant }} libDF -- --features wasm
       - name: Record provenance
         run: |
