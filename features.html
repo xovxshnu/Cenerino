@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Features · Cenerino</title>
+  <meta name="description" content="Two on-device AI engines, MP4 video enhancement, voice polish and multi-core speed. What Cenerino does and how." />
+  <!-- include:head -->
+</head>
+<body data-page="features">
+  <!-- include:header -->
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Features</span>
+        <h1>Everything runs on your device.</h1>
+        <p class="lead">Cenerino combines a speech AI model with a careful voice chain. Here is what each part does, and what it doesn't.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="engines">
+      <div class="container">
+        <div class="section-head"><span class="eyebrow">AI engines</span><h2 id="engines">Two engines, one choice.</h2><p class="muted">Pick per clip. Outdoor is the default because it handles the noise phones pick up outside.</p></div>
+        <div class="grid-2">
+          <article class="card engine-card is-default">
+            <div class="engine-card-head"><span class="feature-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#wind"/></svg></span><span class="badge">Default</span></div>
+            <h3>Outdoor</h3>
+            <p class="muted">DeepFilterNet3, a full-band 48 kHz speech model. Strong on noise that changes: gusts, passing vehicles, chatter, birds.</p>
+            <ul class="checks">
+              <li>Best for street, travel, events and interviews</li>
+              <li>Keeps the full voice bandwidth up to 24 kHz</li>
+              <li>About 10 MB, downloaded once on the website</li>
+            </ul>
+          </article>
+          <article class="card engine-card">
+            <div class="engine-card-head"><span class="feature-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#zap"/></svg></span></div>
+            <h3>Standard</h3>
+            <p class="muted">GTCRN, a very small and fast model. Good for steady background sound such as fans, hum and room noise.</p>
+            <ul class="checks">
+              <li>About twice as fast as Outdoor</li>
+              <li>Good for indoor voice notes and lessons</li>
+              <li>Smallest download</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" aria-labelledby="presets">
+      <div class="container">
+        <div class="section-head"><span class="eyebrow">Strength presets</span><h2 id="presets">How much to clean.</h2></div>
+        <div class="grid-3">
+          <article class="tile"><h3>Natural</h3><p class="muted">Gentle cleanup. Keeps some room sound so the voice feels real. Good for quiet places.</p></article>
+          <article class="tile"><h3>Studio</h3><p class="muted">Balanced. Removes most noise and evens out the level. A safe default for most clips.</p></article>
+          <article class="tile"><h3>Maximum</h3><p class="muted">Strongest cleanup, plus a gate between phrases. Use it for loud wind, traffic or crowds.</p></article>
+        </div>
+        <p class="muted small-note">Advanced controls let you fine-tune noise reduction, voice clarity and the loudness target.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="video">
+      <div class="container split">
+        <div class="split-copy">
+          <span class="eyebrow">Video</span>
+          <h2 id="video">Fix the sound of your videos.</h2>
+          <p class="muted">Import an MP4 or MOV from your camera. Cenerino enhances the audio and writes a new MP4 with the original picture copied as is: no re-encoding, no quality loss, same rotation.</p>
+          <ul class="checks">
+            <li>Phone camera videos up to 4K</li>
+            <li>Audio and picture stay in sync</li>
+            <li>AAC audio on phones, Opus where AAC is not available</li>
+          </ul>
+        </div>
+        <div class="card visual"><svg class="icon icon-xl" aria-hidden="true"><use href="assets/icons.svg#film"/></svg><p><b>video.mp4</b><span class="muted">Picture copied · audio enhanced</span></p></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" aria-labelledby="chain">
+      <div class="container">
+        <div class="section-head"><span class="eyebrow">Voice polish</span><h2 id="chain">After the AI: a careful finishing chain.</h2></div>
+        <ol class="chain">
+          <li><b>Level match</b><span class="muted">Sets the input to the level the model works best at.</span></li>
+          <li><b>Noise removal</b><span class="muted">Outdoor or Standard engine.</span></li>
+          <li><b>Adaptive low-cut</b><span class="muted">Cuts rumble below 80–100 Hz only when wind or engines are present.</span></li>
+          <li><b>Compression and clarity</b><span class="muted">Evens out loud and soft words, adds presence.</span></li>
+          <li><b>De-esser</b><span class="muted">Softens harsh "s" and "sh" sounds.</span></li>
+          <li><b>Loudness</b><span class="muted">−16 LUFS by default, right for social video and podcasts, with a −1 dBTP peak limit.</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="privacy">
+      <div class="container grid-3">
+        <article class="feature"><span class="feature-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#shield"/></svg></span><h3 id="privacy">Private</h3><p class="muted">No uploads, accounts or analytics. The model runs in your browser or the app. <a href="privacy.html">Privacy details</a>.</p></article>
+        <article class="feature"><span class="feature-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#cpu"/></svg></span><h3>Fast on long clips</h3><p class="muted">Clips of 20 seconds or more are split across up to four CPU cores.</p></article>
+        <article class="feature"><span class="feature-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#offline"/></svg></span><h3>Offline</h3><p class="muted">The Android app works with no connection. The website works offline once the model is cached.</p></article>
+      </div>
+    </section>
+
+    <section class="section section-alt" aria-labelledby="specs">
+      <div class="container">
+        <div class="section-head"><span class="eyebrow">Specs</span><h2 id="specs">The details.</h2></div>
+        <div class="table-wrap">
+          <table class="specs">
+            <tbody>
+              <tr><th scope="row">Audio input</th><td>WAV, MP3, M4A/AAC, OGG/Opus, FLAC (whatever your browser or phone can decode)</td></tr>
+              <tr><th scope="row">Video input</th><td>MP4 and MOV (H.264 or HEVC)</td></tr>
+              <tr><th scope="row">Output</th><td>WAV (original sample rate) · MP4 with enhanced audio</td></tr>
+              <tr><th scope="row">Processing rate</th><td>48 kHz internally for Outdoor; other rates are resampled and back</td></tr>
+              <tr><th scope="row">Channels</th><td>Mono and stereo</td></tr>
+              <tr><th scope="row">Speed</th><td>About 0.2× real time on a mid-range phone (1 minute takes about 12 seconds)</td></tr>
+              <tr><th scope="row">Android</th><td>Android 7 or newer, 64-bit ARM, about 17 MB</td></tr>
+              <tr><th scope="row">Browsers</th><td>Recent Chrome, Edge, Firefox and Safari. Video export works best in Chrome.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small-note">Noise removal cannot rebuild a voice that is fully covered by noise, and very loud wind can still leave artefacts. Always compare with the original before you publish.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container cta-band card">
+        <h2>Try it on your own recording.</h2>
+        <div class="hero-actions"><a class="btn btn-primary btn-lg" href="studio.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#wand"/></svg>Open Studio</a><a class="btn btn-secondary btn-lg" href="download.html">Get the Android app</a></div>
+      </div>
+    </section>
+  </main>
+  <!-- include:footer -->
+</body>
+</html>

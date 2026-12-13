@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Privacy · Cenerino</title>
+  <meta name="description" content="Cenerino processes your recordings on your device. No uploads, no accounts, no analytics." />
+  <!-- include:head -->
+</head>
+<body data-page="privacy">
+  <!-- include:header -->
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Privacy</span>
+        <h1>Your recordings stay with you.</h1>
+        <p class="lead">Cenerino was built to work without a server. This page explains exactly what that means.</p>
+        <p class="muted">Last updated 13 December 2026.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container doc">
+        <div class="summary-grid">
+          <div class="tile"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#lock"/></svg><h3>No uploads</h3><p class="muted">Audio and video are processed on your device.</p></div>
+          <div class="tile"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#users"/></svg><h3>No accounts</h3><p class="muted">Nothing to sign up for. We don't know who you are.</p></div>
+          <div class="tile"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#gauge"/></svg><h3>No tracking</h3><p class="muted">No analytics, ads or third-party trackers.</p></div>
+        </div>
+
+        <h2>What we process</h2>
+        <p class="muted">When you record or import a clip, Cenerino reads it into memory on your device, runs the speech model there, and writes the result back to your device. No part of the audio, video, or information about it is sent to us or anyone else.</p>
+
+        <h2>What is stored, and where</h2>
+        <ul class="doc-list">
+          <li><b>Android app:</b> your clips and library live in the app's private storage on the phone. Files you export go to the Documents folder. Uninstalling the app deletes its private storage.</li>
+          <li><b>Website:</b> nothing is stored except the AI model files your browser caches. Clips you open in Studio are gone when you close the tab.</li>
+        </ul>
+
+        <h2>Network requests</h2>
+        <ul class="doc-list">
+          <li>The website is hosted on GitHub Pages. Loading it sends a normal web request to GitHub, which may keep standard server logs (for example IP address and time). See GitHub's privacy statement.</li>
+          <li>The Download page asks GitHub for the latest version number and size.</li>
+          <li>The Android app makes no network requests for processing. Links you tap (Help, this page) open in your browser.</li>
+        </ul>
+
+        <h2>Permissions in the Android app</h2>
+        <ul class="doc-list">
+          <li><b>Microphone:</b> only to record, and only while you are recording.</li>
+          <li><b>Files:</b> only the files you choose to import, and the exports you save.</li>
+        </ul>
+
+        <h2>Children</h2>
+        <p class="muted">Cenerino collects no personal information from anyone, including children.</p>
+
+        <h2>Changes and contact</h2>
+        <p class="muted">If this policy changes, the date at the top changes too. Questions: <a href="https://github.com/xovxshnu/Cenerino/issues" target="_blank" rel="noopener">open an issue on GitHub</a>.</p>
+      </div>
+    </section>
+  </main>
+  <!-- include:footer -->
+</body>
+</html>

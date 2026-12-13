@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Download for Android · Cenerino</title>
+  <meta name="description" content="Download the free Cenerino Android app: record, remove outdoor noise and enhance videos on your phone, offline." />
+  <!-- include:head -->
+</head>
+<body data-page="download">
+  <!-- include:header -->
+  <main id="main">
+    <section class="page-hero">
+      <div class="container download-hero">
+        <div class="download-copy">
+          <span class="eyebrow">Cenerino for Android</span>
+          <h1>Your voice studio, on your phone.</h1>
+          <p class="lead">Record, remove outdoor noise and fix the sound of your videos, without a connection. Free, no account, no ads.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" id="apkLink" href="https://github.com/xovxshnu/Cenerino/releases/latest/download/cenerino-android.apk"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>Download APK</a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/xovxshnu/Cenerino/releases" target="_blank" rel="noopener">All versions<svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#external"/></svg></a>
+          </div>
+          <p class="muted release-meta" id="releaseMeta">Latest version · about 17 MB · Android 7 or newer</p>
+        </div>
+        <ul class="app-points">
+          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#mic"/></svg>Record with a live waveform</li>
+          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#film"/></svg>Enhance camera videos</li>
+          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#library"/></svg>Library, trim and fades</li>
+          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#offline"/></svg>Works fully offline</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="install">
+      <div class="container">
+        <div class="section-head"><span class="eyebrow">Install</span><h2 id="install">Installing takes a minute.</h2><p class="muted">Cenerino is not on the Play Store yet, so Android asks you to allow the install once.</p></div>
+        <ol class="steps">
+          <li class="step"><span class="step-num">1</span><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#download"/></svg><h3>Download the APK</h3><p class="muted">Tap Download APK on your phone. Chrome may warn that the file type can be harmful; choose Download anyway.</p></li>
+          <li class="step"><span class="step-num">2</span><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#shield"/></svg><h3>Allow this install</h3><p class="muted">Open the file. If Android asks, allow installs from your browser or Files app for this one time.</p></li>
+          <li class="step"><span class="step-num">3</span><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#circle-check"/></svg><h3>Install and open</h3><p class="muted">Tap Install. Updates install over the old version and keep your library.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section-alt" aria-labelledby="req">
+      <div class="container grid-2">
+        <div class="section-head"><span class="eyebrow">Requirements</span><h2 id="req">Will it run on my phone?</h2></div>
+        <table class="specs">
+          <tbody>
+            <tr><th scope="row">Android</th><td>7.0 (Nougat) or newer</td></tr>
+            <tr><th scope="row">Processor</th><td>64-bit ARM (arm64-v8a): almost every phone since 2019</td></tr>
+            <tr><th scope="row">Storage</th><td>About 17 MB for the app, plus your recordings</td></tr>
+            <tr><th scope="row">Permissions</th><td>Microphone (to record). Files are saved to Documents.</td></tr>
+            <tr><th scope="row">Signature</th><td>Every release is signed with the same key; Android only installs updates that match it.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container cta-band card">
+        <h2>No Android phone? Use it in your browser.</h2>
+        <div class="hero-actions"><a class="btn btn-secondary btn-lg" href="studio.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#wand"/></svg>Open Studio</a></div>
+      </div>
+    </section>
+  </main>
+  <!-- include:footer -->
+  <script>
+    // Show the latest release's version and size; the static link above works without it.
+    fetch('https://api.github.com/repos/xovxshnu/Cenerino/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+      .then(r => (r.ok ? r.json() : null))
+      .then(rel => {
+        const apk = rel?.assets?.find(a => a.name === 'cenerino-android.apk');
+        if (!rel || !apk) return;
+        const mb = (apk.size / 1048576).toFixed(1);
+        const date = new Date(rel.published_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+        document.getElementById('releaseMeta').textContent = `Version ${rel.tag_name.replace(/^v/, '')} · ${mb} MB · released ${date} · Android 7 or newer`;
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

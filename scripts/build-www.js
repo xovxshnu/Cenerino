@@ -3,11 +3,26 @@ const path = require('node:path');
 const esbuild = require('esbuild');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'www');
-const PAGES = ['index.html', 'studio.html'];
+const PAGES = ['index.html', 'studio.html', 'features.html', 'download.html', 'changelog.html', 'help.html', 'privacy.html', '404.html'];
+const SITE_URL = 'https://xovxshnu.github.io/Cenerino/';
+
+const escapeHtml = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const inline = text => escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
+
+// CHANGELOG.md (## version, a summary line, then "- " items) as timeline entries.
+function renderChangelog() {
+  const md = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8');
+  return md.split(/^## /m).slice(1).map(block => {
+    const [version, ...lines] = block.trim().split('\n');
+    const items = lines.filter(l => l.startsWith('- ')).map(l => `<li>${inline(l.slice(2))}</li>`);
+    const summary = lines.filter(l => l.trim() && !l.startsWith('- ')).map(l => `<p class="release-summary">${inline(l)}</p>`);
+    return `<article class="release"><h2>Version ${escapeHtml(version.trim())}</h2>${summary.join('')}<ul class="doc-list">${items.join('')}</ul></article>`;
+  }).join('\n');
+}
 
 function renderPage(html) {
   return html.replace(/^([ \t]*)<!-- include:([a-z]+) -->/gm, (_, indent, name) => {
-    const partial = fs.readFileSync(path.join(root, 'design', 'partials', `${name}.html`), 'utf8').trimEnd();
+    const partial = name === 'changelog' ? renderChangelog() : fs.readFileSync(path.join(root, 'design', 'partials', `${name}.html`), 'utf8').trimEnd();
     return partial.split('\n').map(line => indent + line).join('\n');
   });
 }
@@ -22,13 +37,16 @@ async function build() {
   for (const page of PAGES) {
     fs.writeFileSync(path.join(out, page), renderPage(fs.readFileSync(path.join(root, page), 'utf8')));
   }
+  const indexable = PAGES.filter(page => page !== '404.html');
+  fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable.map(page => `  <url><loc>${SITE_URL}${page === 'index.html' ? '' : page}</loc></url>`).join('\n')}\n</urlset>\n`);
+  fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);
   fs.mkdirSync(path.join(out, 'design'), { recursive: true });
   for (const file of ['tokens.css', 'components.css']) fs.copyFileSync(path.join(root, 'design', file), path.join(out, 'design', file));
   fs.cpSync(path.join(root, 'assets', 'fonts'), path.join(out, 'assets', 'fonts'), { recursive: true });
   fs.copyFileSync(path.join(root, 'assets', 'icons.svg'), path.join(out, 'assets', 'icons.svg'));
   fs.cpSync(path.join(root, 'vendor'), path.join(out, 'vendor'), { recursive: true });
   fs.mkdirSync(path.join(out, 'assets'), { recursive: true });
-  for (const asset of ['cenerino-emblem.png', 'cenerino-mark.png']) {
+  for (const asset of ['cenerino-emblem.png', 'cenerino-mark.png', 'og-image.png']) {
     fs.copyFileSync(path.join(root, 'assets', asset), path.join(out, 'assets', asset));
   }
   fs.cpSync(path.join(root, 'assets', 'demo'), path.join(out, 'assets', 'demo'), { recursive: true });

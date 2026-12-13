@@ -1,0 +1,45 @@
+# Changelog
+
+User-facing changes in each release. The Android app and the website ship together.
+
+## 1.5.3
+Long clips enhance up to twice as fast.
+
+- The Outdoor engine now splits clips of 20 seconds or more across up to four CPU cores. A 3-minute clip on a mid-range phone went from 47 to 28 seconds.
+- Audio details show how many cores were used.
+
+## 1.5.2
+Better speech quality with the Outdoor engine.
+
+- Fixed smeared speech in recordings with moderate background noise (wind or traffic that is audible but not loud).
+- Speech fidelity at 10 dB signal-to-noise improved from about 4 to 15 dB SI-SDR in our tests.
+
+## 1.5.1
+A much smaller Android app.
+
+- The APK is now about 17 MB instead of 78 MB (64-bit ARM phones only, which covers almost every phone sold since 2019).
+
+## 1.5.0
+Video support and smoother voice.
+
+- Import an MP4 or MOV video, enhance its sound, and save the same video with the new audio. The picture is copied untouched and keeps its rotation.
+- A de-esser softens harsh "s" and "sh" sounds.
+
+## 1.4.0
+Outdoor becomes the default.
+
+- The Outdoor engine (DeepFilterNet3) is now the default after phone listening tests.
+- An adaptive low-cut removes wind and vehicle rumble only when it is present.
+- The website's "Hear the Difference" plays a real before and after sample.
+
+## 1.3.1
+- Fixed the Outdoor engine not loading in the Android app.
+
+## 1.3.0
+- New Outdoor engine (DeepFilterNet3) for wind, traffic and crowd noise, alongside the faster Standard engine (GTCRN).
+
+## 1.2.1
+- Release builds are signed with a fixed key, so later versions install as updates.
+
+## 1.2.0
+- First public build of the website and Android app, with the Standard (GTCRN) engine and Studio, Natural and Maximum presets.

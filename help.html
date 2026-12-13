@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Help &amp; FAQ · Cenerino</title>
+  <meta name="description" content="How to get the best sound from Cenerino: choosing a preset and engine, enhancing videos, and fixing common problems." />
+  <!-- include:head -->
+</head>
+<body data-page="help">
+  <!-- include:header -->
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">Help</span>
+        <h1>Get the best sound.</h1>
+        <p class="lead">A short guide to recording, choosing settings, and solving common problems.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="start">
+      <div class="container doc">
+        <h2 id="start">Getting started</h2>
+        <ol class="doc-list">
+          <li><b>Open a clip.</b> In the app, tap the record button or Import. On the website, open <a href="studio.html">Studio</a>.</li>
+          <li><b>Pick a strength.</b> Start with Studio. Use Maximum for loud wind, traffic or crowds.</li>
+          <li><b>Keep Outdoor on</b> for anything recorded outside. Switch to Standard for quick indoor voice notes.</li>
+          <li><b>Enhance, then compare.</b> Switch between Original and Enhanced while it plays; it keeps your place.</li>
+          <li><b>Export.</b> Save a WAV, share it, or save the enhanced video if you imported one.</li>
+        </ol>
+
+        <h2>Which settings should I use?</h2>
+        <div class="table-wrap">
+          <table class="specs">
+            <thead><tr><th>Recording</th><th>Strength</th><th>Engine</th></tr></thead>
+            <tbody>
+              <tr><td>Street vlog, traffic, market</td><td>Maximum</td><td>Outdoor</td></tr>
+              <tr><td>Windy beach or rooftop</td><td>Maximum</td><td>Outdoor</td></tr>
+              <tr><td>Interview at an event</td><td>Studio</td><td>Outdoor</td></tr>
+              <tr><td>Room with a fan or AC</td><td>Studio</td><td>Standard or Outdoor</td></tr>
+              <tr><td>Already quiet recording</td><td>Natural</td><td>Either</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Recording tips</h2>
+        <ul class="doc-list">
+          <li>Keep the phone 20–40 cm from your mouth. Distance matters more than any filter.</li>
+          <li>Turn your back to the wind, or cover the mic with a finger-width of foam or cloth.</li>
+          <li>Leave a second of silence at the start; it helps the cleanup.</li>
+          <li>If the noise is louder than your voice, no tool can fully recover it. Move closer or re-record if you can.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section section-alt" aria-labelledby="faq">
+      <div class="container doc">
+        <h2 id="faq">Frequently asked questions</h2>
+        <div class="faq">
+          <details class="disclosure"><summary><span>Is my audio uploaded anywhere?</span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary><div class="disclosure-body"><p class="muted">No. The AI model runs inside your browser tab or the app. Recordings never leave your device. See <a href="privacy.html">Privacy</a>.</p></div></details>
+          <details class="disclosure"><summary><span>Why does the first enhancement take longer on the website?</span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary><div class="disclosure-body"><p class="muted">The Outdoor engine downloads about 10 MB the first time. Your browser keeps it, so later runs start straight away. The Android app includes it.</p></div></details>
+          <details class="disclosure"><summary><span>How long does it take?</span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary><div class="disclosure-body"><p class="muted">On a mid-range phone, about 12 seconds per minute of audio with Outdoor, and about half that with Standard. Long clips use several CPU cores.</p></div></details>
+          <details class="disclosure"><summary><span>The enhanced video has no sound in some players.</span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary><div class="disclosure-body"><p class="muted">On desktop Linux, browsers may write Opus audio instead of AAC. Phones and most players handle it; for the widest support, export from the Android app or Chrome on Windows or macOS.</p></div></details>
+          <details class="disclosure"><summary><span>My voice sounds thin or robotic.</span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary><div class="disclosure-body"><p class="muted">Try Studio or Natural instead of Maximum, or lower Noise reduction under Advanced controls. Heavy noise right on top of speech can't be removed cleanly.</p></div></details>
+          <details class="disclosure"><summary><span>Android says the app could harm my device.</span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary><div class="disclosure-body"><p class="muted">Android shows this for any app installed outside the Play Store. Download only from this site or the GitHub releases page; every release is signed with the same key.</p></div></details>
+          <details class="disclosure"><summary><span>Where are my files saved?</span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary><div class="disclosure-body"><p class="muted">The app saves exports to the Documents folder and keeps your clips in its Library. On the website, files go to your browser's downloads.</p></div></details>
+          <details class="disclosure"><summary><span>The website says it needs a local server.</span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary><div class="disclosure-body"><p class="muted">That appears when the page is opened as a file. Use the live website, or run <code>run.sh</code> from the source code and open the address it prints.</p></div></details>
+        </div>
+        <p class="muted small-note">Still stuck? <a href="https://github.com/xovxshnu/Cenerino/issues" target="_blank" rel="noopener">Open an issue on GitHub</a>.</p>
+      </div>
+    </section>
+  </main>
+  <!-- include:footer -->
+</body>
+</html>
