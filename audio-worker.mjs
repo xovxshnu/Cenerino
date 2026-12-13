@@ -25,6 +25,7 @@ const DFN3_DELAY = 1440;
 // below -10 dB (noise only) still get the zero mask. See tools/eval/steps/step9-dfn3-thresholds.md.
 const DFN3_THRESHOLDS = [-10, 100, 100];
 const DFN3_RATE = 48000;
+const DFN3_HOP = 480;
 
 function metadata(data) {
   const channels = Array.isArray(data?.channels) ? data.channels : [];
@@ -109,8 +110,9 @@ async function getDfn3() {
         readVendor('./vendor/deepfilternet3/df_bg.wasm'),
         readVendor('./vendor/deepfilternet3/DeepFilterNet3_onnx.model')
       ]);
-      df.initSync(wasm);
-      return { df, model };
+      const module = await WebAssembly.compile(wasm);
+      df.initSync(module);
+      return { df, model, module };
     })();
     dfn3Promise.catch(() => { dfn3Promise = undefined; });
   }
@@ -185,8 +187,89 @@ function wetMix(channel, processed, preset, requestedStrength) {
   return mixed;
 }
 
-function makeDfn3Denoiser({ df, model }, { thresholds = DFN3_THRESHOLDS } = {}) {
+// Parallel DFN3: long clips are split into segments that run in sub-workers at the same time.
+// Each segment starts DFN3_WARM samples early (output discarded) so the model state settles, and
+// neighbouring segments are crossfaded over DFN3_FADE samples. Output is not bit-identical to one
+// sequential pass (the recurrent state takes a different path), so the eval checks NR and SI-SDR.
+const DFN3_WARM = 5 * DFN3_RATE;
+const DFN3_FADE = 960;
+const DFN3_PARALLEL_MIN_SECONDS = 20;
+const DFN3_MIN_SEGMENT_SECONDS = 10;
+
+function hardwareThreads() {
+  if (isBrowserWorker) return Number(self.navigator?.hardwareConcurrency) || 1;
+  return Number(globalThis.navigator?.hardwareConcurrency) || 1;
+}
+
+function dfn3WorkerCount(samples, requested) {
+  const seconds = samples / DFN3_RATE;
+  if (requested === 1 || seconds < DFN3_PARALLEL_MIN_SECONDS) return 1;
+  const cap = Number.isFinite(requested) && requested > 1 ? requested : Math.min(4, Math.max(1, hardwareThreads() - 2));
+  return Math.max(1, Math.min(cap, Math.floor(seconds / DFN3_MIN_SEGMENT_SECONDS)));
+}
+
+async function spawnChunkWorker() {
+  const url = new URL('./dfn3-chunk-worker.mjs', import.meta.url);
+  if (isBrowserWorker) {
+    const w = new Worker(url, { type: 'module' });
+    return { post: (m, t) => w.postMessage(m, t), on: fn => { w.onmessage = e => fn(e.data); w.onerror = e => fn({ type: 'error', id: -1, message: e.message || 'chunk worker failed' }); }, end: () => w.terminate() };
+  }
+  const { Worker: NodeWorker } = await import('node:worker_threads');
+  const w = new NodeWorker(url);
+  return { post: (m, t) => w.postMessage(m, t), on: fn => { w.on('message', fn); w.on('error', e => fn({ type: 'error', id: -1, message: e.message })); }, end: () => w.terminate() };
+}
+
+// Run DFN3 over `input` (48 kHz) with `count` sub-workers. Returns the aligned output.
+async function dfn3Parallel({ model, module }, input, count, thresholds, warm = DFN3_WARM, timing = []) {
+  const n = input.length, seg = Math.ceil(n / count);
+  const jobs = [];
+  for (let k = 0; k < count; k++) {
+    const s = k * seg, e = Math.min(n, (k + 1) * seg);
+    if (s >= e) break;
+    // Start on the sequential pass's 480-sample frame grid: a shifted grid changes which frames
+    // libDF zero-masks, and noise reduction then drifts by several dB.
+    const ws = k === 0 ? 0 : Math.max(0, Math.floor((s - warm) / DFN3_HOP) * DFN3_HOP);
+    const we = Math.min(n, e + (k === count - 1 ? 0 : DFN3_FADE));
+    jobs.push({ id: k, s, e, ws, we });
+  }
+  const t0 = performance.now();
+  const workers = await Promise.all(jobs.map(() => spawnChunkWorker()));
+  try {
+    const results = await Promise.all(jobs.map((job, i) => new Promise((resolve, reject) => {
+      const w = workers[i];
+      w.on(msg => {
+        if (msg.type === 'ready') {
+          job.readyAt = performance.now();
+          const samples = input.slice(job.ws, job.we);
+          w.post({ type: 'run', id: job.id, samples, delay: DFN3_DELAY, thresholds }, [samples.buffer]);
+        } else if (msg.type === 'done') { timing.push({ seconds: +(msg.samples.length / DFN3_RATE).toFixed(1), readyMs: Math.round(job.readyAt - t0), createMs: Math.round(msg.createMs), runMs: Math.round(msg.runMs) }); resolve(msg.samples); }
+        else if (msg.type === 'error') reject(new Error(`DFN3 segment ${job.id}: ${msg.message}`));
+      });
+      w.post({ type: 'init', module, model });
+    })));
+    const out = new Float32Array(n);
+    jobs.forEach((job, i) => {
+      const y = results[i];
+      for (let t = job.s; t < job.we; t++) {
+        const v = y[t - job.ws];
+        if (job.id > 0 && t < job.s + DFN3_FADE) { const a = (t - job.s) / DFN3_FADE; out[t] = out[t] * (1 - a) + v * a; }
+        else out[t] = v;
+      }
+    });
+    return out;
+  } finally {
+    workers.forEach(w => w.end());
+  }
+}
+
+function makeDfn3Denoiser({ df, model }, { thresholds = DFN3_THRESHOLDS, precomputed = null } = {}) {
+  let call = 0;
   const denoise = (channel, sourceRate, preset, requestedStrength) => {
+    const ready = precomputed?.[call++];
+    if (ready && ready.length === channel.length) {
+      lastModelDelay = DFN3_DELAY;
+      return wetMix(channel, ready, preset, requestedStrength);
+    }
     const input = sourceRate === DFN3_RATE ? channel : resample(channel, sourceRate, DFN3_RATE);
     const state = df.df_create(model, 100);
     if (thresholds) {
@@ -219,20 +302,45 @@ async function processMessage(data) {
     stage = 'model-load';
     send({ type: 'stage', stage, meta });
     const useDfn3 = data.controls?.engine === 'dfn3';
+    const dfn3 = useDfn3 ? await getDfn3() : null;
+    const thresholds = Array.isArray(data.controls?.dfn3Thresholds) ? data.controls.dfn3Thresholds.map(Number) : DFN3_THRESHOLDS;
+    let precomputed = null, dfn3Workers = 1;
+    const dfn3Timing = [];
+    let parallelStart = null;
+    if (useDfn3) {
+      // Same input normalization that DSP.process applies before the denoiser.
+      const prepared = DSP.prepareDenoiseInput(input, data.controls || {});
+      const at48 = prepared.channels.map(c => (input.sampleRate === DFN3_RATE ? c : resample(c, input.sampleRate, DFN3_RATE)));
+      dfn3Workers = dfn3WorkerCount(at48[0].length, Number(data.controls?.dfn3Workers));
+      if (dfn3Workers > 1 && at48.every(c => c.every(Number.isFinite))) {
+        stage = 'denoise';
+        send({ type: 'stage', stage, meta });
+        parallelStart = performance.now();
+        precomputed = [];
+        for (let c = 0; c < at48.length; c++) {
+          const warm = Number.isFinite(Number(data.controls?.dfn3WarmSeconds)) ? Math.round(Number(data.controls.dfn3WarmSeconds) * DFN3_RATE) : DFN3_WARM;
+          const y = await dfn3Parallel(dfn3, at48[c], dfn3Workers, thresholds, warm, dfn3Timing);
+          precomputed.push(input.sampleRate === DFN3_RATE ? y : resample(y, DFN3_RATE, input.sampleRate).subarray(0, prepared.channels[c].length));
+        }
+      }
+    }
     const denoiser = useDfn3
-      ? makeDfn3Denoiser(await getDfn3(), { thresholds: Array.isArray(data.controls?.dfn3Thresholds) ? data.controls.dfn3Thresholds.map(Number) : DFN3_THRESHOLDS })
+      ? makeDfn3Denoiser(dfn3, { thresholds, precomputed })
       : makeDenoiser(await getModel(), { identityMask: data.controls?.identityMask === true });
     const result = DSP.process(input, {
       preset: data.preset,
       ...(data.controls || {}),
       denoiser,
       onStage(nextStage) {
+        if (nextStage === stage) return; // the parallel DFN3 pass already announced 'denoise'
         stage = nextStage;
         send({ type: 'stage', stage, meta });
       }
     });
+    // DSP.process only times its own stages; count the parallel model pass that ran before it.
+    if (parallelStart !== null) result.processingMs = performance.now() - parallelStart;
     const outputBuffers = result.channels.map(channel => channel.buffer);
-    send({ type: 'success', result: { ...result, denoiseDelaySamples: lastModelDelay, channels: outputBuffers }, meta }, outputBuffers);
+    send({ type: 'success', result: { ...result, denoiseDelaySamples: lastModelDelay, dfn3Workers: useDfn3 ? dfn3Workers : undefined, dfn3Timing: dfn3Timing.length ? dfn3Timing : undefined, channels: outputBuffers }, meta }, outputBuffers);
   } catch (error) {
     send({
       type: 'failure',

@@ -16,6 +16,7 @@ async function build() {
     ['app.js', 'app.js'],
     ['audio-processing.js', 'audio-processing.js'],
     ['audio-worker.mjs', 'audio-worker.mjs'],
+    ['dfn3-chunk-worker.mjs', 'dfn3-chunk-worker.mjs'],
     ['audio-alignment.mjs', 'audio-alignment.mjs'],
   ]) fs.copyFileSync(path.join(root, source), path.join(out, destination));
   fs.cpSync(path.join(root, 'vendor/gtcrn'), path.join(out, 'vendor/gtcrn'), { recursive: true });

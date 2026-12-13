@@ -314,6 +314,26 @@ function metrics(x,sr){
   return{rms:db(Math.sqrt(s/Math.max(1,x.length))),lufs:loudness(x,sr),peakDbfs:db(peak),truePeakDbtp:db(truePeak(x)),sampleRate:sr,duration:x.length/sr};
 }
 
+function normalizeForDenoise(channels,sr,enabled=true){
+  let normalized=channels,inputGainDb=0,inputSpeechDb=-Infinity;
+  if(enabled){
+    const levels=channels.map(c=>speechLevelDb(c,sr)).filter(Number.isFinite);
+    inputSpeechDb=levels.length?Math.max(...levels):-Infinity;
+    if(Number.isFinite(inputSpeechDb)&&inputSpeechDb>-65){
+      inputGainDb=clamp(-23-inputSpeechDb,-18,18);
+      const gain=Math.pow(10,inputGainDb/20);
+      normalized=channels.map(c=>Float32Array.from(c,v=>v*gain));
+    }
+  }
+  return{channels:normalized,inputGainDb,inputSpeechDb};
+}
+
+// The exact signal process() hands to the denoiser, so a caller can run the model ahead of time.
+function prepareDenoiseInput(input,{inputNormalize=true}={}){
+  const channels=input.channels.map(c=>Float32Array.from(c));
+  return normalizeForDenoise(channels,input.sampleRate,inputNormalize);
+}
+
 function process(input,{preset='studio',targetLufs=-16,peakCeilingDbtp=-1,onStage=()=>{},denoiser=null,noiseReduction,voiceClarity=50,inputNormalize=true,adaptiveLowCut:useAdaptiveLowCut=true,deEsser:useDeEsser=true,speechGain=true,expander=null,expanderRatio=2,expanderMaxReductionDb=12,expanderThresholdOffsetDb=3,bypass={}}={}){
   if(!input||!input.channels?.length||!input.channels[0]?.length)throw new Error('Audio is empty');
   const cfg=PRESETS[preset]||PRESETS.studio,sr=input.sampleRate;
@@ -334,16 +354,7 @@ function process(input,{preset='studio',targetLufs=-16,peakCeilingDbtp=-1,onStag
   const cleanMode=Number.isFinite(inputSnrDb)&&inputSnrDb>=30;
   // The model is level-sensitive. Normalize the speech level before inference so
   // quiet and loud recordings exercise the same operating point.
-  let normalized=channels,inputGainDb=0,inputSpeechDb=-Infinity;
-  if(inputNormalize){
-    const levels=channels.map(c=>speechLevelDb(c,sr)).filter(Number.isFinite);
-    inputSpeechDb=levels.length?Math.max(...levels):-Infinity;
-    if(Number.isFinite(inputSpeechDb)&&inputSpeechDb>-65){
-      inputGainDb=clamp(-23-inputSpeechDb,-18,18);
-      const gain=Math.pow(10,inputGainDb/20);
-      normalized=channels.map(c=>Float32Array.from(c,v=>v*gain));
-    }
-  }
+  const {channels:normalized,inputGainDb,inputSpeechDb}=normalizeForDenoise(channels,sr,inputNormalize);
   onStage('denoise');
   const lowCut=[];
   const denoised=normalized.map(c=>{
@@ -441,5 +452,5 @@ function encodeWav(input){
 
 function performanceNow(){return typeof performance!=='undefined'&&performance.now?performance.now():Date.now()}
 
-return{PRESETS,process,metrics,loudness,truePeak,denoise,encodeWav,highpass,compress,peakLimit,biquad,speechAnalysis,speechLevelDb,softExpander,adaptiveLowCut,zeroPhaseHighpass,deEss};
+return{PRESETS,process,metrics,loudness,truePeak,denoise,encodeWav,highpass,compress,peakLimit,biquad,speechAnalysis,speechLevelDb,softExpander,adaptiveLowCut,zeroPhaseHighpass,deEss,prepareDenoiseInput};
 });

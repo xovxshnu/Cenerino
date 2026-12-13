@@ -184,3 +184,15 @@ test('Outdoor engine keeps speech intact at moderate SNR (libDF stage switching)
   // Input SI-SDR is ~17.5 dB. Before the fix the model output fell to ~2 dB; with it, ~19 dB.
   assert.ok(si>15,`SI-SDR ${si.toFixed(2)} dB`);
 });
+
+test('Long clips run DeepFilterNet3 on several cores with the same quality',async()=>{
+  const E=require('../tools/eval/run.js'),clean=E.decodeWav(path.join(__dirname,'eval/librispeech-dev-clean-1272-128104-0000.wav')).channels[0],L=clean.length;
+  const kinds=['wind','babble','fan-hum','street','wind','babble','fan-hum','street'],n=L*kinds.length,mix=new Float32Array(n),ref=new Float32Array(n),active=new Uint8Array(n);
+  kinds.forEach((k,j)=>{const c=E.makeCase(clean,k,5);mix.set(c.mix,j*L);ref.set(Audio.highpass(clean,48000,65),j*L);active.set(c.active,j*L)});
+  const one=await runWorker(mix,48000,'maximum',{engine:'dfn3',dfn3Workers:1}),many=await runWorker(mix,48000,'maximum',{engine:'dfn3',dfn3Workers:3});
+  assert.equal(one.result.dfn3Workers,1);assert.equal(many.result.dfn3Workers,3);
+  assert.deepEqual(many.stages,['model-load','denoise','compression','loudness','limiter']);
+  const a=E.siSdr(ref,new Float32Array(one.result.channels[0]),active),b=E.siSdr(ref,new Float32Array(many.result.channels[0]),active);
+  assert.ok(Math.abs(a-b)<0.5,`sequential ${a.toFixed(2)} dB vs parallel ${b.toFixed(2)} dB`);
+  const y=new Float32Array(many.result.channels[0]);assert.equal(y.length,n);assert.ok(y.every(Number.isFinite));
+});

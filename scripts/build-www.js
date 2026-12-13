@@ -6,7 +6,7 @@ const out = path.join(root, 'www');
 async function build() {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  for (const file of ['index.html', 'styles.css', 'app.js', 'audio-processing.js', 'audio-worker.mjs', 'audio-alignment.mjs', 'favicon.svg', 'demo-compare.js']) {
+  for (const file of ['index.html', 'styles.css', 'app.js', 'audio-processing.js', 'audio-worker.mjs', 'dfn3-chunk-worker.mjs', 'audio-alignment.mjs', 'favicon.svg', 'demo-compare.js']) {
     fs.copyFileSync(path.join(root, file), path.join(out, file));
   }
   fs.cpSync(path.join(root, 'vendor'), path.join(out, 'vendor'), { recursive: true });
