@@ -337,7 +337,7 @@ function process(input,{preset='studio',targetLufs=-16,peakCeilingDbtp=-1,onStag
   const afterSpeech=limited.map(c=>speechAnalysis(c,sr));
   return{
     channels:limited,sampleRate:sr,preset,
-    engine:denoiser?'GTCRN neural speech enhancement (WebAssembly)':'local spectral-subtraction (non-neural)',
+    engine:denoiser?(denoiser.engineName||'GTCRN neural speech enhancement (WebAssembly)'):'local spectral-subtraction (non-neural)',
     fallbackUsed:false,processingMs:performanceNow()-start,
     input:before,output:after,targetLufs:desiredLufs,appliedGainDb:gainDb,peakCeilingDbtp,
     inputNormalization:{enabled:inputNormalize,gainDb:inputGainDb,inputSpeechDb},

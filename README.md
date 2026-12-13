@@ -8,6 +8,10 @@ The app now uses **GTCRN**, a compact, neural speech-enhancement model. It is bu
 
 The processing path is: validate and decode → GTCRN speech enhancement → 65 Hz rumble filter → gentle compression → gated loudness normalization toward −16 LUFS → true-peak limiter near −1 dBTP → 16-bit PCM WAV. The input rate is kept in the output. GTCRN runs at 48 kHz for 48 kHz sources and at 16 kHz for other rates, with local resampling where needed. Stereo channels are processed independently.
 
+### Outdoor engine (DeepFilterNet3, beta)
+
+The **AI engine** choice adds **Outdoor**, which runs DeepFilterNet3 in the same worker. It is opt-in; GTCRN stays the default. DFN3 is built from upstream source by `.github/workflows/dfn3-wasm.yml` and vendored in `vendor/deepfilternet3/` with its MIT/Apache-2.0 licenses and checksums. It works at 48 kHz, so other rates are resampled, and its 30 ms latency is compensated. On the synthetic eval it removes more babble, keyboard and wind noise and damages clean speech less than GTCRN, but it does worse on bird noise. See `tools/eval/steps/step5-dfn3-browser.md`. The first use downloads about 10 MB.
+
 The three presets mix different amounts of the model output with the original signal: Natural 62%, Studio 84%, Maximum 100%. They are strength choices, not separate trained models. The output keeps the source duration and sample rate.
 
 GTCRN is a lightweight single-channel speech enhancer, not an Adobe Podcast implementation and not a source-separation system. Adobe describes newer Enhance Speech features that can separately adjust speech, background, and music. Cenerino does not produce those separate stems. Horns, birds, echo, music, competing voices, wind, or clipped speech can still be audible, especially when they overlap speech. Compare the result with the original and choose the gentler preset if speech sounds artificial.

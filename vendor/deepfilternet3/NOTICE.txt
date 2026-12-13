@@ -1,0 +1,19 @@
+DeepFilterNet3 for Cenerino (browser/WebAssembly)
+
+Source:  https://github.com/Rikorose/DeepFilterNet
+Commit:  7b14b895fe7fc42cab72b4a4c1e49c982bd6404b
+Authors: Hendrik Schröter and DeepFilterNet contributors
+License: MIT OR Apache-2.0, at your option (LICENSE-MIT, LICENSE-APACHE).
+         Upstream states that the license covers code and model weights.
+
+df.mjs / df_bg.wasm
+  (wasm-pack output df.js, renamed to df.mjs.) Built by .github/workflows/dfn3-wasm.yml in this repository from the commit
+  above: `wasm-pack build --release --target web libDF -- --features wasm`,
+  with the `default-model` feature removed so no model is embedded.
+  See PROVENANCE.txt for the toolchain and build hashes.
+
+DeepFilterNet3_onnx.tar.gz
+  Upstream models/DeepFilterNet3_onnx.tar.gz at the commit above, unmodified.
+  SHA-256 c94d91f70911001c946e0fabb4aa9adc37045f45a03b56008cb0c8244cb63616
+
+Verify with: (cd vendor/deepfilternet3 && sha256sum -c SHA256SUMS)

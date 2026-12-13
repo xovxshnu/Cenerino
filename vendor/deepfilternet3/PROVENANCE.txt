@@ -1,0 +1,3 @@
+repo=Rikorose/DeepFilterNet sha=7b14b895fe7fc42cab72b4a4c1e49c982bd6404b variant=plain rustc=rustc 1.100.1 (20ddd0171 2026-11-25)
+68272bdecd8230868743836f14f54c3305cca9f784f2e8977d454045c940cb94  df_bg.wasm
+f23395a7d31879c0db0cd08aa8d50f9c90ba9376f81ce99cce0e6fff0b662a44  df.js

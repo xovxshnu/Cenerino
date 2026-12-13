@@ -14,6 +14,12 @@ const send = (message, transfer = []) => isBrowserWorker
   ? self.postMessage(message, transfer)
   : nodePort.postMessage(message, transfer);
 let modelPromise;
+let dfn3Promise;
+const DFN3_ENGINE = 'DeepFilterNet3 neural speech enhancement (WebAssembly)';
+const GTCRN_ENGINE = 'GTCRN neural speech enhancement (WebAssembly)';
+// DFN3 output lags its input by fft_size - hop + 2 lookahead frames = 1440 samples at 48 kHz.
+const DFN3_DELAY = 1440;
+const DFN3_RATE = 48000;
 
 function metadata(data) {
   const channels = Array.isArray(data?.channels) ? data.channels : [];
@@ -79,6 +85,33 @@ async function getModel() {
   return modelPromise;
 }
 
+async function readVendor(relative) {
+  const url = new URL(relative, import.meta.url);
+  if (isBrowserWorker) {
+    const response = await fetch(url, { credentials: 'same-origin' });
+    if (!response.ok) throw new Error(`Could not load ${relative} (${response.status})`);
+    return new Uint8Array(await response.arrayBuffer());
+  }
+  const { readFile } = await import('node:fs/promises');
+  return new Uint8Array(await readFile(url));
+}
+
+async function getDfn3() {
+  if (!dfn3Promise) {
+    dfn3Promise = (async () => {
+      const [df, wasm, model] = await Promise.all([
+        import('./vendor/deepfilternet3/df.mjs'),
+        readVendor('./vendor/deepfilternet3/df_bg.wasm'),
+        readVendor('./vendor/deepfilternet3/DeepFilterNet3_onnx.tar.gz')
+      ]);
+      df.initSync(wasm);
+      return { df, model };
+    })();
+    dfn3Promise.catch(() => { dfn3Promise = undefined; });
+  }
+  return dfn3Promise;
+}
+
 function resample(input, fromRate, toRate) {
   if (fromRate === toRate) return Float32Array.from(input);
   const length = Math.max(1, Math.round(input.length * toRate / fromRate));
@@ -107,7 +140,7 @@ let lastModelDelay = 0;
 
 function makeDenoiser(model, options = {}) {
   const identityMask = options.identityMask === true;
-  return (channel, sourceRate, preset, requestedStrength) => {
+  const denoise = (channel, sourceRate, preset, requestedStrength) => {
     const modelRate = sourceRate >= 44100 ? 48000 : 16000;
     const modelInput = modelRate === sourceRate ? channel : resample(channel, sourceRate, modelRate);
     const delay = measureModelDelay(model, modelRate);
@@ -133,12 +166,40 @@ function makeDenoiser(model, options = {}) {
       processor.destroy();
     }
     const atSourceRate = modelRate === sourceRate ? aligned : resample(aligned, modelRate, sourceRate).subarray(0, channel.length);
-    const presetStrength = { natural: 0.62, studio: 0.84, maximum: 1 }[preset] ?? 0.84;
-    const wet = Number.isFinite(requestedStrength) ? Math.max(0, Math.min(1, requestedStrength / 100)) : presetStrength;
-    const mixed = new Float32Array(channel.length);
-    for (let i = 0; i < mixed.length; i++) mixed[i] = channel[i] * (1 - wet) + atSourceRate[i] * wet;
-    return mixed;
+    return wetMix(channel, atSourceRate, preset, requestedStrength);
   };
+  denoise.engineName = GTCRN_ENGINE;
+  return denoise;
+}
+
+function wetMix(channel, processed, preset, requestedStrength) {
+  const presetStrength = { natural: 0.62, studio: 0.84, maximum: 1 }[preset] ?? 0.84;
+  const wet = Number.isFinite(requestedStrength) ? Math.max(0, Math.min(1, requestedStrength / 100)) : presetStrength;
+  const mixed = new Float32Array(channel.length);
+  for (let i = 0; i < mixed.length; i++) mixed[i] = channel[i] * (1 - wet) + processed[i] * wet;
+  return mixed;
+}
+
+function makeDfn3Denoiser({ df, model }) {
+  const denoise = (channel, sourceRate, preset, requestedStrength) => {
+    const input = sourceRate === DFN3_RATE ? channel : resample(channel, sourceRate, DFN3_RATE);
+    const state = df.df_create(model, 100);
+    const hop = df.df_get_frame_length(state);
+    // Pad by the model latency so the aligned output still covers the final samples.
+    const total = Math.ceil((input.length + DFN3_DELAY) / hop) * hop;
+    const padded = new Float32Array(total);
+    padded.set(input);
+    const out = new Float32Array(total);
+    for (let start = 0; start < total; start += hop) {
+      out.set(df.df_process_frame(state, padded.subarray(start, start + hop)), start);
+    }
+    lastModelDelay = DFN3_DELAY;
+    const aligned = out.subarray(DFN3_DELAY, DFN3_DELAY + input.length);
+    const atSourceRate = sourceRate === DFN3_RATE ? aligned : resample(aligned, DFN3_RATE, sourceRate).subarray(0, channel.length);
+    return wetMix(channel, atSourceRate, preset, requestedStrength);
+  };
+  denoise.engineName = DFN3_ENGINE;
+  return denoise;
 }
 
 async function processMessage(data) {
@@ -148,11 +209,14 @@ async function processMessage(data) {
     const input = asChannels(data);
     stage = 'model-load';
     send({ type: 'stage', stage, meta });
-    const model = await getModel();
+    const useDfn3 = data.controls?.engine === 'dfn3';
+    const denoiser = useDfn3
+      ? makeDfn3Denoiser(await getDfn3())
+      : makeDenoiser(await getModel(), { identityMask: data.controls?.identityMask === true });
     const result = DSP.process(input, {
       preset: data.preset,
       ...(data.controls || {}),
-      denoiser: makeDenoiser(model, { identityMask: data.controls?.identityMask === true }),
+      denoiser,
       onStage(nextStage) {
         stage = nextStage;
         send({ type: 'stage', stage, meta });

@@ -39,12 +39,12 @@ function recordedVoice(seconds, rate=48000) {
   return x;
 }
 function decodePcm16Wav(wav){const view=new DataView(wav.buffer,wav.byteOffset,wav.byteLength);if(String.fromCharCode(...wav.slice(0,4))!=='RIFF'||String.fromCharCode(...wav.slice(8,12))!=='WAVE')throw Error('Invalid WAV container');if(view.getUint16(20,true)!==1||view.getUint16(34,true)!==16)throw Error('Expected PCM16 WAV');const channels=view.getUint16(22,true),sampleRate=view.getUint32(24,true),bytes=view.getUint32(40,true),frames=bytes/(channels*2),out=Array.from({length:channels},()=>new Float32Array(frames));let offset=44;for(let i=0;i<frames;i++)for(let c=0;c<channels;c++){out[c][i]=view.getInt16(offset,true)/32768;offset+=2}return{sampleRate,channels:out}}
-function runWorker(samples,rate,preset){
+function runWorker(samples,rate,preset,controls){
   return new Promise((resolve,reject)=>{
     const worker=new Worker(path.join(__dirname,'../audio-worker.mjs'));
     const stages=[];worker.on('message',m=>{if(m.type==='stage'){stages.push(m.stage);return}worker.terminate();m.type==='success'?resolve({result:m.result,stages,meta:m.meta}):resolve({error:m.error,stages})});
     worker.on('error',e=>{worker.terminate();reject(e)});
-    const copy=samples.slice();worker.postMessage({sampleRate:rate,channels:[copy.buffer],preset},[copy.buffer]);
+    const copy=samples.slice();worker.postMessage({sampleRate:rate,channels:[copy.buffer],preset,...(controls?{controls}:{})},[copy.buffer]);
   });
 }
 function runRealtimeFrames(preset,count=4){
@@ -122,3 +122,13 @@ for(const [mode,name] of [['stft','streaming STFT matches its ONNX reference spe
 for(const [mode,name] of [['passband','48-to-16-to-48 resampler preserves 500 Hz to 3 kHz within 0.5 dB'],['alias','48-to-16 kHz decimator rejects a 10 kHz tone by at least 60 dB'],['chunks','48-to-16-to-48 resampler is invariant to uneven chunk boundaries'],['reset','48-to-16-to-48 resampler reset reproduces identical output']]){
   test(name,()=>{const output=execFileSync(resamplerExe,[mode],{encoding:'utf8',stdio:['ignore','pipe','ignore']});assert.ok(output.length>0)});
 }
+
+function bestLagSamples(a,b,maxLag){let best=0,bv=-Infinity;for(let L=-maxLag;L<=maxLag;L++){let sum=0;for(let i=Math.max(0,-L);i<a.length&&i+L<b.length;i+=2)sum+=a[i]*b[i+L];if(sum>bv){bv=sum;best=L}}return best}
+test('DeepFilterNet3 vendor files match their pinned checksums',()=>{const crypto=require('node:crypto'),fs=require('node:fs'),dir=path.join(__dirname,'../vendor/deepfilternet3');const lines=fs.readFileSync(path.join(dir,'SHA256SUMS'),'utf8').trim().split('\n');assert.equal(lines.length,3);for(const line of lines){const [hash,name]=line.split(/\s+/);assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(dir,name))).digest('hex'),hash,name)}assert.ok(fs.existsSync(path.join(dir,'LICENSE-MIT'))&&fs.existsSync(path.join(dir,'LICENSE-APACHE')))});
+test('Outdoor engine runs DeepFilterNet3 in the worker at 48 and 44.1 kHz',async()=>{
+  for(const rate of [48000,44100]){const x=recordedVoice(3,rate);const {result,error,stages}=await runWorker(x,rate,'maximum',{engine:'dfn3'});assert.equal(error,undefined,JSON.stringify(error));assert.equal(result.engine,'DeepFilterNet3 neural speech enhancement (WebAssembly)');assert.deepEqual(stages,['model-load','denoise','compression','loudness','limiter']);assert.equal(result.sampleRate,rate);assert.equal(result.denoiseDelaySamples,1440);const y=new Float32Array(result.channels[0]);assert.equal(y.length,x.length);assert.ok(y.every(Number.isFinite))}
+  // Alignment on real speech (a periodic synthetic tone makes the correlation peak ambiguous).
+  const speechWav=require('../tools/eval/run.js').decodeWav(path.join(__dirname,'eval/librispeech-dev-clean-1272-128104-0000.wav'));const s=speechWav.channels[0];
+  const {result}=await runWorker(s,speechWav.sampleRate,'maximum',{engine:'dfn3'});const lag=bestLagSamples(s,new Float32Array(result.channels[0]),600);assert.ok(Math.abs(lag)<=2,`output lag ${lag} samples`);
+});
+test('Standard engine stays the default when no engine is requested',async()=>{const x=recordedVoice(1);const {result}=await runWorker(x,48000,'studio',{});assert.equal(result.engine,'GTCRN neural speech enhancement (WebAssembly)')});

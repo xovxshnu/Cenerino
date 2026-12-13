@@ -19,6 +19,7 @@ async function build() {
     ['audio-alignment.mjs', 'audio-alignment.mjs'],
   ]) fs.copyFileSync(path.join(root, source), path.join(out, destination));
   fs.cpSync(path.join(root, 'vendor/gtcrn'), path.join(out, 'vendor/gtcrn'), { recursive: true });
+  fs.cpSync(path.join(root, 'vendor/deepfilternet3'), path.join(out, 'vendor/deepfilternet3'), { recursive: true });
   fs.mkdirSync(path.join(out, 'assets'), { recursive: true });
   for (const asset of ['cenerino-emblem.png', 'cenerino-mark.png']) fs.copyFileSync(path.join(root, 'assets', asset), path.join(out, 'assets', asset));
   await esbuild.build({
