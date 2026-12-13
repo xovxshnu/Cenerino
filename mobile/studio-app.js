@@ -109,7 +109,7 @@
   }
   function updateSelectionUi(visible=[]) {
     document.body.classList.toggle('selection-mode',selectionMode);
-    $('librarySelectToggle').textContent=selectionMode?'Cancel':'Select';
+    $('librarySelectToggle').textContent=selectionMode?'Done':'Select';
     $('librarySelectToggle').setAttribute('aria-pressed',String(selectionMode));
     $('selectAllRow').classList.toggle('hidden',!selectionMode);
     $('bulkToolbar').classList.toggle('hidden',!selectionMode||selectedIds.size===0);
@@ -270,7 +270,8 @@
     }
   }
 
-  const screenIds = { studio: 'studioScreen', enhance: 'enhanceScreen', edit: 'editScreen', library: 'libraryScreen' };
+  const screenIds = { studio: 'studioScreen', enhance: 'enhanceScreen', edit: 'editScreen', library: 'libraryScreen', settings: 'settingsScreen' };
+  let currentScreen = 'studio';
   function showScreen(name) {
     if (name === 'edit' && !window.CenerinoStudio.getCurrent().originalBuffer) {
       $('editorSourceLabel').textContent = 'Open a recording from Studio or Library to edit it.';
@@ -282,8 +283,11 @@
     document.querySelectorAll('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.go === (name === 'enhance' ? 'studio' : name)));
     if (name === 'library') void renderLibrary();
     if (name === 'edit') prepareEditor(openedEditorId);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    currentScreen = name;
+    window.dispatchEvent(new CustomEvent('cenerino:screen', { detail: { name } }));
+    window.scrollTo({ top: 0 });
   }
+  window.CenerinoNav = { show: name => showScreen(name), current: () => currentScreen };
   document.querySelectorAll('[data-go]').forEach(button => button.addEventListener('click', () => showScreen(button.dataset.go)));
   window.addEventListener('cenerino:clip', event => {
     void storeCurrentClip(event);
@@ -309,9 +313,9 @@
     canvas.height = Math.max(1, Math.round(rect.height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, rect.width, rect.height);
-    ctx.fillStyle = '#10101b'; ctx.fillRect(0, 0, rect.width, rect.height);
+    ctx.fillStyle = '#12151c'; ctx.fillRect(0, 0, rect.width, rect.height);
     if (!editorBuffer) {
-      ctx.fillStyle = '#a9a5b5'; ctx.font = '12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('Choose a clip to see its waveform', rect.width / 2, rect.height / 2);
+      ctx.fillStyle = '#6b7385'; ctx.font = '13px Inter, system-ui'; ctx.textAlign = 'center'; ctx.fillText('Choose a clip to see its waveform', rect.width / 2, rect.height / 2);
       return;
     }
     const data = editorBuffer.getChannelData(0), bins = Math.max(30, Math.floor(rect.width / 4)), mid = rect.height / 2;
@@ -322,7 +326,7 @@
       let peak = 0; for (let j = from; j < Math.min(to, data.length); j++) peak = Math.max(peak, Math.abs(data[j]));
       const x = (i + .5) * rect.width / bins, h = Math.max(2, peak * (rect.height * .39));
       const selected = i / bins >= start && i / bins <= end;
-      ctx.fillStyle = selected ? '#bd83ff' : '#625678';
+      ctx.fillStyle = selected ? '#2dd4bf' : '#3a4150';
       ctx.beginPath(); ctx.roundRect(x - 1.5, mid - h, 3, h * 2, 2); ctx.fill();
     }
     ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(rect.width, mid); ctx.stroke();
@@ -330,8 +334,12 @@
   async function prepareEditor(id = null) {
     const current = window.CenerinoStudio.getCurrent();
     if (id && id !== openedEditorId) {
-      const clip = await getClip(id).catch(() => null);
-      if (clip) { await window.CenerinoStudio.openRecord(clip); openedEditorId = id; }
+      // The caller usually opened this clip already; opening it again would jump to Enhance.
+      if (window.CenerinoStudio.getCurrent().id !== id) {
+        const clip = await getClip(id).catch(() => null);
+        if (clip) await window.CenerinoStudio.openRecord(clip);
+      }
+      openedEditorId = id;
     }
     const state = window.CenerinoStudio.getCurrent();
     editorBuffer = state.enhancedBuffer || state.originalBuffer;

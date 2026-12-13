@@ -2,6 +2,16 @@
 
 User-facing changes in each release. The Android app and the website ship together.
 
+## 1.6.0
+A redesigned website and app.
+
+- New website with a Studio page, Features, Android download, Help and FAQ, Privacy and this changelog.
+- The app has a new dark studio look, a large record screen with a live waveform, and a bottom bar for Record, Library, Edit and Settings.
+- New Settings screen: default strength, engine and loudness, automatic enhancement after recording, and haptic feedback.
+- A short intro on first launch, the Android back button closes sheets and returns to Record, and messages appear as small notifications instead of pop-ups.
+- Reopening an enhanced clip from the Library keeps its enhanced version.
+- New dark app icon and launch screen.
+
 ## 1.5.3
 Long clips enhance up to twice as fast.
 

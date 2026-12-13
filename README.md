@@ -24,6 +24,10 @@ Import a phone video (MP4/MOV) like an audio file. The app decodes its audio tra
 
 The bundled runtime is `@sapphi-red/gtcrn-wasm` 0.0.3, MIT licensed. Its model is derived from the official Xiaobin-Rong GTCRN implementation, also MIT licensed; the bundled FFT includes pffft/UCAR notices retained in the runtime file. See `vendor/gtcrn/NOTICE.txt` and `vendor/gtcrn/LICENSE`.
 
+### Design assets
+
+Icons come from [Lucide](https://lucide.dev) (ISC license, `lucide-static`), built into `assets/icons.svg` by `scripts/build-icons.js`. The interface font is [Inter](https://rsms.me/inter/) (SIL Open Font License 1.1), self-hosted in `assets/fonts/` with its license file. Android launcher icons and splash images are generated from `assets/cenerino-emblem.png` by `tools/make_app_icons.py`.
+
 ## Run Cenerino
 
 From this project folder:
