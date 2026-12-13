@@ -35,7 +35,7 @@
   function setIcons() {
     for (const kind of ['before', 'after']) {
       const playing = active === kind && !audio[kind].paused;
-      buttons[kind].textContent = playing ? '❚❚' : '▶';
+      buttons[kind].innerHTML = `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#${playing ? 'pause' : 'play'}"/></svg>`;
       buttons[kind].setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${kind === 'before' ? 'original' : 'enhanced'} sample`);
       box.classList.toggle(`demo-${kind}-playing`, playing);
     }

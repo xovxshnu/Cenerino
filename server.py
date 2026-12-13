@@ -7,73 +7,24 @@ import errno
 import os
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
-PUBLIC_FILES = {
-    "index.html",
-    "styles.css",
-    "app.js",
-    "native-save.js",
-    "video-remux.js",
-    "www/video-remux.js",
-    "www/native-save.js",
-    "audio-processing.js",
-    "audio-worker.mjs",
-    "audio-alignment.mjs",
-    "realtime-processor.js",
-    "realtime-worklet.js",
-    "realtime-worker.mjs",
-    "vendor/gtcrn/index.mjs",
-    "vendor/gtcrn/gtcrn.wasm",
-    "vendor/gtcrn/LICENSE",
-    "vendor/gtcrn/NOTICE.txt",
-    "vendor/deepfilternet3/df.mjs",
-    "vendor/deepfilternet3/df_bg.wasm",
-    "vendor/deepfilternet3/DeepFilterNet3_onnx.model",
-    "vendor/deepfilternet3/LICENSE-MIT",
-    "vendor/deepfilternet3/LICENSE-APACHE",
-    "vendor/deepfilternet3/NOTICE.txt",
-    "favicon.svg",
-    "assets/cenerino-emblem.png",
-    "assets/cenerino-mark.png",
-    "demo-compare.js",
-    "assets/demo/before.mp3",
-    "assets/demo/after.mp3",
-    "assets/demo/demo.json",
-    "assets/demo/ATTRIBUTION.txt",
-}
+# run.sh builds the public site into www/ first (pages get their shared header and footer there),
+# so serve that folder and nothing else from the project.
+PUBLIC = ROOT / "www"
 
 
 class CenerinoHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
-        super().__init__(*args, directory=str(ROOT), **kwargs)
+        super().__init__(*args, directory=str(PUBLIC), **kwargs)
 
-    def _is_public_asset(self) -> bool:
-        path = unquote(urlsplit(self.path).path).lstrip("/")
-        return path in PUBLIC_FILES or path == ""
+    def list_directory(self, path):
+        self.send_error(404, "Not found")
+        return None
 
-    def do_GET(self):
-        requested = unquote(urlsplit(self.path).path).lstrip("/")
-        if requested == "native-save.js":
-            self.path = "/www/native-save.js"
-        if requested == "video-remux.js":
-            self.path = "/www/video-remux.js"
-        if not self._is_public_asset():
-            self.send_error(404, "Not found")
-            return
-        super().do_GET()
-
-    def do_HEAD(self):
-        requested = unquote(urlsplit(self.path).path).lstrip("/")
-        if requested == "native-save.js":
-            self.path = "/www/native-save.js"
-        if requested == "video-remux.js":
-            self.path = "/www/video-remux.js"
-        if not self._is_public_asset():
-            self.send_error(404, "Not found")
-            return
-        super().do_HEAD()
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
 
     def log_message(self, format, *args):
         print(f"[Cenerino] {self.address_string()} - {format % args}")
@@ -88,6 +39,9 @@ def main() -> int:
         parser.error("--port must be between 1 and 65535")
     if args.port_attempts < 1:
         parser.error("--port-attempts must be at least 1")
+
+    if not (PUBLIC / "index.html").exists():
+        raise SystemExit("www/ is missing. Run: npm run build:www")
 
     server = None
     selected_port = None

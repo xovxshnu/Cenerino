@@ -3,159 +3,164 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#080c1a" />
-  <meta name="description" content="Cenerino — private, on-device voice recording and enhancement." />
-  <link rel="icon" href="assets/cenerino-mark.png" type="image/png" />
-  <title>Cenerino — AI Voice Technology</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>Cenerino: clear voice from outdoor recordings, on your device</title>
+  <meta name="description" content="Cenerino removes wind, traffic and crowd noise from voice recordings and videos. AI enhancement that runs on your phone or browser. Nothing is uploaded." />
+  <!-- include:head -->
 </head>
-<body>
-  <main class="app-shell">
-    <aside id="fileOriginNotice" class="file-origin-notice hidden" role="alert">
-      Cenerino needs to run through its local server for audio enhancement. Start it using run.sh.
-      <span>Then open the localhost address printed by the launcher.</span>
-    </aside>
-
-    <header class="topbar">
-      <a class="brand" href="#top" aria-label="Cenerino home">
-        <span class="brand-mark"><img src="assets/cenerino-emblem.png" alt="" /></span>
-        <span>CENERINO</span>
-      </a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a class="nav-section-link" href="#product">Tools</a>
-        <a href="#workspace">Enhance Speech</a>
-        <a href="#studio">Studio</a>
-        <a href="#whats-new">What's New</a>
-      </nav>
-    </header>
-
-    <section class="hero" id="top">
-      <div class="hero-copy">
-        <div class="eyebrow"><span></span> AI VOICE TECHNOLOGY</div>
-        <h1>Clearer Voice.<br /><em>Greater Impact.</em></h1>
-        <p>Cenerino cleans up recordings on your device, so your voice comes through with clarity and presence.</p>
-        <div class="privacy-line"><span class="privacy-dot"></span> Your recordings stay on your device</div>
-      </div>
-      <div class="hero-art" aria-label="Cenerino parrot and soundwave logo">
-        <div class="art-glow"></div>
-        <img src="assets/cenerino-emblem.png" alt="Cenerino parrot and waveform logo" />
-      </div>
-    </section>
-
-    <div class="comparison-link"><a href="#comparison">Hear the Difference</a></div>
-    <section class="comparison-preview" id="comparison" aria-label="Before and after comparison preview">
-      <div class="preview-column">
-        <div class="preview-copy"><b>Before</b><small>Original recording</small></div>
-        <div class="preview-player"><button class="preview-play" type="button" data-demo="before" aria-label="Play original sample">▶</button><div class="waveform waveform-muted" data-demo-wave="before" aria-hidden="true"></div></div>
-      </div>
-      <div class="preview-separator"></div>
-      <div class="preview-column">
-        <div class="preview-copy"><b>After Cenerino</b><small>Enhanced voice</small></div>
-        <div class="preview-player"><button class="preview-play preview-play-purple" type="button" data-demo="after" aria-label="Play enhanced sample">▶</button><div class="waveform waveform-color" data-demo-wave="after" aria-hidden="true"></div></div>
-      </div>
-      <audio id="demoBefore" src="assets/demo/before.mp3" preload="metadata"></audio>
-      <audio id="demoAfter" src="assets/demo/after.mp3" preload="metadata"></audio>
-      <p class="preview-note">Sample: <a href="assets/demo/ATTRIBUTION.txt" target="_blank" rel="noopener">LibriSpeech speech (CC BY 4.0)</a> + simulated wind and traffic · Maximum + Outdoor · loudness-matched</p>
-    </section>
-
-    <section class="workspace-section" id="workspace">
-      <div class="section-intro">
-        <div class="eyebrow">YOUR PRIVATE VOICE STUDIO</div>
-        <h2>Make your next recording<br /><em>sound its best.</em></h2>
-        <p>Record or import a clip to get started. Audio is processed locally.</p>
-      </div>
-      <div class="workspace-grid">
-        <section class="record-card" id="studio">
-          <div class="card-head">
-            <div><div class="section-label">RECORD A CLIP</div><div class="card-title" id="recordTitle">Ready when you are</div></div>
-            <div class="mic-icon" aria-hidden="true">♩</div>
+<body data-page="home">
+  <!-- include:header -->
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow"><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#shield"/></svg>On-device AI · nothing uploaded</span>
+          <h1>Clear voice from <span class="accent">outdoor recordings.</span></h1>
+          <p class="lead">Shot your video on a busy street, in the wind, or next to traffic? Cenerino removes the noise and keeps your voice natural. It runs on your phone or in your browser, so your recordings never leave your device.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="studio.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#wand"/></svg>Enhance a recording</a>
+            <a class="btn btn-secondary btn-lg" href="download.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#phone"/></svg>Get the Android app</a>
           </div>
-          <div class="meter" id="meter" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-          </div>
-          <div class="record-controls"><div class="timer" id="timer">00:00</div><button class="record-button" id="recordBtn" aria-label="Start recording"><span></span></button><div class="record-hint" id="recordHint">TAP TO RECORD</div></div>
-          <div class="record-foot"><span>🎙 Microphone</span><span>WAV export</span></div>
-          <div class="or-row"><span></span> OR START WITH A FILE <span></span></div>
-          <label class="import-button">＋ &nbsp; Import audio or video<input id="fileInput" type="file" accept="audio/*,video/*" hidden /></label>
-        </section>
-
-      </div>
-
-      <section class="session hidden" id="session">
-        <div class="section-label">YOUR SESSION</div>
-        <div class="file-line"><div class="file-icon">♫</div><div class="file-meta"><div class="file-name" id="fileName">Recording</div><div class="file-sub" id="fileSub">Original audio · 00:00</div></div><button class="icon-button" id="removeBtn" aria-label="Remove clip">×</button></div>
-        <div id="saveNotice" class="save-notice hidden" role="status" aria-live="polite"></div>
-        <button class="save-button original-save-button" id="saveOriginalBtn">↓ &nbsp; Download original</button>
-        <div class="preset-picker"><div class="section-label">ENHANCEMENT PRESET</div><div class="preset-row"><button class="preset active" data-preset="studio"><b>Studio</b><small>Balanced</small></button><button class="preset" data-preset="natural"><b>Natural</b><small>Gentle</small></button><button class="preset" data-preset="maximum"><b>Maximum</b><small>Stronger cleanup</small></button></div></div><div class="engine-picker"><div class="section-label">AI ENGINE</div><div class="engine-row"><button class="engine" data-engine="gtcrn" type="button"><b>Standard</b><small>Fast · GTCRN</small></button><button class="engine active" data-engine="dfn3" type="button"><b>Outdoor <i>default</i></b><small>Wind, traffic, crowd · DeepFilterNet3</small></button></div><small class="engine-note">Outdoor downloads about 10 MB the first time you use it; your browser normally keeps it cached.</small></div>
-        <button class="button enhance-button" id="enhanceBtn"><span>✦</span> Enhance voice <span class="arrow">→</span></button>
-        <div class="processing hidden" id="processing"><div class="spinner"></div><div><b id="processingTitle">Cleaning background noise</b><small id="processingDetail">Local processing · your audio stays on device</small></div></div>
-        <div class="results hidden" id="results">
-          <div class="result-head"><span class="section-label">LISTEN & COMPARE</span><span class="ready-tag">● READY</span></div>
-          <div class="compare-row"><button class="play-card" data-version="original"><span class="play-icon">▶</span><span><b>Original</b><small id="originalDuration">Unprocessed</small></span></button><button class="play-card enhanced active" data-version="enhanced"><span class="play-icon">▶</span><span><b>Enhanced</b><small id="enhancedDuration">Voice cleaned</small></span></button></div>
-          <div class="current-file" id="currentFile"><span>▶</span> Playing enhanced version</div>
-          <div class="download-row"><button class="save-button" id="saveBtn">↓ &nbsp; Enhanced WAV</button><button class="share-button" id="shareBtn">Share ↗</button></div>
-          <div class="download-row video-row"><button class="save-button hidden" id="saveVideoBtn" type="button">▶ &nbsp;Enhanced video (MP4)</button></div>
-          <p class="share-note">On Android, save to Documents or use the share sheet. In a browser, download the WAV.</p>
-          <details class="diagnostics"><summary>Audio diagnostics</summary><pre id="diagnosticsText"></pre></details>
+          <ul class="hero-points" aria-label="Highlights">
+            <li><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#check"/></svg>Free, no account</li>
+            <li><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#check"/></svg>Audio and MP4 video</li>
+            <li><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#check"/></svg>Works offline after first use</li>
+          </ul>
         </div>
-      </section>
-    </section>
 
-    <section class="product-section" id="product">
-      <div class="product-lead"><div class="eyebrow">THE PRODUCT</div><h2>Professional-grade audio,<br />powered by AI.</h2><p>Turn raw recordings into clear, natural, studio-style audio.</p></div>
-      <article class="feature-card"><span class="feature-icon">≋</span><h3>Noise Removal</h3><p>Reduce unwanted background noise with an on-device speech model.</p></article>
-      <article class="feature-card"><span class="feature-icon">☷</span><h3>Voice Enhancement</h3><p>Improve clarity and listening level while keeping your original clip.</p></article>
-      <article class="feature-card"><span class="feature-icon">ϟ</span><h3>Fast Processing</h3><p>Process locally without uploading your recording to a service.</p></article>
-    </section>
-
-    <section class="whats-new-section" id="whats-new" aria-live="polite">
-      <div class="whats-new-heading"><div><div class="eyebrow">WHAT'S NEW</div><h2 id="whatsNewTitle">Latest in Cenerino</h2></div><div class="whats-new-controls"><button type="button" id="whatsNewPrevious" aria-label="Previous update">←</button><span id="whatsNewPosition" aria-live="polite"></span><button type="button" id="whatsNewNext" aria-label="Next update">→</button></div></div>
-      <div class="whats-new-card" id="whatsNewCard"></div>
-    </section>
-
-    <section class="audience-section">
-      <div class="audience-lead"><div class="eyebrow">BUILT FOR REAL USE</div><h2>Designed for creators,<br />professionals and more.</h2><p>A practical voice tool for people who record and share audio.</p></div>
-      <article class="audience-card"><div class="audience-art creator-art"><span>♫</span></div><h3>Creators</h3><p>Podcasts, videos, lessons and voice notes.</p></article>
-      <article class="audience-card"><div class="audience-art pro-art"><span>▱</span></div><h3>Professionals</h3><p>Meetings, interviews, training and presentations.</p></article>
-      <article class="audience-card"><div class="audience-art media-art"><span>▣</span></div><h3>Content production</h3><p>Voiceovers, tutorials and media content.</p></article>
-    </section>
-
-    <section class="android-app-section" id="android-app">
-      <div class="android-app-copy">
-        <div class="eyebrow">CENERINO FOR ANDROID</div>
-        <h2>Your voice studio,<br /><em>made for your phone.</em></h2>
-        <p>The Android app opens straight into recording and editing. Record or import audio, choose a cleanup strength, compare, then save or share from your phone.</p>
-        <div class="android-app-points"><span>On-device processing</span><span>Studio · Natural · Maximum</span><span>Original and enhanced exports</span></div>
-        <a class="button" href="https://github.com/xovxshnu/Cenerino/releases/latest/download/cenerino-android.apk">Download Android APK <span>↓</span></a>
-        <small>Test build. Android will ask you to allow installs from your browser. <a href="https://github.com/xovxshnu/Cenerino/releases" target="_blank" rel="noopener noreferrer">All versions</a></small>
-      </div>
-      <div class="phone-preview" aria-label="Preview of the Cenerino mobile recording studio">
-        <div class="phone-speaker"></div>
-        <div class="phone-screen">
-          <div class="phone-top"><span>◉ CENERINO</span><i>ON DEVICE</i></div>
-          <div class="phone-eyebrow">YOUR POCKET STUDIO</div>
-          <div class="phone-title">Make your voice<br /><b>sound like you.</b></div>
-          <div class="phone-record"><div class="phone-wave">▁ ▂ ▄ ▆ ▃ ▅ ▇ ▄ ▂</div><span class="phone-record-button"></span><small>RECORD A CLIP</small></div>
-          <div class="phone-preset"><span>STUDIO</span><span>NATURAL</span><span>MAXIMUM</span></div>
-          <div class="phone-share">Original &nbsp; · &nbsp; Enhanced WAV</div>
+        <div class="demo card card-raised" id="comparison" aria-label="Before and after sample">
+          <div class="demo-head">
+            <div><span class="label">Hear the difference</span><p class="demo-title">Speech recorded in wind and traffic</p></div>
+            <span class="badge">Outdoor engine</span>
+          </div>
+          <div class="ab-player">
+            <div class="ab-row">
+              <button class="ab-play" type="button" data-demo="before" aria-label="Play original sample"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></button>
+              <div class="ab-meta"><b>Before</b><small>Original</small></div>
+              <div class="wave-bars" data-demo-wave="before" aria-hidden="true"></div>
+            </div>
+            <div class="ab-row is-after">
+              <button class="ab-play" type="button" data-demo="after" aria-label="Play enhanced sample"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></button>
+              <div class="ab-meta"><b>After</b><small>Cenerino</small></div>
+              <div class="wave-bars" data-demo-wave="after" aria-hidden="true"></div>
+            </div>
+          </div>
+          <p class="demo-note">Switch between Before and After while it plays: it keeps your place. Sample: <a href="assets/demo/ATTRIBUTION.txt" target="_blank" rel="noopener">LibriSpeech (CC BY 4.0)</a> with simulated wind and traffic, Maximum preset, loudness-matched.</p>
+          <audio id="demoBefore" src="assets/demo/before.mp3" preload="none"></audio>
+          <audio id="demoAfter" src="assets/demo/after.mp3" preload="none"></audio>
         </div>
       </div>
     </section>
 
-
-    <section class="final-cta">
-      <div class="cta-wave cta-wave-left"></div><div class="cta-wave cta-wave-right"></div>
-      <div class="eyebrow">YOUR VOICE, WITH MORE CLARITY</div><h2>Experience Cenerino.</h2><p>Turn a recording into a clearer listening experience.</p><a class="button" href="#workspace">Get Started <span>→</span></a>
+    <section class="section" aria-labelledby="why-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Why Cenerino</span>
+          <h2 id="why-title">Phones record everything around you. Your audience only wants your voice.</h2>
+          <p class="muted">Most noise removers are built for quiet rooms and a steady hum. Outdoor recordings are harder: gusts of wind, passing vehicles, people talking. Cenerino's Outdoor engine is built for exactly that.</p>
+        </div>
+        <div class="grid-3">
+          <article class="feature">
+            <span class="feature-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#wind"/></svg></span>
+            <h3>Wind</h3>
+            <p class="muted">Low rumble and gusts on the mic are cut without making your voice thin.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#car"/></svg></span>
+            <h3>Traffic and vehicles</h3>
+            <p class="muted">Engines, horns and road noise drop into the background while speech stays clear.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#users"/></svg></span>
+            <h3>Crowds and voices</h3>
+            <p class="muted">Background chatter is reduced so the main speaker stands out.</p>
+          </article>
+        </div>
+      </div>
     </section>
 
-    <footer class="site-footer">
-      <a class="brand footer-brand-link" href="#top"><span class="brand-mark"><img src="assets/cenerino-emblem.png" alt="" /></span><span>CENERINO</span></a>
-      <span class="footer-tagline">Powered by Teenofes</span>
-      <nav aria-label="Footer"><a href="#product">Product</a><a href="#whats-new">What's New</a><a href="#studio">Studio</a><a href="#android-app">Android App</a></nav>
-    </footer>
+    <section class="section section-alt" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">How it works</span>
+          <h2 id="how-title">Three steps. About as long as the clip itself.</h2>
+        </div>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-num">1</span>
+            <svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#upload"/></svg>
+            <h3>Record or import</h3>
+            <p class="muted">Use the microphone, or open an audio file or an MP4 video from your camera.</p>
+          </li>
+          <li class="step">
+            <span class="step-num">2</span>
+            <svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#wand"/></svg>
+            <h3>Enhance on your device</h3>
+            <p class="muted">Pick a strength and the Outdoor engine. The AI model runs locally on all your CPU cores.</p>
+          </li>
+          <li class="step">
+            <span class="step-num">3</span>
+            <svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>
+            <h3>Compare and export</h3>
+            <p class="muted">Flip between original and enhanced, then save a WAV or the same video with clean sound.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">What you get</span>
+          <h2 id="features-title">A small studio that fits in your pocket.</h2>
+        </div>
+        <div class="grid-3 grid-tiles">
+          <article class="tile"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#sparkles"/></svg><h3>Two AI engines</h3><p class="muted">Outdoor (DeepFilterNet3) for heavy, changing noise. Standard (GTCRN) for quick, light cleanup.</p></article>
+          <article class="tile"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#film"/></svg><h3>Video in, video out</h3><p class="muted">Import an MP4 and export the same video with enhanced audio. The picture is copied untouched.</p></article>
+          <article class="tile"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#mic-vocal"/></svg><h3>Voice polish</h3><p class="muted">Low-cut for rumble, a de-esser for harsh "s" sounds, and loudness set for social video.</p></article>
+          <article class="tile"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#shield"/></svg><h3>Private by design</h3><p class="muted">No upload, no account, no tracking. Your original recording is always kept.</p></article>
+          <article class="tile"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#cpu"/></svg><h3>Multi-core speed</h3><p class="muted">Long clips are split across your CPU cores. A 3-minute clip takes about 30 seconds on a mid-range phone.</p></article>
+          <article class="tile"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#scissors"/></svg><h3>Quick edits</h3><p class="muted">Trim, fade, gain and speed in the Android app, with a library for all your clips.</p></article>
+        </div>
+        <div class="center"><a class="btn btn-secondary" href="features.html">See all features<svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" aria-labelledby="who-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Made for</span>
+          <h2 id="who-title">People who record where life happens.</h2>
+        </div>
+        <div class="grid-4">
+          <article class="use"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#video"/></svg><h3>Vloggers and reels</h3><p class="muted">Street, travel and event videos.</p></article>
+          <article class="use"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#mic"/></svg><h3>Interviews</h3><p class="muted">Vox pops and on-location talks.</p></article>
+          <article class="use"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#headphones"/></svg><h3>Podcasters</h3><p class="muted">Remote and field segments.</p></article>
+          <article class="use"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#users"/></svg><h3>Teachers and teams</h3><p class="muted">Lessons, demos and voice notes.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="app-title">
+      <div class="container app-band card">
+        <div>
+          <span class="eyebrow">Cenerino for Android</span>
+          <h2 id="app-title">Record outside. Clean it up before you post.</h2>
+          <p class="muted">The app records, enhances and exports on the phone itself, video included. Free, about 17 MB, Android 7 or newer.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="download.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>Download for Android</a>
+            <a class="btn btn-ghost btn-lg" href="studio.html">Or use it in the browser</a>
+          </div>
+        </div>
+        <ul class="app-points">
+          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#offline"/></svg>Works without internet</li>
+          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#film"/></svg>Enhance camera videos</li>
+          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#library"/></svg>Library and quick edits</li>
+          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#share"/></svg>Share to any app</li>
+        </ul>
+      </div>
+    </section>
   </main>
-  <audio id="player" hidden></audio>
-  <script src="audio-processing.js"></script>
+  <!-- include:footer -->
   <script src="demo-compare.js" defer></script>
-  <script src="app.js"></script>
 </body>
 </html>
