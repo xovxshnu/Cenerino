@@ -145,6 +145,17 @@ export function df_process_frame(st, input) {
     return takeObject(ret);
 }
 
+/**
+* Set the local-SNR thresholds (dB) that choose the processing stage of each frame.
+* @param {number} st
+* @param {number} min_db
+* @param {number} max_db_erb
+* @param {number} max_db_df
+*/
+export function df_set_thresholds(st, min_db, max_db_erb, max_db_df) {
+    wasm.df_set_thresholds(st, min_db, max_db_erb, max_db_df);
+}
+
 function handleError(f, args) {
     try {
         return f.apply(this, args);

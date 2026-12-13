@@ -19,6 +19,11 @@ const DFN3_ENGINE = 'DeepFilterNet3 neural speech enhancement (WebAssembly)';
 const GTCRN_ENGINE = 'GTCRN neural speech enhancement (WebAssembly)';
 // DFN3 output lags its input by fft_size - hop + 2 lookahead frames = 1440 samples at 48 kHz.
 const DFN3_DELAY = 1440;
+// libDF picks a path per 10 ms frame from its local-SNR estimate (defaults -10/30/20 dB). Frames
+// above 20 dB skipped the deep filter, whose low band is aligned differently, so speech at 10-20 dB
+// SNR was smeared (SI-SDR fell to 2-5 dB). Keep every speech frame on ERB + deep filter; frames
+// below -10 dB (noise only) still get the zero mask. See tools/eval/steps/step9-dfn3-thresholds.md.
+const DFN3_THRESHOLDS = [-10, 100, 100];
 const DFN3_RATE = 48000;
 
 function metadata(data) {
@@ -180,10 +185,14 @@ function wetMix(channel, processed, preset, requestedStrength) {
   return mixed;
 }
 
-function makeDfn3Denoiser({ df, model }) {
+function makeDfn3Denoiser({ df, model }, { thresholds = DFN3_THRESHOLDS } = {}) {
   const denoise = (channel, sourceRate, preset, requestedStrength) => {
     const input = sourceRate === DFN3_RATE ? channel : resample(channel, sourceRate, DFN3_RATE);
     const state = df.df_create(model, 100);
+    if (thresholds) {
+      if (typeof df.df_set_thresholds !== 'function') throw new Error('DeepFilterNet3 runtime is outdated (no df_set_thresholds); reload the page.');
+      df.df_set_thresholds(state, ...thresholds);
+    }
     const hop = df.df_get_frame_length(state);
     // Pad by the model latency so the aligned output still covers the final samples.
     const total = Math.ceil((input.length + DFN3_DELAY) / hop) * hop;
@@ -211,7 +220,7 @@ async function processMessage(data) {
     send({ type: 'stage', stage, meta });
     const useDfn3 = data.controls?.engine === 'dfn3';
     const denoiser = useDfn3
-      ? makeDfn3Denoiser(await getDfn3())
+      ? makeDfn3Denoiser(await getDfn3(), { thresholds: Array.isArray(data.controls?.dfn3Thresholds) ? data.controls.dfn3Thresholds.map(Number) : DFN3_THRESHOLDS })
       : makeDenoiser(await getModel(), { identityMask: data.controls?.identityMask === true });
     const result = DSP.process(input, {
       preset: data.preset,

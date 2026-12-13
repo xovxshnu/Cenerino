@@ -174,3 +174,13 @@ test('de-esser is transparent when nothing crosses the threshold',()=>{
   assert.equal(info.activeFrames,0);let d=0;for(let i=0;i<x.length;i++)d=Math.max(d,Math.abs(y[i]-x[i]));assert.ok(d<1e-6);
 });
 test('de-esser stays idle on ordinary voice in the full pipeline',()=>{const r=Audio.process({sampleRate:48000,channels:[recordedVoice(3)]});assert.ok(r.deEsser.every(d=>!d.enabled||d.activeFrames===0),JSON.stringify(r.deEsser))});
+test('Outdoor engine keeps speech intact at moderate SNR (libDF stage switching)',async()=>{
+  const Eval=require('../tools/eval/run.js'),clean=Eval.decodeWav('tests/eval/librispeech-dev-clean-1272-128104-0000.wav').channels[0];
+  const cs=Eval.makeCase(clean,'fan-hum',15),ref=Audio.highpass(clean,48000,65);
+  const off={compression:true,loudness:true,expander:true,limiter:true,deEsser:true};
+  const r=await runWorker(cs.mix,48000,'maximum',{engine:'dfn3',noiseReduction:100,bypass:off,adaptiveLowCut:false,inputNormalize:false});
+  assert.ok(r.result,JSON.stringify(r.error));
+  const y=new Float32Array(r.result.channels[0]),si=Eval.siSdr(ref,y,cs.active);
+  // Input SI-SDR is ~17.5 dB. Before the fix the model output fell to ~2 dB; with it, ~19 dB.
+  assert.ok(si>15,`SI-SDR ${si.toFixed(2)} dB`);
+});
