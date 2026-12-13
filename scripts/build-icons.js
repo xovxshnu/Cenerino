@@ -14,6 +14,7 @@ const ICONS = {
   phone: 'smartphone', sliders: 'sliders-horizontal', external: 'external-link', help: 'circle-help', file: 'file-audio',
   gauge: 'gauge', plus: 'plus', history: 'history', globe: 'globe', 'circle-check': 'circle-check', 'alert': 'triangle-alert',
   search: 'search', filter: 'funnel', star: 'star', import: 'import', 'select': 'circle-check-big',
+  'arrow-left': 'arrow-left', fade: 'chart-spline', gain: 'chevrons-up-down', database: 'database', more: 'ellipsis-vertical',
 };
 const symbols = Object.entries(ICONS).map(([id, file]) => {
   const svg = fs.readFileSync(path.join(dir, `${file}.svg`), 'utf8');

@@ -79,6 +79,7 @@
       ${compact ? '' : `<label class="clip-select" aria-label="Select ${escaped(clip.name)}"><input type="checkbox" data-select="${escaped(clip.id)}" ${selected ? 'checked' : ''} /></label>`}
       <button class="clip-play ${playing ? 'is-playing' : ''}" data-play="${escaped(clip.id)}" type="button" aria-label="${playing ? 'Pause' : 'Play'} ${escaped(clip.name)}">${svgIcon(playing ? 'pause' : 'play')}</button>
       <button class="clip-main" data-open="${escaped(clip.id)}" type="button"><div class="clip-name">${escaped(clip.name)}</div><div class="clip-meta">${formatDuration(clip.duration)} · ${dateLabel(clip.createdAt)}</div><span class="clip-tag">${hasEnhanced ? 'ENHANCED · ' : ''}${label}<span class="clip-collection">${escaped(clip.collection||'Inbox')}</span></span></button>
+      ${compact ? `<button class="clip-more" data-menu="${escaped(clip.id)}" type="button" aria-label="More actions for ${escaped(clip.name)}"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#more"/></svg></button>` : ''}
       <div class="clip-actions"><button class="clip-action" data-download="${escaped(clip.id)}" type="button" aria-label="Download ${escaped(outputName)}" title="Download audio">${svgIcon('download')}</button><button class="clip-action" data-edit="${escaped(clip.id)}" type="button" aria-label="Edit ${escaped(clip.name)}" title="Edit audio">${svgIcon('edit')}</button></div>
     </article>`;
   }
@@ -217,7 +218,9 @@
       const editButton = event.target.closest('[data-edit]');
       const downloadButton = event.target.closest('[data-download]');
       const favButton = event.target.closest('[data-fav]');
+      const menuButton = event.target.closest('[data-menu]');
       try {
+        if (menuButton) { await openClipMenu(menuButton.dataset.menu); return; }
         if (favButton) {
           const clip = await getClip(favButton.dataset.fav);
           if (clip) { clip.favorite = !clip.favorite; await putClip(clip); await renderLibrary(); }
@@ -256,6 +259,32 @@
       }
     };
   }
+  let menuClipId = null;
+  async function openClipMenu(id) {
+    const clip = await getClip(id);
+    if (!clip) return;
+    menuClipId = id;
+    $('clipMenuTitle').textContent = clip.name;
+    window.CenerinoSheet?.open($('clipMenu'));
+  }
+  $('clipMenu').addEventListener('click', async event => {
+    const action = event.target.closest('[data-clip-action]')?.dataset.clipAction;
+    if (!action || !menuClipId) return;
+    window.CenerinoSheet?.close($('clipMenu'));
+    try {
+      const clip = await getClip(menuClipId);
+      if (!clip) return;
+      if (action === 'enhance') { await window.CenerinoStudio.openRecord(clip); showScreen('enhance'); }
+      else if (action === 'edit') { await window.CenerinoStudio.openRecord(clip); showScreen('edit'); prepareEditor(clip.id); }
+      else if (action === 'save') await downloadClip(clip);
+      else if (action === 'delete') {
+        if (!window.confirm(`Delete "${clip.name}" from this phone? This can’t be undone.`)) return;
+        await deleteClip(clip.id);
+        $('libraryStatus').textContent = 'Deleted 1 clip from this phone.';
+        await renderLibrary();
+      }
+    } catch (error) { $('libraryStatus').textContent = `Could not open this clip: ${error.message || error}`; }
+  });
   async function togglePlayback(clip) {
     if (currentPlayingId===clip.id&&player.src) {
       if (player.paused) await player.play(); else player.pause();
@@ -432,19 +461,54 @@
       ctx.fillStyle = '#a9b1c9'; ctx.font = '13px Inter, system-ui'; ctx.textAlign = 'center'; ctx.fillText('Choose a clip to see its waveform', rect.width / 2, rect.height / 2);
       return;
     }
-    const data = editorBuffer.getChannelData(0), bins = Math.max(30, Math.floor(rect.width / 4)), mid = rect.height / 2;
+    const data = editorBuffer.getChannelData(0), bins = Math.max(30, Math.floor(rect.width / 4)), mid = rect.height / 2 - 6;
     const start = Math.max(0, Number($('trimStart').value) || 0) / editorDuration;
     const end = Math.min(editorDuration, Number($('trimEnd').value) || editorDuration) / editorDuration;
+    const sx = start * rect.width, ex = end * rect.width;
+    ctx.fillStyle = 'rgba(162, 139, 255, 0.16)'; ctx.fillRect(sx, 6, ex - sx, rect.height - 24);
     for (let i = 0; i < bins; i++) {
       const from = Math.floor(i * data.length / bins), to = Math.max(from + 1, Math.floor((i + 1) * data.length / bins));
       let peak = 0; for (let j = from; j < Math.min(to, data.length); j++) peak = Math.max(peak, Math.abs(data[j]));
-      const x = (i + .5) * rect.width / bins, h = Math.max(2, peak * (rect.height * .39));
+      const x = (i + .5) * rect.width / bins, h = Math.max(2, peak * (rect.height * .34));
       const selected = i / bins >= start && i / bins <= end;
       ctx.fillStyle = selected ? '#bd83ff' : '#625678';
       ctx.beginPath(); ctx.roundRect(x - 1.5, mid - h, 3, h * 2, 2); ctx.fill();
     }
-    ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(rect.width, mid); ctx.stroke();
+    // Trim handles: a line with a round knob at the bottom.
+    for (const hx of [sx, ex]) {
+      const x = Math.min(rect.width - 9, Math.max(9, hx));
+      ctx.fillStyle = '#f5f5ff'; ctx.fillRect(x - 1, 6, 2, rect.height - 24);
+      ctx.beginPath(); ctx.arc(x, rect.height - 12, 7, 0, Math.PI * 2); ctx.fill();
+    }
   }
+  // Drag the trim handles on the waveform.
+  (() => {
+    const canvas = $('editorWaveform');
+    let dragging = null;
+    const timeAt = event => { const r = canvas.getBoundingClientRect(); return Math.max(0, Math.min(1, (event.clientX - r.left) / r.width)) * editorDuration; };
+    canvas.addEventListener('pointerdown', event => {
+      if (!editorDuration) return;
+      const t = timeAt(event), s0 = Number($('trimStart').value) || 0, e0 = Number($('trimEnd').value) || editorDuration;
+      dragging = Math.abs(t - s0) <= Math.abs(t - e0) ? 'trimStart' : 'trimEnd';
+      canvas.setPointerCapture(event.pointerId);
+      move(event);
+    });
+    const move = event => {
+      if (!dragging) return;
+      const t = timeAt(event), s0 = Number($('trimStart').value) || 0, e0 = Number($('trimEnd').value) || editorDuration;
+      const value = dragging === 'trimStart' ? Math.min(t, e0 - 0.1) : Math.max(t, s0 + 0.1);
+      $(dragging).value = Math.max(0, Math.min(editorDuration, value)).toFixed(2);
+      updateSelection();
+    };
+    canvas.addEventListener('pointermove', move);
+    ['pointerup', 'pointercancel'].forEach(type => canvas.addEventListener(type, () => { dragging = null; }));
+  })();
+  function renderRuler() {
+    const ruler = $('editorRuler');
+    if (!editorDuration) { ruler.innerHTML = ''; return; }
+    ruler.innerHTML = [0, 1, 2, 3].map(i => `<span>${formatDuration(editorDuration * i / 3)}</span>`).join('');
+  }
+  const readout = (start, end) => `Selected: ${formatDuration(start)} – ${formatDuration(end)} (${formatDuration(end - start)})`;
   async function prepareEditor(id = null) {
     const current = window.CenerinoStudio.getCurrent();
     if (id && id !== openedEditorId) {
@@ -462,7 +526,10 @@
     $('editorSourceLabel').textContent = editorBuffer ? `${editorName} · ${state.enhancedBuffer ? 'Enhanced version' : 'Original recording'} · ${formatDuration(editorDuration)}` : 'Open a recording from Studio or Library to edit it.';
     $('trimStart').max = String(editorDuration); $('trimStart').value = '0';
     $('trimEnd').max = String(editorDuration); $('trimEnd').value = String(editorDuration);
-    $('selectionReadout').textContent = editorDuration ? `Selected · 00:00 – ${formatDuration(editorDuration)} (${formatDuration(editorDuration)})` : 'Select a clip to see its duration.';
+    $('selectionReadout').textContent = editorDuration ? readout(0, editorDuration) : 'Select a clip to see its duration.';
+    $('editTime').textContent = `00:00 / ${formatDuration(editorDuration)}`;
+    $('editProgress').style.width = '0%';
+    renderRuler();
     drawEditorWaveform();
   }
   function updateSelection() {
@@ -473,7 +540,7 @@
       else { end = Math.min(editorDuration, start + .05); $('trimEnd').value = end.toFixed(2); }
     }
     const selected = Math.max(0, end - start);
-    $('selectionReadout').textContent = `Selected · ${start.toFixed(2)} – ${end.toFixed(2)} sec (${formatDuration(selected)})`;
+    $('selectionReadout').textContent = readout(start, start + selected);
     drawEditorWaveform();
   }
   $('trimStart').addEventListener('input', updateSelection); $('trimEnd').addEventListener('input', updateSelection);
@@ -511,8 +578,19 @@
     void speedContext.close();
     return result;
   }
+  let previewing = false;
+  player.addEventListener('timeupdate', () => {
+    if (!previewing || !player.duration) return;
+    $('editProgress').style.width = `${Math.min(100, player.currentTime / player.duration * 100)}%`;
+    $('editTime').textContent = `${formatDuration(player.currentTime)} / ${formatDuration(player.duration)}`;
+  });
+  player.addEventListener('ended', () => { previewing = false; $('previewEditBtn').classList.remove('is-playing'); });
+  player.addEventListener('pause', () => $('previewEditBtn').classList.remove('is-playing'));
+  window.addEventListener('cenerino:playback', () => { previewing = false; });
   $('previewEditBtn').addEventListener('click', () => {
-    try { window.CenerinoStudio.playBlob(window.CenerinoStudio.createWav(makeEditedBuffer())); }
+    if (previewing && !player.paused) { player.pause(); return; }
+    if (previewing && player.paused && player.currentTime < player.duration) { void player.play(); $('previewEditBtn').classList.add('is-playing'); return; }
+    try { window.CenerinoStudio.playBlob(window.CenerinoStudio.createWav(makeEditedBuffer())); previewing = true; $('previewEditBtn').classList.add('is-playing'); }
     catch (error) { $('libraryStatus').textContent = error.message || String(error); }
   });
   $('saveEditBtn').addEventListener('click', () => {

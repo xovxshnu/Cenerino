@@ -44,44 +44,48 @@
   </div>
 
   <header class="app-bar" id="appBar">
-    <button class="btn-icon app-back hidden" id="appBack" type="button" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#chevron-left"/></svg></button>
-    <div class="app-bar-title">
-      <img src="../assets/cenerino-mark.png" alt="" class="app-bar-mark" id="appBarMark" />
-      <h1 id="appBarTitle">Cenerino</h1>
+    <div class="app-bar-start">
+      <button class="btn-icon app-back hidden" id="appBack" type="button" aria-label="Back"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#arrow-left"/></svg></button>
+      <h1 class="app-bar-heading hidden" id="appBarTitle">Cenerino</h1>
     </div>
-    <span class="chip app-bar-chip" id="appBarChip"><svg class="icon icon-sm" aria-hidden="true"><use href="../assets/icons.svg#lock"/></svg>On device</span>
+    <div class="wordmark" id="appBarMark" aria-label="Cenerino Voice Studio">
+      <img src="../assets/cenerino-mark.png" alt="" />
+      <span><b>CENERINO</b><small>VOICE STUDIO</small></span>
+    </div>
+    <div class="app-bar-end">
+      <button class="btn-icon app-gear" id="appSettings" type="button" aria-label="Settings" data-go="settings"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#settings"/></svg></button>
+    </div>
   </header>
 
   <main id="appMain">
     <!-- Record -->
     <section class="app-screen" id="studioScreen" data-screen="studio" data-title="Cenerino">
-      <section class="recorder-stage" id="recordPanel" aria-label="Record or import audio">
-        <div class="rec-status"><span class="rec-dot"></span><span id="recordTitle">Ready when you are</span></div>
-        <canvas class="rec-wave" id="waveformCanvas" aria-label="Live microphone waveform"></canvas>
+      <section class="rec-stage" id="recordPanel" aria-label="Record or import audio">
+        <div class="rec-pill" id="recordTitle">Ready when you are</div>
+        <button class="mic-button" id="recordBtn" type="button" aria-label="Start recording">
+          <svg class="icon mic-icon" aria-hidden="true"><use href="../assets/icons.svg#mic"/></svg>
+          <span class="stop-icon" aria-hidden="true"></span>
+        </button>
+        <span class="tap-pill" id="recordHint">Tap to record</span>
         <div class="rec-timer mono" id="timer">00:00</div>
-        <button class="rec-button" id="recordBtn" type="button" aria-label="Start recording"><span></span></button>
-        <span class="rec-hint" id="recordHint">TAP TO RECORD</span>
-        <div class="rec-actions hidden" id="recordActions">
-          <button class="btn btn-secondary btn-lg" id="pauseRecordBtn" type="button">Pause</button>
-          <button class="btn btn-secondary btn-lg" id="stopRecordBtn" type="button">Finish</button>
+        <canvas class="rec-wave" id="waveformCanvas" aria-label="Live microphone waveform"></canvas>
+        <div class="rec-controls hidden" id="recordActions">
+          <button class="round-btn" id="pauseRecordBtn" type="button" aria-label="Pause recording"><svg class="icon pause-glyph" aria-hidden="true"><use href="../assets/icons.svg#pause"/></svg><svg class="icon resume-glyph" aria-hidden="true"><use href="../assets/icons.svg#mic"/></svg><span class="sr-only" data-label>Pause</span></button>
+          <button class="round-btn round-stop" id="stopRecordBtn" type="button" aria-label="Finish recording"><span aria-hidden="true"></span></button>
         </div>
-        <label class="rec-toggle"><input type="checkbox" id="autoEnhanceToggle" /><span class="switch" aria-hidden="true"></span><span>Enhance automatically when I stop</span></label>
+        <span class="rec-info mono">MIC · WAV</span>
       </section>
 
-      <div class="quick-row">
-        <label class="quick-card">
-          <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/icons.svg#upload"/></svg>
-          <span><b>Import</b><small>Audio or video</small></span>
+      <div class="home-actions">
+        <label class="pill-btn">
+          <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#upload"/></svg><span>Import audio</span>
           <input id="fileInput" type="file" accept="audio/*,video/*" hidden />
         </label>
-        <button class="quick-card" id="quickEnhanceBtn" type="button">
-          <svg class="icon icon-lg" aria-hidden="true"><use href="../assets/icons.svg#wand"/></svg>
-          <span><b>Quick enhance</b><small>Pick a file, auto-clean</small></span>
-        </button>
+        <button class="pill-btn" id="quickEnhanceBtn" type="button"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#sparkles"/></svg><span>Quick enhance</span></button>
       </div>
 
-      <section class="list-section">
-        <div class="list-head"><h2>Recent</h2><button class="btn btn-ghost btn-sm" data-go="library" type="button">See all<svg class="icon icon-sm" aria-hidden="true"><use href="../assets/icons.svg#chevron-right"/></svg></button></div>
+      <section class="list-section home-recent">
+        <div class="list-head"><h2>Recent recordings</h2><button class="see-all" data-go="library" type="button">See all<svg class="icon icon-sm" aria-hidden="true"><use href="../assets/icons.svg#arrow-right"/></svg></button></div>
         <div id="recentList" class="clip-list"><div class="empty-state">Your recent clips will appear here.</div></div>
       </section>
     </section>
@@ -151,25 +155,45 @@
     </section>
 
     <!-- Edit -->
-    <section class="app-screen hidden" id="editScreen" data-screen="edit" data-title="Edit">
-      <div class="clip-card subtle-card"><span class="clip-icon"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#scissors"/></svg></span><div class="clip-meta"><div class="clip-sub" id="editorSourceLabel">Open a recording from Studio or Library to edit it.</div></div></div>
-      <canvas id="editorWaveform" class="editor-wave" aria-label="Audio waveform and trim selection"></canvas>
-      <div class="trim-row">
-        <label class="num-field"><span class="label">Start (s)</span><input id="trimStart" type="number" inputmode="decimal" min="0" step="0.01" value="0" /></label>
-        <label class="num-field"><span class="label">End (s)</span><input id="trimEnd" type="number" inputmode="decimal" min="0" step="0.01" value="0" /></label>
+    <section class="app-screen hidden" id="editScreen" data-screen="edit" data-title="Editor" data-back="studio">
+      <p class="editor-source" id="editorSourceLabel">Open a recording from Studio or Library to edit it.</p>
+      <div class="editor-wave-wrap">
+        <canvas id="editorWaveform" class="editor-wave" aria-label="Audio waveform and trim selection. Drag the handles to trim."></canvas>
+        <div class="editor-ruler mono" id="editorRuler" aria-hidden="true"></div>
       </div>
       <p class="selection-readout" id="selectionReadout">Select a clip to see its duration.</p>
-      <div class="card sliders">
+
+      <div class="tool-tabs" role="tablist" aria-label="Edit tools">
+        <button class="tool-tab active" data-tool="trim" type="button" role="tab" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#scissors"/></svg>Trim</button>
+        <button class="tool-tab" data-tool="fade" type="button" role="tab" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#fade"/></svg>Fade</button>
+        <button class="tool-tab" data-tool="gain" type="button" role="tab" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#gain"/></svg>Gain</button>
+        <button class="tool-tab" data-tool="speed" type="button" role="tab" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#gauge"/></svg>Speed</button>
+      </div>
+
+      <div class="tool-panel" data-panel="trim">
+        <div class="trim-row">
+          <label class="num-field"><span class="label">Start (s)</span><input id="trimStart" type="number" inputmode="decimal" min="0" step="0.01" value="0" /></label>
+          <label class="num-field"><span class="label">End (s)</span><input id="trimEnd" type="number" inputmode="decimal" min="0" step="0.01" value="0" /></label>
+        </div>
+      </div>
+      <div class="tool-panel hidden" data-panel="fade">
         <label class="range"><span class="range-head">Fade in<output id="fadeInValue">0 ms</output></span><input id="fadeInSlider" type="range" min="0" max="3000" step="100" value="0" /></label>
         <label class="range"><span class="range-head">Fade out<output id="fadeOutValue">0 ms</output></span><input id="fadeOutSlider" type="range" min="0" max="3000" step="100" value="0" /></label>
+      </div>
+      <div class="tool-panel hidden" data-panel="gain">
         <label class="range"><span class="range-head">Gain<output id="gainValue">0 dB</output></span><input id="gainSlider" type="range" min="-12" max="12" step="1" value="0" /></label>
+      </div>
+      <div class="tool-panel hidden" data-panel="speed">
         <label class="range"><span class="range-head">Speed<output id="speedValue">1.00×</output></span><input id="speedSlider" type="range" min="0.75" max="1.25" step="0.05" value="1" /></label>
       </div>
-      <div class="two-buttons">
-        <button class="btn btn-secondary btn-lg" id="previewEditBtn" type="button"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#play"/></svg>Preview</button>
-        <button class="btn btn-primary btn-lg" id="saveEditBtn" type="button"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#check"/></svg>Save as new clip</button>
+
+      <div class="preview-row">
+        <button class="round-btn preview-play" id="previewEditBtn" type="button" aria-label="Preview edit"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#play"/></svg></button>
+        <div class="preview-track"><span id="editProgress"></span></div>
+        <span class="preview-time mono" id="editTime">00:00 / 00:00</span>
       </div>
-      <p class="fine-print">Edits create a new clip. The source stays in your Library.</p>
+      <button class="btn btn-primary btn-lg btn-block" id="saveEditBtn" type="button">Save edit</button>
+      <p class="fine-print">Saving creates a new clip. The source stays in your Library.</p>
     </section>
 
     <!-- Library -->
@@ -189,7 +213,7 @@
     </section>
 
     <!-- Settings -->
-    <section class="app-screen hidden" id="settingsScreen" data-screen="settings" data-title="Settings">
+    <section class="app-screen hidden" id="settingsScreen" data-screen="settings" data-title="Settings" data-back="studio">
       <div class="settings-group">
         <h2 class="label">Defaults for new clips</h2>
         <div class="card settings-card">
@@ -295,13 +319,26 @@
     </form>
   </dialog>
 
+  <!-- Recent clip actions -->
+  <div class="sheet-backdrop hidden" id="clipMenu" data-sheet>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="clipMenuTitle">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <h2 class="clip-menu-title" id="clipMenuTitle">Clip</h2>
+      <div class="menu-list">
+        <button type="button" data-clip-action="enhance"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#wand"/></svg>Enhance</button>
+        <button type="button" data-clip-action="edit"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#scissors"/></svg>Edit</button>
+        <button type="button" data-clip-action="save"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#download"/></svg>Save audio</button>
+        <button type="button" data-clip-action="delete" class="danger"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#trash"/></svg>Delete</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-region" id="toastRegion" aria-live="polite"></div>
 
   <nav class="tab-bar" aria-label="Main navigation">
-    <button class="tab nav-item active" data-go="studio" type="button"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#mic"/></svg><span>Record</span></button>
-    <button class="tab nav-item" data-go="library" type="button"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#library"/></svg><span>Library</span></button>
-    <button class="tab nav-item" data-go="edit" type="button"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#scissors"/></svg><span>Edit</span></button>
-    <button class="tab nav-item" data-go="settings" type="button"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#settings"/></svg><span>Settings</span></button>
+    <button class="tab nav-item active" data-go="studio" type="button"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#mic"/></svg></span><span>Studio</span></button>
+    <button class="tab nav-item" data-go="edit" type="button"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#scissors"/></svg></span><span>Edit</span></button>
+    <button class="tab nav-item" data-go="library" type="button"><span class="tab-icon"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#database"/></svg></span><span>Library</span></button>
   </nav>
 
   <audio id="player" hidden></audio>

@@ -68,24 +68,29 @@ import { StatusBar, Style } from '@capacitor/status-bar';
   }).observe(notice, { attributes: true, childList: true, characterData: true, subtree: true });
 
   /* App bar follows the current screen. */
-  const tabs = { studio: 'studio', enhance: 'studio', library: 'library', edit: 'edit', settings: 'settings' };
+  const tabs = { studio: 'studio', enhance: 'studio', library: 'library', edit: 'edit', settings: null };
   function onScreen(name) {
     const screen = document.querySelector(`.app-screen[data-screen="${name}"]`);
+    const home = name === 'studio';
     $('appBarTitle').textContent = screen?.dataset.title || 'Cenerino';
-    const back = Boolean(screen?.dataset.back);
-    $('appBack').classList.toggle('hidden', !back);
-    $('appBarMark').classList.toggle('hidden', back || name !== 'studio');
-    $('appBarChip').classList.toggle('hidden', name !== 'studio');
+    $('appBarTitle').classList.toggle('hidden', home);
+    $('appBack').classList.toggle('hidden', !screen?.dataset.back);
+    $('appBarMark').classList.toggle('hidden', !home);
+    $('appSettings').classList.toggle('hidden', name === 'settings');
     document.body.dataset.screen = name;
     document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab.dataset.go === tabs[name]));
   }
   window.addEventListener('cenerino:screen', event => onScreen(event.detail.name));
-  $('appBack').addEventListener('click', () => window.CenerinoNav?.show($('enhanceScreen').dataset.back || 'studio'));
+  $('appBack').addEventListener('click', () => {
+    const current = window.CenerinoNav?.current();
+    window.CenerinoNav?.show(document.querySelector(`.app-screen[data-screen="${current}"]`)?.dataset.back || 'studio');
+  });
   onScreen(window.CenerinoNav?.current() || 'studio');
 
   /* Bottom sheets */
   const openSheet = sheet => { sheet.classList.remove('hidden'); requestAnimationFrame(() => sheet.classList.add('open')); };
   const closeSheet = sheet => { sheet.classList.remove('open'); setTimeout(() => sheet.classList.add('hidden'), 200); };
+  window.CenerinoSheet = { open: openSheet, close: closeSheet };
   document.querySelectorAll('[data-sheet]').forEach(sheet => {
     sheet.addEventListener('click', event => { if (event.target === sheet || event.target.closest('[data-close-sheet]')) closeSheet(sheet); });
   });
@@ -131,15 +136,14 @@ import { StatusBar, Style } from '@capacitor/status-bar';
   recordBtn.addEventListener('click', () => {
     const wasRecording = recordBtn.classList.contains('recording');
     buzz('medium');
-    if (wasRecording) autoEnhanceNext = $('autoEnhanceToggle').checked;
+    if (wasRecording) autoEnhanceNext = settings.autoEnhance;
   }, true);
-  $('stopRecordBtn').addEventListener('click', () => { buzz('medium'); autoEnhanceNext = $('autoEnhanceToggle').checked; }, true);
+  $('stopRecordBtn').addEventListener('click', () => { buzz('medium'); autoEnhanceNext = settings.autoEnhance; }, true);
   window.addEventListener('cenerino:clip', event => {
     if (!autoEnhanceNext || !event.detail?.originalBlob || event.detail.enhancedBlob) return;
     autoEnhanceNext = false;
     setTimeout(() => $('enhanceBtn').click(), 250);
   });
-  $('autoEnhanceToggle').addEventListener('change', () => { settings.autoEnhance = $('autoEnhanceToggle').checked; save(); $('setAutoEnhance').checked = settings.autoEnhance; });
 
   /* Enhancement finished: success haptic and keep the result in view. */
   new MutationObserver(() => {
@@ -148,6 +152,13 @@ import { StatusBar, Style } from '@capacitor/status-bar';
   new MutationObserver(() => {
     document.body.classList.toggle('is-processing', !$('processing').classList.contains('hidden'));
   }).observe($('processing'), { attributes: true, attributeFilter: ['class'] });
+
+  /* Editor tools: one panel at a time. */
+  document.querySelectorAll('.tool-tab').forEach(tab => tab.addEventListener('click', () => {
+    document.querySelectorAll('.tool-tab').forEach(t => { const on = t === tab; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); });
+    document.querySelectorAll('.tool-panel').forEach(panel => panel.classList.toggle('hidden', panel.dataset.panel !== tab.dataset.tool));
+    buzz();
+  }));
 
   /* Settings */
   function applyDefaults() {
@@ -164,12 +175,10 @@ import { StatusBar, Style } from '@capacitor/status-bar';
   $('setDefaultEngine').value = settings.engine;
   $('setDefaultLoudness').value = String(settings.loudness);
   $('setAutoEnhance').checked = settings.autoEnhance;
-  $('autoEnhanceToggle').checked = settings.autoEnhance;
   $('setHaptics').checked = settings.haptics;
   const bind = (id, key, read) => $(id).addEventListener('change', () => {
     settings[key] = read($(id));
     save();
-    if (key === 'autoEnhance') $('autoEnhanceToggle').checked = settings.autoEnhance;
     if (key !== 'autoEnhance' && key !== 'haptics') applyDefaults();
     toast('Saved');
   });
