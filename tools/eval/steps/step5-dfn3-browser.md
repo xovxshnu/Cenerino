@@ -1,6 +1,6 @@
 # Step 5: DeepFilterNet3 in the browser (Outdoor engine, beta)
 
-Date: 2026-12-13. Host-only measurements; no phone result yet.
+Date: 2026-12-13. Quality numbers are host-only; speed was also measured on one phone.
 
 ## What shipped
 
@@ -45,11 +45,27 @@ Birds clearly regress. That is why DFN3 is an opt-in engine and not the default.
 | Node worker | 5.9 s | — | — | RTF 0.14–0.30 |
 | Chromium worker | 20 s | 1.4 s | 4.7 s | ~3.8 s (RTF ~0.19) |
 
+## Speed on a phone (measured 2026-12-13)
+
+OnePlus CPH2717 (MediaTek MT6897, 8 cores, Android 16), Chrome 159, live GitHub Pages site,
+driven over USB DevTools. Maximum preset, synthetic 48 kHz input. "Denoise" is the model stage only.
+
+| Clip | Engine | Total | Denoise | Denoise RTF |
+|---|---|---:|---:|---:|
+| 20 s | DFN3, first use (download + init) | 14.2 s | 5.8 s | 0.29 |
+| 20 s | DFN3, cached | 7.6 s | 5.7 s | 0.29 |
+| 20 s | GTCRN | 4.1 s | 2.2 s | 0.11 |
+| 60 s | DFN3, cached | 19.0 s | 15.0 s | 0.25 |
+| 60 s | GTCRN | 9.2 s | 5.6 s | 0.09 |
+
+DFN3 is about 2x slower than GTCRN end to end and still well under real time on this phone.
+Audio quality on the phone was not judged here; that needs real recordings and listening.
+
 First load in the browser fetches the WASM (8.5 MB, ~2.3 MB gzipped on Pages) and the
 8 MB model. Phone speed is not measured; expect it to be several times slower.
 
 ## Still open
 
 - Real outdoor clips in `tests/eval/real/` (vehicle, wind, background speakers).
-- Phone timing (website in Chrome on Android, and the APK).
+- Phone timing inside the APK WebView (Chrome is measured above).
 - Birds regression: decide between per-clip engine choice or a blend.
