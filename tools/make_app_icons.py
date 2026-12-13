@@ -31,7 +31,7 @@ def place(canvas_px, fraction, background=None, shape=None):
     art = emblem.copy()
     art.thumbnail((round(canvas_px * fraction),) * 2, Image.LANCZOS)
     # Optical centre: the beak pushes the visual weight right, so nudge slightly left.
-    x = (canvas_px - art.width) // 2 - round(canvas_px * 0.01)
+    x = (canvas_px - art.width) // 2
     y = (canvas_px - art.height) // 2
     canvas.alpha_composite(art, (x, y))
     return canvas

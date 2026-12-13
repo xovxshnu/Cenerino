@@ -26,7 +26,7 @@ The bundled runtime is `@sapphi-red/gtcrn-wasm` 0.0.3, MIT licensed. Its model i
 
 ### Design assets
 
-Icons come from [Lucide](https://lucide.dev) (ISC license, `lucide-static`), built into `assets/icons.svg` by `scripts/build-icons.js`. The interface font is [Inter](https://rsms.me/inter/) (SIL Open Font License 1.1), self-hosted in `assets/fonts/` with its license file. Android launcher icons and splash images are generated from `assets/cenerino-emblem.png` by `tools/make_app_icons.py`.
+Icons come from [Lucide](https://lucide.dev) (ISC license, `lucide-static`), built into `assets/icons.svg` by `scripts/build-icons.js`. The interface font is [Inter](https://rsms.me/inter/) (SIL Open Font License 1.1), self-hosted in `assets/fonts/` with its license file. The logo source is `assets/brand/cenerino-logo-source.png`; `tools/make_logo.py` removes its black background to make `assets/cenerino-emblem.png` and `assets/cenerino-mark.png`, and `tools/make_app_icons.py` builds the Android launcher icons and splash images from the emblem.
 
 ## Run Cenerino
 
