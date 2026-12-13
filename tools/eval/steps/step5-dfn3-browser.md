@@ -6,7 +6,8 @@ Date: 2026-12-13. Quality numbers are host-only; speed was also measured on one 
 
 - `vendor/deepfilternet3/`: upstream libDF compiled to WebAssembly by
   `.github/workflows/dfn3-wasm.yml` from commit `7b14b89`, plus the unmodified
-  upstream `DeepFilterNet3_onnx.tar.gz`. Hashes in `SHA256SUMS`, licenses MIT/Apache-2.0.
+  upstream `DeepFilterNet3_onnx.tar.gz`, stored as `DeepFilterNet3_onnx.model` because the Android
+  build decompresses `.gz` assets. Hashes in `SHA256SUMS`, licenses MIT/Apache-2.0.
 - `audio-worker.mjs`: `controls.engine = 'dfn3'` runs DFN3 at 48 kHz (other rates are
   resampled), compensates its 1,440-sample (30 ms) latency, then uses the same wet mix,
   compression, loudness and limiter as GTCRN. GTCRN stays the default.

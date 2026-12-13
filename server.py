@@ -28,7 +28,7 @@ PUBLIC_FILES = {
     "vendor/gtcrn/NOTICE.txt",
     "vendor/deepfilternet3/df.mjs",
     "vendor/deepfilternet3/df_bg.wasm",
-    "vendor/deepfilternet3/DeepFilterNet3_onnx.tar.gz",
+    "vendor/deepfilternet3/DeepFilterNet3_onnx.model",
     "vendor/deepfilternet3/LICENSE-MIT",
     "vendor/deepfilternet3/LICENSE-APACHE",
     "vendor/deepfilternet3/NOTICE.txt",

@@ -38,6 +38,8 @@ jobs:
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | tee signature.txt
           grep -qi "ded8c5bbb88c91bc046d7247164f8a20d2086fdb2190b48b6f730fa7d1d35fff" signature.txt
+          mkdir -p apk-check && unzip -q -o android/app/build/outputs/apk/release/app-release.apk 'assets/public/vendor/*' -d apk-check
+          (cd apk-check/assets/public/vendor/deepfilternet3 && sha256sum -c SHA256SUMS)
           cp android/app/build/outputs/apk/release/app-release.apk cenerino-android.apk
       - run: rm -f "$RUNNER_TEMP/release.jks"
       - uses: softprops/action-gh-release@v2

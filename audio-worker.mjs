@@ -102,7 +102,7 @@ async function getDfn3() {
       const [df, wasm, model] = await Promise.all([
         import('./vendor/deepfilternet3/df.mjs'),
         readVendor('./vendor/deepfilternet3/df_bg.wasm'),
-        readVendor('./vendor/deepfilternet3/DeepFilterNet3_onnx.tar.gz')
+        readVendor('./vendor/deepfilternet3/DeepFilterNet3_onnx.model')
       ]);
       df.initSync(wasm);
       return { df, model };

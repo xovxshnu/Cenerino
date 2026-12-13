@@ -12,8 +12,10 @@ df.mjs / df_bg.wasm
   with the `default-model` feature removed so no model is embedded.
   See PROVENANCE.txt for the toolchain and build hashes.
 
-DeepFilterNet3_onnx.tar.gz
-  Upstream models/DeepFilterNet3_onnx.tar.gz at the commit above, unmodified.
+DeepFilterNet3_onnx.model
+  Upstream models/DeepFilterNet3_onnx.tar.gz at the commit above, byte-for-byte
+  unmodified, renamed only because the Android build decompresses and renames
+  any asset ending in .gz.
   SHA-256 c94d91f70911001c946e0fabb4aa9adc37045f45a03b56008cb0c8244cb63616
 
 Verify with: (cd vendor/deepfilternet3 && sha256sum -c SHA256SUMS)
