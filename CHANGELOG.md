@@ -10,7 +10,7 @@ A redesigned website and app.
 - New Settings screen: default strength, engine and loudness, automatic enhancement after recording, and haptic feedback.
 - A short intro on first launch, the Android back button closes sheets and returns to Record, and messages appear as small notifications instead of pop-ups.
 - Reopening an enhanced clip from the Library keeps its enhanced version.
-- New dark app icon and launch screen.
+- New parrot logo, a dark app icon and a dark launch screen, in the original navy and violet colours.
 
 ## 1.5.3
 Long clips enhance up to twice as fast.
