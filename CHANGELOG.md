@@ -2,6 +2,9 @@
 
 User-facing changes in each release. The Android app and the website ship together.
 
+## 1.6.3
+- Library filter options now show a tick when you choose them.
+
 ## 1.6.2
 A new Studio, recorder, editor and Library in the app.
 
