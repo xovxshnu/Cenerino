@@ -36,8 +36,8 @@ android {
         applicationId "com.voiceforge.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 9
-        versionName "1.5.2"
+        versionCode 10
+        versionName "1.5.3"
         ndk { abiFilters(*abiList) }
         externalNativeBuild {
             cmake {
