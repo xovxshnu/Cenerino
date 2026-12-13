@@ -107,6 +107,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
       const sheet = document.querySelector('[data-sheet].open');
       if (sheet) return closeSheet(sheet);
       if ($('moveDialog').open) return $('moveDialog').close();
+      if (window.CenerinoLibrary?.filterSheetOpen()) return window.CenerinoLibrary.closeFilterSheet();
       if (!$('onboarding').classList.contains('hidden')) return finishOnboarding();
       if (document.body.classList.contains('selection-mode')) return $('librarySelectToggle').click();
       if (document.body.classList.contains('nav-recording')) return;

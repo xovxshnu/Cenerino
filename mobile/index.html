@@ -174,23 +174,18 @@
 
     <!-- Library -->
     <section class="app-screen hidden" id="libraryScreen" data-screen="library" data-title="Library">
-      <div class="library-tools">
-        <div class="chips-scroll" role="tablist" aria-label="Filter recordings">
-          <button class="filter-chip active" data-filter="all" type="button">All</button>
-          <button class="filter-chip" data-filter="recording" type="button">Recordings</button>
-          <button class="filter-chip" data-filter="enhanced" type="button">Enhanced</button>
-          <button class="filter-chip" data-filter="imported" type="button">Imported</button>
-          <button class="filter-chip" data-filter="video" type="button">Videos</button>
-        </div>
-        <div class="library-actions">
-          <button class="btn btn-ghost btn-sm" id="librarySelectToggle" type="button" aria-pressed="false">Select</button>
-          <button class="btn-icon" id="libraryImportBtn" type="button" aria-label="Import audio"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#plus"/></svg></button>
+      <div class="lib-toolbar">
+        <button class="btn-icon lib-tool" id="libraryImportBtn" type="button" aria-label="Import audio or video"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#import"/></svg></button>
+        <div class="lib-toolbar-end">
+          <button class="btn-icon lib-tool" id="libraryFilterBtn" type="button" aria-label="Filter clips"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#filter"/></svg><span class="lib-dot hidden" id="libraryFilterDot"></span></button>
+          <button class="btn-icon lib-tool" id="librarySelectToggle" type="button" aria-label="Select clips" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#select"/></svg></button>
         </div>
       </div>
-      <div id="collectionChips" class="chips-scroll collections" aria-label="Collections"></div>
-      <div class="select-all-row hidden" id="selectAllRow"><label><input id="selectAllClips" type="checkbox" /> Select all shown</label><span id="selectionCount">0 selected</span></div>
+      <label class="lib-search"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#search"/></svg><input id="librarySearch" type="search" placeholder="Search" autocomplete="off" enterkeyhint="search" /></label>
+      <div class="lib-active-filters hidden" id="libraryActiveFilters"><span id="libraryFilterSummary"></span><button type="button" id="libraryClearFilters">Clear</button></div>
+      <div class="select-all-row hidden" id="selectAllRow"><span id="selectionCount">0 selected</span><label>Select all shown <input id="selectAllClips" type="checkbox" /></label></div>
       <div id="libraryStatus" class="sr-only" role="status" aria-live="polite"></div>
-      <div id="libraryList" class="clip-list"><div class="empty-state">No clips yet. Record or import audio to get started.</div></div>
+      <div id="libraryList" class="track-list"><div class="empty-state">No clips yet. Record or import audio to get started.</div></div>
     </section>
 
     <!-- Settings -->
@@ -240,6 +235,34 @@
       </details>
     </section>
   </main>
+
+  <!-- Library filter sheet -->
+  <div class="filter-sheet hidden" id="filterSheet" role="dialog" aria-modal="true" aria-label="Filter clips">
+    <div class="filter-sheet-inner">
+      <button class="btn-icon filter-close" id="filterClose" type="button" aria-label="Close filters"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#x"/></svg></button>
+      <div class="filter-scroll">
+        <h2 class="filter-title">Type of clip</h2>
+        <div class="filter-group" data-group="type">
+          <label class="filter-option"><input type="checkbox" value="recording" /><span>Recordings</span><i aria-hidden="true"></i></label>
+          <label class="filter-option"><input type="checkbox" value="imported" /><span>Imported audio</span><i aria-hidden="true"></i></label>
+          <label class="filter-option"><input type="checkbox" value="video" /><span>Video</span><i aria-hidden="true"></i></label>
+          <label class="filter-option"><input type="checkbox" value="edit" /><span>Edited</span><i aria-hidden="true"></i></label>
+        </div>
+        <h2 class="filter-title">Properties</h2>
+        <div class="filter-group" data-group="prop">
+          <label class="filter-option"><input type="checkbox" value="enhanced" /><span>Enhanced</span><i aria-hidden="true"></i></label>
+          <label class="filter-option"><input type="checkbox" value="original" /><span>Not enhanced yet</span><i aria-hidden="true"></i></label>
+          <label class="filter-option"><input type="checkbox" value="favorite" /><span>Favorites</span><i aria-hidden="true"></i></label>
+        </div>
+        <h2 class="filter-title">Collections</h2>
+        <div class="filter-group" data-group="collection" id="filterCollections"></div>
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary btn-lg btn-block" id="filterApply" type="button">Apply</button>
+        <button class="filter-clear" id="filterClearAll" type="button">Clear all</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Advanced controls sheet -->
   <div class="sheet-backdrop hidden" id="advancedSheet" data-sheet>
