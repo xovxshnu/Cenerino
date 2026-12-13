@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 'use strict';
 
-// Identity / alignment probe for the eval path. The shipped GTCRN WASM has no
-// public mask override, so mask=1 is emulated by delaying the input by the
-// measured model latency and then running the same alignment step. Dynamics are
-// bypassed; the 65 Hz high-pass stays in the path and is also applied to the
-// reference so it cannot masquerade as misalignment.
+// Identity / alignment probe for the eval path. mask=1 is forced through the
+// shipped GTCRN WASM debug hook (`_gtcrn_set_mask_override`), so this exercises
+// the real model wrapper instead of a JS-side bypass. Dynamics are bypassed;
+// the 65 Hz high-pass stays in the path and is also applied to the reference so
+// it cannot masquerade as misalignment. At 16 kHz the hook path is transparent
+// (no resampler), so it is the strict identity check; 44.1/48 kHz additionally
+// include the model's internal 48->16->48 resampler.
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -63,6 +65,16 @@ async function main() {
   const decoded = Eval.decodeWav(cleanFile);
   const clean = decoded.channels[0];
   const rows = [];
+
+  const tmp16 = path.join(os.tmpdir(), `cenerino-identity-${process.pid}-16000.wav`);
+  try {
+    resampleFile(cleanFile, 16000, tmp16);
+    const r = Eval.decodeWav(tmp16);
+    rows.push(await runIdentity('16 kHz identity mask=1', r.channels[0], 16000));
+  } finally {
+    fs.rmSync(tmp16, { force: true });
+  }
+
   rows.push(await runIdentity('48 kHz identity mask=1', clean, 48000));
 
   const rate = 44100;
@@ -75,11 +87,14 @@ async function main() {
     fs.rmSync(tmp, { force: true });
   }
 
+  const byRate = new Map(rows.map(r => [r.sampleRate, r]));
+  const strict = byRate.get(16000);
   const report = {
     createdAt: new Date().toISOString(),
-    note: 'mask=1 is emulated because the compiled GTCRN WASM exposes no mask override; the path under test is resample -> measured delay -> align -> wet mix. Dynamics are bypassed; the 65 Hz high-pass is matched on the reference.',
+    note: 'mask=1 is forced through the shipped GTCRN wasm hook `_gtcrn_set_mask_override`; the 16 kHz row is the strict identity check and the 44.1/48 kHz rows include the model internal 48->16->48 resampler. Dynamics are bypassed; the 65 Hz high-pass is matched on the reference.',
     rows,
-    pass: rows.every(r => Number.isFinite(r.alignedSiSdrDb) && r.alignedSiSdrDb >= 40)
+    pass: rows.every(r => Number.isFinite(r.alignedSiSdrDb) && r.lagSamples === 0 && r.correlation >= 0.999)
+      && Number.isFinite(strict?.alignedSiSdrDb) && strict.alignedSiSdrDb >= 80
   };
   fs.writeFileSync(outputFile, JSON.stringify(report, null, 2) + '\n');
   console.log(`Identity pass: ${report.pass}`);

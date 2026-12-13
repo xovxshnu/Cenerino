@@ -97,6 +97,14 @@ var GtcrnProcessor = class {
 		this.processNative(this.state, this.inPtr, this.outPtr);
 		return this.module.HEAPF32.slice(this.outPtr / F32, this.outPtr / F32 + this.frameSize);
 	}
+	/**
+	* Debug-only hook: force the model mask to 1 so the STFT output equals its
+	* input. The shipped wasm exposes this as `_gtcrn_set_mask_override`.
+	*/
+	setMaskOverride(enabled) {
+		if (typeof this.module._gtcrn_set_mask_override !== "function") throw new Error("This GTCRN wasm build has no mask-override hook.");
+		this.module._gtcrn_set_mask_override(enabled ? 1 : 0);
+	}
 	destroy() {
 		if (this.inPtr) this.module._free(this.inPtr);
 		if (this.outPtr) this.module._free(this.outPtr);
@@ -306,6 +314,7 @@ var Module = (() => {
 			Module["_gtcrn_process"] = wasmExports["i"];
 			Module["_gtcrn_process_48k"] = wasmExports["j"];
 			Module["_malloc"] = wasmExports["k"];
+			Module["_gtcrn_set_mask_override"] = wasmExports["_gtcrn_set_mask_override"];
 		}
 		var wasmImports = {
 			a: ___assert_fail,

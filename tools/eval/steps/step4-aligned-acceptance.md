@@ -4,14 +4,15 @@ Host-only evaluation on the fixed LibriSpeech excerpt plus 18 deterministic synt
 
 ## 1. Identity / alignment probe
 
-`tools/eval/identity.js` emulates `mask=1` because the shipped `vendor/gtcrn/gtcrn.wasm` exposes no public mask override. It delays the input by the measured model latency, runs the same resampler/alignment/dry-wet path, and bypasses compression, loudness, limiter and expander. The reference is passed through the same 65 Hz high-pass so the product's linear pre-filter is not counted as distortion.
+`tools/eval/identity.js` forces `mask=1` through the debug hook compiled into `vendor/gtcrn/gtcrn.wasm` (`_gtcrn_set_mask_override`). The hook copies the model's input spectrum to its output spectrum inside `gtcrn_process_model`, so the real wrapper, resampler, alignment and dry/wet path are exercised. Compression, loudness, limiter and expander are bypassed, and the reference is passed through the same 65 Hz high-pass so the product's linear pre-filter is not counted as distortion.
 
 | Path | Aligned SI-SDR | Best lag | Raw-reference SI-SDR | Model delay |
 |---|---:|---:|---:|---:|
-| 48 kHz identity | **147.12 dB** | 0 samples / 0.000 ms | 5.96 dB | 890 samples |
-| 44.1 kHz identity | **87.90 dB** | 0 samples / 0.000 ms | 5.96 dB | 890 samples |
+| 16 kHz identity | **137.19 dB** | 0 samples / 0.000 ms | 5.93 dB | 256 samples |
+| 48 kHz identity | **27.76 dB** | 0 samples / 0.000 ms | 5.90 dB | 890 samples |
+| 44.1 kHz identity | **27.76 dB** | 0 samples / 0.000 ms | 5.90 dB | 890 samples |
 
-The identity path passes. The earlier low clean SI-SDR was not a resampler/STFT/alignment failure: the 65 Hz high-pass rotates low-frequency phase, and the old metric compared that filtered output to an unfiltered reference. Against a matched reference the path is transparent. The 44.1 kHz path also used to resample to 16 kHz; it now resamples to 48 kHz, preserving the high band and raising its identity score from 19.7 dB to 87.9 dB.
+The identity path passes: 16 kHz is transparent (no resampler), and all three rates align at lag 0 with correlation >= 0.999999. The 48/44.1 kHz residual is the model's internal 48->16->48 resampler, not misalignment; the earlier 147 dB figure came from a JS-side bypass that skipped the resampler entirely. The earlier low clean SI-SDR was not an alignment failure: the 65 Hz high-pass rotates low-frequency phase, and the old metric compared that filtered output to an unfiltered reference.
 
 ## 2. Corrected metric and re-scores
 

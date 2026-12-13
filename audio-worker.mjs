@@ -116,29 +116,21 @@ function makeDenoiser(model, options = {}) {
     // samples instead of zeroing the last `delay` samples of the recording.
     const paddedInput = new Float32Array(modelInput.length + delay);
     paddedInput.set(modelInput);
+    const processor = new GtcrnProcessor(model, { sampleRate: modelRate });
+    if (identityMask) processor.setMaskOverride(true);
     let aligned;
-    if (identityMask) {
-      // The shipped WASM exposes no mask override. Emulate mask=1 by delaying the
-      // input by the measured model latency and then applying the same alignment
-      // step the real model output uses. This exercises the resampler, delay and
-      // dry/wet path without changing the compiled artifact.
+    try {
       const cleaned = new Float32Array(paddedInput.length);
-      cleaned.set(paddedInput.subarray(0, Math.max(0, paddedInput.length - delay)), delay);
-      aligned = alignDenoised(cleaned, delay).subarray(0, modelInput.length);
-    } else {
-      const processor = new GtcrnProcessor(model, { sampleRate: modelRate });
-      try {
-        const cleaned = new Float32Array(paddedInput.length);
-        for (let start = 0; start < paddedInput.length; start += processor.frameSize) {
-          const frame = new Float32Array(processor.frameSize);
-          frame.set(paddedInput.subarray(start, Math.min(start + processor.frameSize, paddedInput.length)));
-          const result = processor.process(frame);
-          cleaned.set(result.subarray(0, Math.min(result.length, cleaned.length - start)), start);
-        }
-        aligned = alignDenoised(cleaned, delay).subarray(0, modelInput.length);
-      } finally {
-        processor.destroy();
+      for (let start = 0; start < paddedInput.length; start += processor.frameSize) {
+        const frame = new Float32Array(processor.frameSize);
+        frame.set(paddedInput.subarray(start, Math.min(start + processor.frameSize, paddedInput.length)));
+        const result = processor.process(frame);
+        cleaned.set(result.subarray(0, Math.min(result.length, cleaned.length - start)), start);
       }
+      aligned = alignDenoised(cleaned, delay).subarray(0, modelInput.length);
+    } finally {
+      if (identityMask) processor.setMaskOverride(false);
+      processor.destroy();
     }
     const atSourceRate = modelRate === sourceRate ? aligned : resample(aligned, modelRate, sourceRate).subarray(0, channel.length);
     const presetStrength = { natural: 0.62, studio: 0.84, maximum: 1 }[preset] ?? 0.84;

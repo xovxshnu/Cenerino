@@ -54,7 +54,7 @@ WHISPER_MODEL=/tmp/cenerino-models/faster-whisper-small.en npm run eval
 
 ## Identity and re-scoring
 
-- `node tools/eval/identity.js` runs the mask=1 path at 48 kHz and 44.1 kHz, writes `tools/eval/identity.json`, and exits nonzero if aligned SI-SDR is below 40 dB. Mask=1 is emulated by delaying the input by the measured model latency because the shipped WASM exposes no mask override.
+- `node tools/eval/identity.js` runs the mask=1 path at 16, 44.1 and 48 kHz through the shipped WASM debug hook `_gtcrn_set_mask_override`, writes `tools/eval/identity.json`, and exits nonzero unless every row aligns at lag 0 and the 16 kHz row reaches 80 dB aligned SI-SDR. The 44.1/48 kHz rows include the model's internal 48->16->48 resampler, so they score lower (about 27.8 dB) even when alignment is exact.
 - `CENERINO_EVAL_PYTHON=... node tools/eval/score.js <wav-dir> <out-dir>` re-scores an existing before/after WAV directory without re-running the model. Copy the directory first if you do not want the report files overwritten.
 
 ## Fixed synthetic suite
