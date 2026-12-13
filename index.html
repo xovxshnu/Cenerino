@@ -46,14 +46,16 @@
     <section class="comparison-preview" id="comparison" aria-label="Before and after comparison preview">
       <div class="preview-column">
         <div class="preview-copy"><b>Before</b><small>Original recording</small></div>
-        <div class="preview-player"><span class="preview-play">▶</span><div class="waveform waveform-muted" aria-hidden="true"></div></div>
+        <div class="preview-player"><button class="preview-play" type="button" data-demo="before" aria-label="Play original sample">▶</button><div class="waveform waveform-muted" data-demo-wave="before" aria-hidden="true"></div></div>
       </div>
       <div class="preview-separator"></div>
       <div class="preview-column">
         <div class="preview-copy"><b>After Cenerino</b><small>Enhanced voice</small></div>
-        <div class="preview-player"><span class="preview-play preview-play-purple">▶</span><div class="waveform waveform-color" aria-hidden="true"></div></div>
+        <div class="preview-player"><button class="preview-play preview-play-purple" type="button" data-demo="after" aria-label="Play enhanced sample">▶</button><div class="waveform waveform-color" data-demo-wave="after" aria-hidden="true"></div></div>
       </div>
-      <p class="preview-note">Your own before-and-after players appear after you process a clip.</p>
+      <audio id="demoBefore" src="assets/demo/before.mp3" preload="metadata"></audio>
+      <audio id="demoAfter" src="assets/demo/after.mp3" preload="metadata"></audio>
+      <p class="preview-note">Sample: <a href="assets/demo/ATTRIBUTION.txt" target="_blank" rel="noopener">LibriSpeech speech (CC BY 4.0)</a> + simulated wind and traffic · Maximum + Outdoor · loudness-matched</p>
     </section>
 
     <section class="workspace-section" id="workspace">
@@ -152,6 +154,7 @@
   </main>
   <audio id="player" hidden></audio>
   <script src="audio-processing.js"></script>
+  <script src="demo-compare.js" defer></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -35,6 +35,11 @@ PUBLIC_FILES = {
     "favicon.svg",
     "assets/cenerino-emblem.png",
     "assets/cenerino-mark.png",
+    "demo-compare.js",
+    "assets/demo/before.mp3",
+    "assets/demo/after.mp3",
+    "assets/demo/demo.json",
+    "assets/demo/ATTRIBUTION.txt",
 }
 
 

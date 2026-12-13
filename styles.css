@@ -219,7 +219,7 @@ button:focus-visible, a:focus-visible, label:focus-within { outline: 2px solid v
   .preview-separator { width: 100%; height: 1px; }
   .preview-copy { margin-bottom: 8px; }
   .preview-play { flex-basis: 32px; width: 32px; height: 32px; }
-  .preview-note { right: 15px; bottom: 9px; font-size: 9px; }
+  .preview-note { position: static; margin-top: 2px; font-size: 9px; line-height: 1.4; }
   .workspace-section { padding: 58px 0 51px; }
   .section-intro { margin-bottom: 21px; }
   .section-intro h2 { font-size: 31px; }
@@ -266,3 +266,16 @@ button:focus-visible, a:focus-visible, label:focus-within { outline: 2px solid v
 .engine small { display: block; margin-top: 3px; opacity: .65; font-size: 10px; }
 .engine.active { border-color: #9b8cff; background: rgba(155,140,255,.14); }
 .engine-note { display: block; margin-top: 8px; opacity: .6; font-size: 11px; }
+
+/* Hear the Difference: real sample players */
+button.preview-play { border: 0; cursor: pointer; font: inherit; font-size: 11px; transition: transform .15s ease, box-shadow .15s ease; }
+button.preview-play:hover { transform: scale(1.06); }
+button.preview-play:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.demo-before-playing button[data-demo="before"], .demo-after-playing button[data-demo="after"] { box-shadow: 0 0 0 4px rgba(142,123,243,.25); }
+.waveform.has-peaks { display: flex; align-items: center; gap: 2px; cursor: pointer; }
+.waveform.has-peaks::before { content: none; }
+.waveform.has-peaks span { flex: 1 1 0; min-width: 1px; border-radius: 2px; background: #4b5672; transition: background .1s linear; }
+.waveform-color.has-peaks span { background: #4f5b98; }
+.waveform-muted.has-peaks span.played { background: #c3cbe0; }
+.waveform-color.has-peaks span.played { background: #8e9cff; box-shadow: 0 0 6px rgba(133,110,255,.55); }
+.preview-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
