@@ -51,13 +51,39 @@ function rms(x,indices){let s=0,n=0;if(indices){for(let i=0;i<x.length;i++)if(in
 function db(v){return 20*Math.log10(Math.max(v,1e-12))}
 function seeded(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/2147483648-1}}
 function normalizeNoise(x,target){const current=rms(x),gain=current?target/current:0;for(let i=0;i<x.length;i++)x[i]*=gain;return x}
+// Bird song: two birds singing bouts of short syllables. Each syllable is a frequency sweep in the
+// 2-7 kHz range (phase is integrated sample by sample, so nothing aliases) with a weaker second
+// harmonic and an occasional trill. Until 2026-12-13 the eval used sin(2*pi*f(t)*t), whose
+// instantaneous frequency drifted up to 14 kHz and aliased: that was not a bird.
+function birdSong(n,rate,rand){
+  const y=new Float32Array(n);
+  for(const bird of [{gap:[1.2,3.2],level:1,base:[2600,4200]},{gap:[2,4.5],level:.6,base:[3800,6200]}]){
+    let t=.25+Math.abs(rand())*bird.gap[0];
+    while(t<n/rate){
+      const syllables=3+Math.floor(Math.abs(rand())*6),f0=bird.base[0]+Math.abs(rand())*(bird.base[1]-bird.base[0]);
+      for(let k=0;k<syllables&&t<n/rate;k++){
+        const dur=.04+Math.abs(rand())*.11,start=Math.round(t*rate),len=Math.round(dur*rate);
+        const fa=f0*(.85+.3*Math.abs(rand())),fb=Math.min(7200,Math.max(1800,fa+(rand()*1800))),trill=Math.abs(rand())<.3,amp=bird.level*(.6+.4*Math.abs(rand()));
+        let ph=0;
+        for(let j=0;j<len&&start+j<n;j++){
+          const u=j/len,env=Math.sin(Math.PI*u)**1.5,f=fa+(fb-fa)*u+(trill?280*Math.sin(2*Math.PI*45*j/rate):0);
+          ph+=2*Math.PI*f/rate;y[start+j]+=amp*env*(Math.sin(ph)+.25*Math.sin(2*ph));
+        }
+        t+=dur+.02+Math.abs(rand())*.08;
+      }
+      t+=bird.gap[0]+Math.abs(rand())*(bird.gap[1]-bird.gap[0]);
+    }
+  }
+  return y;
+}
 function noiseSignal(kind,n,rate,seed){const rand=seeded(seed),x=new Float32Array(n);let phase=0,slow=0;
+  const song=kind==='birds'?birdSong(n,rate,seeded(seed+101)):null;
   for(let i=0;i<n;i++){const t=i/rate,white=rand(),pink=(slow=.985*slow+.015*white);
     if(kind==='fan-hum')x[i]=.55*Math.sin(2*Math.PI*60*t)+.3*Math.sin(2*Math.PI*120*t)+.15*white;
     else if(kind==='babble')x[i]=.5*Math.sin(2*Math.PI*(117+22*Math.sin(2*Math.PI*.7*t))*t)+.32*Math.sin(2*Math.PI*(203+31*Math.sin(2*Math.PI*.43*t))*t)+.22*white;
     else if(kind==='keyboard'){const hit=(Math.floor(t*3.2)%7===0&&((t*3.2)%1)<.045)?Math.exp(-((t*3.2)%1)*55)*rand():0;x[i]=.17*white+.8*hit}
     else if(kind==='wind'){const gust=.28+.72*Math.max(0,Math.sin(2*Math.PI*.31*t+seed));x[i]=gust*(.7*pink+.3*Math.sin(2*Math.PI*(38+8*Math.sin(2*Math.PI*.2*t))*t))}
-    else if(kind==='birds'){const chirp=(Math.sin(2*Math.PI*.8*t)>0.93)?Math.sin(2*Math.PI*(2100+680*Math.sin(2*Math.PI*7*t))*t):0;x[i]=.12*white+.9*chirp}
+    else if(kind==='birds')x[i]=.05*pink+.03*white+.9*song[i];
     else {const horn=(Math.sin(2*Math.PI*.23*t)>0.91)?Math.sin(2*Math.PI*(480+35*Math.sin(2*Math.PI*1.3*t))*t):0;x[i]=.45*white+.5*Math.sin(2*Math.PI*92*t)+.8*horn}
   }return x;
 }

@@ -66,3 +66,13 @@ test('acceptance fails a zero-WER baseline that gains word errors',()=>{
   const acceptance=Eval.buildAcceptance(rows).find(result=>result.preset==='maximum');
   assert.equal(acceptance.werBaselineZeroRegressions,1);assert.equal(acceptance.pass,false);
 });
+
+test('synthetic bird song stays in the 1.5-8 kHz bird band (no aliasing)',()=>{
+  const Eval=require('../tools/eval/run.js'),sr=48000,x=Eval.noiseSignal('birds',sr*8,sr,3);
+  const freqs=[];
+  for(let a=0;a+1200<=x.length;a+=1200){let zc=0,e=0;for(let i=a+1;i<a+1200;i++){if((x[i-1]<0)!==(x[i]<0))zc++;e+=x[i]*x[i]}if(Math.sqrt(e/1200)>.2)freqs.push(zc/2/(1200/sr))}
+  assert.ok(freqs.length>10,'expected some bird syllables');
+  const sorted=freqs.sort((a,b)=>a-b),median=sorted[Math.floor(sorted.length/2)];
+  assert.ok(median>1800&&median<7500,`median syllable frequency ${median}`);
+  assert.ok(sorted[Math.floor(sorted.length*.9)]<9500,`90th percentile ${sorted[Math.floor(sorted.length*.9)]}`);
+});
