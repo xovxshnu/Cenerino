@@ -6,6 +6,12 @@ configurations {
 
 def ortVersion = '1.23.2'
 
+// Release APKs ship arm64 only and without ONNX Runtime: the app enhances audio in the
+// WebView (WebAssembly), and ORT is used only by the on-device golden test in androidTest.
+//   ./gradlew connectedAndroidTest -PwithGolden=true -Pabis=arm64-v8a,x86_64
+def withGolden = (project.findProperty('withGolden') ?: 'false').toString().toBoolean()
+def abiList = (project.findProperty('abis') ?: 'arm64-v8a').toString().split(',').collect { it.trim() }.findAll { it }
+
 // Release signing. CI passes the keystore through env vars; locally, put the
 // values in a keystore.properties file outside the repo and point
 // CENERINO_KEYSTORE_PROPERTIES at it (default: ~/cenerino-signing/keystore.properties).
@@ -32,10 +38,11 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 7
         versionName "1.5.0"
-        ndk { abiFilters "arm64-v8a", "armeabi-v7a", "x86_64" }
+        ndk { abiFilters(*abiList) }
         externalNativeBuild {
             cmake {
                 arguments "-DANDROID_STL=c++_shared",
+                        "-DCENERINO_GOLDEN=${withGolden ? 'ON' : 'OFF'}",
                         "-DORT_AAR_DIR=${ortExtractDir.get().asFile.absolutePath}"
             }
         }
@@ -85,8 +92,10 @@ repositories {
 }
 
 dependencies {
-    implementation "com.microsoft.onnxruntime:onnxruntime-android:$ortVersion"
-    ortNativeAar "com.microsoft.onnxruntime:onnxruntime-android:$ortVersion"
+    if (withGolden) {
+        implementation "com.microsoft.onnxruntime:onnxruntime-android:$ortVersion"
+        ortNativeAar "com.microsoft.onnxruntime:onnxruntime-android:$ortVersion"
+    }
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
@@ -100,7 +109,7 @@ dependencies {
 }
 
 tasks.configureEach { task ->
-    if (task.name.startsWith('configureCMake') || task.name.startsWith('buildCMake')) {
+    if (withGolden && (task.name.startsWith('configureCMake') || task.name.startsWith('buildCMake'))) {
         task.dependsOn(tasks.named('extractOnnxRuntimeAar'))
     }
 }

@@ -6,6 +6,7 @@ import android.util.Log;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import org.junit.Assume;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -20,7 +21,15 @@ public final class GoldenOnDeviceTest {
 
     @Test
     public void streamingModelMatchesHostReference() {
-        final double[] r = NativeGolden.run(InstrumentationRegistry.getInstrumentation().getContext().getAssets());
+        double[] result;
+        try {
+            result = NativeGolden.run(InstrumentationRegistry.getInstrumentation().getContext().getAssets());
+        } catch (UnsatisfiedLinkError e) {
+            // Golden checks are only compiled with -PwithGolden=true (ONNX Runtime).
+            Assume.assumeTrue("Built without -PwithGolden=true", false);
+            return;
+        }
+        final double[] r = result;
         Log.i("CenerinoGolden", "frames=" + r[1] + " stftRel=" + r[2] + " modelMax=" + r[3]
                 + " e2eMax=" + r[4] + " resetMax=" + r[5] + " inferenceMsMean=" + r[6]
                 + " inferenceMsP95=" + r[7] + " abi=" + Build.SUPPORTED_ABIS[0] + " device=" + Build.MODEL);
