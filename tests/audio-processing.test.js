@@ -134,3 +134,26 @@ test('Outdoor engine runs DeepFilterNet3 in the worker at 48 and 44.1 kHz',async
 test('worker uses GTCRN when a request names no engine',async()=>{const x=recordedVoice(1);const {result}=await runWorker(x,48000,'studio',{});assert.equal(result.engine,'GTCRN neural speech enhancement (WebAssembly)')});
 
 test('bundled vendor assets avoid names the Android build rewrites',()=>{const fs=require('node:fs');for(const dir of ['gtcrn','deepfilternet3']){for(const name of fs.readdirSync(path.join(__dirname,'../vendor',dir))){assert.ok(!/\.gz$/i.test(name),`vendor/${dir}/${name}: Android decompresses and renames .gz assets`)}}});
+function speechWithBed(kind,seconds=4,rate=48000){
+  // Voice-like bursts with pauses, plus a noise bed: 'rumble' = low-passed noise (wind/vehicle), 'hiss' = white noise.
+  const x=recordedVoice(seconds,rate);let seed=11,lp=0;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/1073741823-1};
+  for(let i=0;i<x.length;i++){const n=rnd();lp=.995*lp+.005*n;x[i]+=kind==='rumble'?0.35*lp:0.004*n}
+  return x;
+}
+test('adaptive low-cut engages on rumble in pauses and stays off for hiss',()=>{
+  const rumble=Audio.adaptiveLowCut(speechWithBed('rumble'),48000);
+  assert.ok(rumble.info.extraCutHz===80||rumble.info.extraCutHz===100,JSON.stringify(rumble.info));
+  const hiss=Audio.adaptiveLowCut(speechWithBed('hiss'),48000);
+  assert.equal(hiss.info.extraCutHz,null,JSON.stringify(hiss.info));
+  assert.ok(rumble.y.every(Number.isFinite));
+});
+test('zero-phase low-cut keeps speech-band phase and level',()=>{
+  const sr=48000,x=sine(1000,1,.3,48000);
+  for(const fc of [80,100]){const y=Audio.zeroPhaseHighpass(x,sr,fc);let best=0,bv=-Infinity;
+    for(let L=-20;L<=20;L++){let s=0;for(let i=4000;i<x.length-4000;i++)s+=x[i]*y[i+L];if(s>bv){bv=s;best=L}}
+    assert.equal(best,0,`${fc} Hz lag`);
+    const r=a=>Math.sqrt(a.slice(4000,-4000).reduce((s,v)=>s+v*v,0));assert.ok(Math.abs(20*Math.log10(r(y)/r(x)))<0.1,`${fc} Hz level`)}
+  const low=sine(40,1,.3,48000),yl=Audio.zeroPhaseHighpass(low,sr,100);const r=a=>Math.sqrt(a.slice(4000,-4000).reduce((s,v)=>s+v*v,0));
+  assert.ok(20*Math.log10(r(yl)/r(low))<-25,'40 Hz rumble should drop by more than 25 dB at 100 Hz');
+});
+test('clean speech skips the adaptive low-cut in the full pipeline',()=>{const x=recordedVoice(3),r=Audio.process({sampleRate:48000,channels:[x]});assert.ok(r.lowCut.every(l=>l.extraCutHz===null),JSON.stringify(r.lowCut))});

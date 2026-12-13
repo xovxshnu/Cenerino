@@ -165,6 +165,39 @@ function speechAnalysis(x,sr,{frameMs=20,hopMs=10,hangoverMs=180,thresholdOffset
 
 function speechLevelDb(x,sr){return speechAnalysis(x,sr).speechLevelDb}
 
+// Adaptive low-cut. Wind and vehicle noise leave most of their residual below
+// ~150 Hz after the neural model. Measure that in the non-speech frames and only
+// raise the high-pass when low-frequency noise clearly dominates and is audible.
+function adaptiveLowCut(x,sr,{baseCutoff=65}={}){
+  const analysis=speechAnalysis(x,sr);
+  const hp150=highpass(x,sr,150),hp300=highpass(highpass(x,sr,300),sr,300);
+  let total=0,above150=0,above300=0,noiseCount=0,speechPow=0,speechCount=0;
+  for(let i=0;i<x.length;i++){
+    if(analysis.active[i]){speechPow+=x[i]*x[i];speechCount++;continue}
+    total+=x[i]*x[i];above150+=hp150[i]*hp150[i];above300+=hp300[i]*hp300[i];noiseCount++;
+  }
+  const info={cutoffHz:baseCutoff,extraCutHz:null,lowDominanceDb:null,noiseBelowSpeechDb:null,noiseSeconds:noiseCount/sr};
+  const base=highpass(x,sr,baseCutoff);
+  if(noiseCount<sr*0.3||speechCount<sr*0.3)return{y:base,info};
+  const low=Math.max(total-above150,0),eps=1e-20;
+  info.lowDominanceDb=10*Math.log10((low+eps)/(above300+eps));
+  info.noiseBelowSpeechDb=10*Math.log10((speechPow/speechCount+eps)/(total/noiseCount+eps));
+  // Ignore inaudible residue (more than 45 dB under the speech).
+  if(info.noiseBelowSpeechDb>45||info.lowDominanceDb<6)return{y:base,info};
+  // Extra cut is zero-phase (forward + backward, 4th-order magnitude): offline
+  // processing can afford it, and it removes rumble without smearing speech phase.
+  // On clean speech: 80 Hz costs ~0.4 dB of speech energy, 100 Hz ~0.7 dB.
+  info.extraCutHz=info.lowDominanceDb>=12?100:80;
+  return{y:zeroPhaseHighpass(base,sr,info.extraCutHz),info};
+}
+
+function zeroPhaseHighpass(x,sr,cutoff){
+  const forward=highpass(x,sr,cutoff);
+  forward.reverse();
+  const back=highpass(forward,sr,cutoff);
+  return back.reverse();
+}
+
 function compress(x,sr,ratio){
   const y=new Float32Array(x.length),win=Math.max(1,Math.round(sr*.012)),attack=Math.exp(-1/(sr*.004)),release=Math.exp(-1/(sr*.09));
   let env=0,prev=1,sum=0;
@@ -247,7 +280,7 @@ function metrics(x,sr){
   return{rms:db(Math.sqrt(s/Math.max(1,x.length))),lufs:loudness(x,sr),peakDbfs:db(peak),truePeakDbtp:db(truePeak(x)),sampleRate:sr,duration:x.length/sr};
 }
 
-function process(input,{preset='studio',targetLufs=-16,peakCeilingDbtp=-1,onStage=()=>{},denoiser=null,noiseReduction,voiceClarity=50,inputNormalize=true,speechGain=true,expander=null,expanderRatio=2,expanderMaxReductionDb=12,expanderThresholdOffsetDb=3,bypass={}}={}){
+function process(input,{preset='studio',targetLufs=-16,peakCeilingDbtp=-1,onStage=()=>{},denoiser=null,noiseReduction,voiceClarity=50,inputNormalize=true,adaptiveLowCut:useAdaptiveLowCut=true,speechGain=true,expander=null,expanderRatio=2,expanderMaxReductionDb=12,expanderThresholdOffsetDb=3,bypass={}}={}){
   if(!input||!input.channels?.length||!input.channels[0]?.length)throw new Error('Audio is empty');
   const cfg=PRESETS[preset]||PRESETS.studio,sr=input.sampleRate;
   if(!Number.isFinite(sr)||sr<8000||sr>192000)throw new RangeError(`Unsupported sample rate: ${sr}`);
@@ -278,11 +311,14 @@ function process(input,{preset='studio',targetLufs=-16,peakCeilingDbtp=-1,onStag
     }
   }
   onStage('denoise');
+  const lowCut=[];
   const denoised=normalized.map(c=>{
     const cleaned=denoiser?denoiser(c,sr,preset,noiseReduction):denoise(c,sr,preset);
     if(!cleaned||cleaned.length!==c.length)throw new RangeError('Denoiser returned an invalid output length');
     for(let i=0;i<cleaned.length;i++)if(!Number.isFinite(cleaned[i]))throw new TypeError(`Denoiser returned a non-finite sample at ${i}`);
-    return bypass.highpass?cleaned:highpass(cleaned,sr,65);
+    if(bypass.highpass)return cleaned;
+    if(!useAdaptiveLowCut||cleanMode){lowCut.push({cutoffHz:65,extraCutHz:null,lowDominanceDb:null,noiseBelowSpeechDb:null,noiseSeconds:null});return highpass(cleaned,sr,65)}
+    const r=adaptiveLowCut(cleaned,sr);lowCut.push(r.info);return r.y;
   });
   onStage('compression');
   const clarityGainDb=cleanMode?0:clamp((Number(voiceClarity)-50)*0.05,-2.5,2.5);
@@ -342,7 +378,7 @@ function process(input,{preset='studio',targetLufs=-16,peakCeilingDbtp=-1,onStag
     input:before,output:after,targetLufs:desiredLufs,appliedGainDb:gainDb,peakCeilingDbtp,
     inputNormalization:{enabled:inputNormalize,gainDb:inputGainDb,inputSpeechDb},
     speechGain:{enabled:speechGain,speechLufs,appliedGainDb:gainDb},
-    expander:expanderInfo,
+    expander:expanderInfo,lowCut,
     inputSnrDb,cleanMode,compressionRatio,
     diagnostics:{
       inputLufs:before.map(m=>m.lufs),outputLufs:after.map(m=>m.lufs),
@@ -368,5 +404,5 @@ function encodeWav(input){
 
 function performanceNow(){return typeof performance!=='undefined'&&performance.now?performance.now():Date.now()}
 
-return{PRESETS,process,metrics,loudness,truePeak,denoise,encodeWav,highpass,compress,peakLimit,biquad,speechAnalysis,speechLevelDb,softExpander};
+return{PRESETS,process,metrics,loudness,truePeak,denoise,encodeWav,highpass,compress,peakLimit,biquad,speechAnalysis,speechLevelDb,softExpander,adaptiveLowCut,zeroPhaseHighpass};
 });

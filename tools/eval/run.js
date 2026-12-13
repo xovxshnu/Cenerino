@@ -12,6 +12,7 @@ const DSP = require(path.join(root, 'audio-processing.js'));
 const fixtures = path.join(root, 'tests/eval');
 const outputDir = process.env.CENERINO_EVAL_OUT ? path.resolve(process.env.CENERINO_EVAL_OUT) : path.join(__dirname, 'results');
 const engine = process.env.CENERINO_ENGINE || undefined;
+const extraControls = process.env.CENERINO_CONTROLS ? JSON.parse(process.env.CENERINO_CONTROLS) : {};
 const presets = ['natural', 'studio', 'maximum'];
 const bands = [[0,300],[300,1000],[1000,4000],[4000,8000],[8000,16000],[16000,24000]];
 const sampleRate = 48000;
@@ -147,7 +148,7 @@ function acceptanceTable(acceptance){
   const sep='|---|---:|---:|---:|---:|---:|---|';
   return [head,sep,...acceptance.map(a=>`| ${a.preset} | ${a.stationaryNoiseReductionDb!=null?a.stationaryNoiseReductionDb.toFixed(2):'—'} | ${a.nonStationaryNoiseReductionDb!=null?a.nonStationaryNoiseReductionDb.toFixed(2):'—'} | ${a.cleanSiSdrDb!=null?a.cleanSiSdrDb.toFixed(2):'—'} | ${a.werRelativeChangePct!=null?a.werRelativeChangePct.toFixed(2):'—'} | ${a.werWorstRelativeChangePct!=null?a.werWorstRelativeChangePct.toFixed(2):'—'} | ${a.pass?'PASS':'FAIL'} |`)].join('\n');
 }
-function presetControls(preset){return{noiseReduction:{natural:84,studio:90,maximum:100}[preset],voiceClarity:60,targetLufs:-16,...(engine?{engine}:{})}}
+function presetControls(preset){return{noiseReduction:{natural:84,studio:90,maximum:100}[preset],voiceClarity:60,targetLufs:-16,...(engine?{engine}:{}),...extraControls}}
 function runOne(worker,input,preset,rate=sampleRate,controls=presetControls(preset)){return new Promise((resolve,reject)=>{const onError=error=>{worker.off('message',onMessage);reject(error)};const onMessage=m=>{if(m.type==='stage')return;worker.off('message',onMessage);worker.off('error',onError);if(m.type==='success')resolve(m.result);else reject(Object.assign(new Error(`${m.error?.stage??'worker'}: ${m.error?.name??'Error'}: ${m.error?.message??'unknown error'}`),{workerError:m.error}))};worker.once('error',onError);worker.on('message',onMessage);const samples=input.slice();worker.postMessage({sampleRate:rate,channels:[samples.buffer],preset,controls},[samples.buffer])})}
 function makeRealCases(){const dir=path.join(fixtures,'real');fs.mkdirSync(dir,{recursive:true});const files=fs.readdirSync(dir).filter(n=>n.toLowerCase().endsWith('.wav')).sort();return files.map(file=>({id:`real-${path.basename(file,path.extname(file))}`,file:path.join(dir,file),kind:'real',snrDb:null,hasReference:false}))}
 async function main(){
