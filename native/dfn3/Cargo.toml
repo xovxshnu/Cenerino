@@ -1,0 +1,23 @@
+# Native DeepFilterNet3 for the Cenerino Android app. Built inside the upstream
+# DeepFilterNet workspace (pinned commit, upstream Cargo.lock) by
+# .github/workflows/dfn3-android.yml, so tract versions match the WASM build.
+[package]
+name = "cenerino_dfn"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "cenerino_dfn"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+deep_filter = { path = "../libDF", default-features = false, features = ["tract"] }
+ndarray = "0.15"
+anyhow = "1"
+jni = { version = "0.21", default-features = false }
+
+[[bin]]
+name = "dfn3_bench"
+path = "src/bin/dfn3_bench.rs"

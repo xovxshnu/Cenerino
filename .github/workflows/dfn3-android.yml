@@ -1,0 +1,59 @@
+name: Build native DeepFilterNet3 (Android)
+# Builds native/dfn3 (Cenerino's JNI wrapper around upstream libDF) for arm64-v8a inside
+# the upstream workspace at the same pinned commit and Cargo.lock as the WASM build.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  DFN_REPO: Rikorose/DeepFilterNet
+  DFN_SHA: 7b14b895fe7fc42cab72b4a4c1e49c982bd6404b
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: cenerino
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DFN_REPO }}
+          ref: ${{ env.DFN_SHA }}
+          path: upstream
+          lfs: false
+      - name: Add Cenerino crate to the upstream workspace
+        run: |
+          cp -r cenerino/native/dfn3 upstream/cenerino_dfn
+          cd upstream
+          python3 - <<'PY'
+          p = 'Cargo.toml'; s = open(p).read()
+          s = s.replace('members = [\n', 'members = [\n  "cenerino_dfn",\n', 1)
+          open(p, 'w').write(s)
+          PY
+          sed -i 's#path = "../libDF"#path = "../libDF"#' cenerino_dfn/Cargo.toml
+          grep -A8 'members' Cargo.toml
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: r27c
+      - run: cargo install cargo-ndk --locked
+      - name: Build
+        working-directory: upstream
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        run: |
+          cargo ndk -t arm64-v8a --platform 24 build --release -p cenerino_dfn --lib --bin dfn3_bench
+          mkdir -p ../out/arm64-v8a
+          cp target/aarch64-linux-android/release/libcenerino_dfn.so ../out/arm64-v8a/
+          cp target/aarch64-linux-android/release/dfn3_bench ../out/
+          ls -la ../out ../out/arm64-v8a
+          echo "repo=$DFN_REPO sha=$DFN_SHA rustc=$(rustc --version) cargo-ndk=$(cargo ndk --version)" > ../out/PROVENANCE.txt
+          (cd ../out && sha256sum arm64-v8a/libcenerino_dfn.so dfn3_bench >> PROVENANCE.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dfn3-android
+          path: out
+          retention-days: 30
