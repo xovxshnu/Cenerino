@@ -6,13 +6,29 @@
       <span>Cenerino</span>
     </a>
     <nav class="nav-links" id="siteNav" aria-label="Main navigation">
+      <div class="nav-drop">
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-controls="toolsMenu" data-nav="studio">Tools<svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></button>
+        <div class="nav-menu" id="toolsMenu">
+          <a class="nav-tool" href="studio.html">
+            <span class="nav-tool-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#wand"/></svg></span>
+            <span><strong>AI voice enhancer</strong><small>Clean wind, traffic and crowd noise from any recording</small></span>
+          </a>
+          <a class="nav-tool" href="studio.html">
+            <span class="nav-tool-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#film"/></svg></span>
+            <span><strong>Video sound cleaner</strong><small>Import an MP4 and get it back with a clear voice</small></span>
+          </a>
+          <a class="nav-tool" href="studio.html">
+            <span class="nav-tool-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#mic"/></svg></span>
+            <span><strong>Voice recorder</strong><small>Record in your browser and enhance it straight away</small></span>
+          </a>
+        </div>
+      </div>
       <a href="features.html" data-nav="features">Features</a>
       <a href="download.html" data-nav="download">Android app</a>
       <a href="help.html" data-nav="help">Help</a>
       <a href="changelog.html" data-nav="changelog">Changelog</a>
     </nav>
     <div class="nav-actions">
-      <a class="btn btn-primary" href="studio.html" data-nav="studio"><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#wand"/></svg>Open Studio</a>
       <button class="btn-icon nav-toggle" type="button" aria-controls="siteNav" aria-expanded="false" aria-label="Menu"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#menu"/></svg></button>
     </div>
   </div>
