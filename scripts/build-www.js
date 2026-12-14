@@ -3,7 +3,7 @@ const path = require('node:path');
 const esbuild = require('esbuild');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'www');
-const PAGES = ['index.html', 'studio.html', 'features.html', 'download.html', 'changelog.html', 'help.html', 'privacy.html', '404.html'];
+const PAGES = ['index.html', 'studio.html', 'features.html', 'download.html', 'whats-new.html', 'changelog.html', 'help.html', 'privacy.html', '404.html'];
 const SITE_URL = 'https://xovxshnu.github.io/Cenerino/';
 
 const escapeHtml = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -27,17 +27,33 @@ function renderPage(html) {
   });
 }
 
+// One plain-text file with every third-party notice, linked from the footer.
+function licences() {
+  const read = p => fs.readFileSync(path.join(root, p), 'utf8').trim();
+  const parts = [
+    ['Speech enhancement (vendor/deepfilternet3)', ['vendor/deepfilternet3/NOTICE.txt', 'vendor/deepfilternet3/LICENSE-MIT']],
+    ['Speech enhancement (vendor/gtcrn)', ['vendor/gtcrn/NOTICE.txt', 'vendor/gtcrn/LICENSE']],
+    ['Demo sample', ['assets/demo/ATTRIBUTION.txt']],
+  ];
+  let text = 'Cenerino: open-source licences and credits\n\n';
+  for (const [title, files] of parts) text += `== ${title} ==\n\n${files.map(read).join('\n\n')}\n\n`;
+  text += '== Video (MP4) handling ==\n\nMediabunny, Mozilla Public License 2.0. https://github.com/Vanilagy/mediabunny\n\n';
+  text += '== Icons ==\n\nLucide icons, ISC License. https://lucide.dev\n\n';
+  text += '== Font ==\n\nInter, SIL Open Font License 1.1. https://rsms.me/inter/\n';
+  return text;
+}
+
 async function build() {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  for (const file of ['styles.css', 'site.js', 'app.js', 'audio-processing.js', 'audio-worker.mjs', 'dfn3-chunk-worker.mjs', 'audio-alignment.mjs', 'favicon.svg', 'demo-compare.js']) {
+  for (const file of ['styles.css', 'site.js', 'app.js', 'audio-processing.js', 'audio-worker.mjs', 'dfn3-chunk-worker.mjs', 'audio-alignment.mjs', 'favicon.svg', 'demo-compare.js', 'whats-new.js', 'download-demo.js']) {
     fs.copyFileSync(path.join(root, file), path.join(out, file));
   }
   // Pages: shared head, header and footer come from design/partials via <!-- include:name --> markers.
   for (const page of PAGES) {
     fs.writeFileSync(path.join(out, page), renderPage(fs.readFileSync(path.join(root, page), 'utf8')));
   }
-  const indexable = PAGES.filter(page => page !== '404.html');
+  const indexable = PAGES.filter(page => page !== '404.html' && page !== 'changelog.html');
   fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable.map(page => `  <url><loc>${SITE_URL}${page === 'index.html' ? '' : page}</loc></url>`).join('\n')}\n</urlset>\n`);
   fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}sitemap.xml\n`);
   fs.mkdirSync(path.join(out, 'design'), { recursive: true });
@@ -50,6 +66,8 @@ async function build() {
     fs.copyFileSync(path.join(root, 'assets', asset), path.join(out, 'assets', asset));
   }
   fs.cpSync(path.join(root, 'assets', 'demo'), path.join(out, 'assets', 'demo'), { recursive: true });
+  fs.cpSync(path.join(root, 'assets', 'whats-new'), path.join(out, 'assets', 'whats-new'), { recursive: true });
+  fs.writeFileSync(path.join(out, 'licences.txt'), licences());
   await esbuild.build({
     entryPoints: [path.join(root, 'video-remux.js')],
     bundle: true,

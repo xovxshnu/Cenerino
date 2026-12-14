@@ -22,12 +22,76 @@
           </div>
           <p class="muted release-meta" id="releaseMeta">Latest version · about 17 MB · Android 7 or newer</p>
         </div>
-        <ul class="app-points">
-          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#mic"/></svg>Record with a live waveform</li>
-          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#film"/></svg>Enhance camera videos</li>
-          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#library"/></svg>Library, trim and fades</li>
-          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#offline"/></svg>Works fully offline</li>
-        </ul>
+        <div class="pd" aria-label="Animation: opening Cenerino, recording a voice clip, enhancing it and saving it" role="img">
+          <div class="pd-phone">
+            <div class="pd-screen" aria-hidden="true">
+              <div class="pd-status"><span id="pdClock">9:41</span><span class="pd-status-icons"><i></i><i></i><b></b></span></div>
+
+              <section class="pd-scene pd-splash" data-scene="open">
+                <img src="assets/cenerino-emblem.png" alt="" width="402" height="417" />
+                <span class="pd-splash-name">CENERINO</span>
+              </section>
+
+              <section class="pd-scene pd-home" data-scene="home">
+                <header class="pd-bar"><span class="pd-mark"><img src="assets/cenerino-mark.png" alt="" width="247" height="256" /><b>CENERINO<small>VOICE STUDIO</small></b></span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#settings"/></svg></header>
+                <div class="pd-mic"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#mic"/></svg><span class="pd-tap"></span></div>
+                <span class="pd-pill">Tap to record</span>
+                <div class="pd-actions"><span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#upload"/></svg>Import audio</span><span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#sparkles"/></svg>Quick enhance</span></div>
+                <div class="pd-recent"><b>Recent recordings</b>
+                  <span class="pd-row"><i><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></i><span>Beach vlog<small>00:42 · Today</small></span></span>
+                  <span class="pd-row"><i><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#play"/></svg></i><span>Street interview<small>01:15 · Yesterday</small></span></span>
+                </div>
+              </section>
+
+              <section class="pd-scene pd-rec" data-scene="record">
+                <span class="pd-rec-pill">Recording</span>
+                <div class="pd-stop"><i></i><span class="pd-tap"></span></div>
+                <span class="pd-timer" id="pdTimer">00:00</span>
+                <div class="pd-wave" id="pdLiveWave"></div>
+                <div class="pd-controls"><span class="pd-round"><i></i><i></i></span><span class="pd-round pd-round-stop"><b></b></span></div>
+                <span class="pd-info">MIC · WAV</span>
+              </section>
+
+              <section class="pd-scene pd-work" data-scene="enhance">
+                <header class="pd-bar pd-bar-title"><b>Enhance</b></header>
+                <div class="pd-clip"><i><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#waveform"/></svg></i><span>Recording 9:41<small>Original audio · 00:06</small></span></div>
+                <div class="pd-seg"><span>Natural</span><span class="on">Studio</span><span>Maximum</span></div>
+                <div class="pd-engine"><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#wind"/></svg><span>Outdoor<small>Wind, traffic, crowd</small></span></div>
+                <div class="pd-progress"><span class="pd-spinner"></span><span><b id="pdStage">Removing wind</b><small>On your phone · nothing uploaded</small></span></div>
+                <div class="pd-bar-track"><i id="pdProgress"></i></div>
+              </section>
+
+              <section class="pd-scene pd-done" data-scene="save">
+                <header class="pd-bar pd-bar-title"><b>Enhance</b></header>
+                <div class="pd-clip"><i><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#waveform"/></svg></i><span>Recording 9:41<small>Enhanced · Studio · Outdoor</small></span></div>
+                <div class="pd-ab-head"><b>Before / After</b><span class="pd-ready">Ready</span></div>
+                <div class="pd-compare">
+                  <div class="pd-ab"><span class="pd-ab-key">A</span><span>Original</span><div class="pd-wave pd-wave-noisy" id="pdBefore"></div></div>
+                  <div class="pd-ab pd-ab-on"><span class="pd-ab-key">B</span><span>Enhanced</span><div class="pd-wave pd-wave-clean" id="pdAfter"></div></div>
+                </div>
+                <div class="pd-save"><span class="pd-btn">Save WAV<span class="pd-tap"></span></span><span class="pd-btn pd-btn-ghost">Share</span></div>
+                <div class="pd-toast"><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#check"/></svg>Saved to Documents</div>
+              </section>
+
+              <nav class="pd-tabs"><span class="on"><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#mic"/></svg>Studio</span><span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#scissors"/></svg>Edit</span><span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#database"/></svg>Library</span></nav>
+            </div>
+          </div>
+          <ol class="pd-steps" aria-hidden="true">
+            <li data-step="open">Open</li>
+            <li data-step="record">Record</li>
+            <li data-step="enhance">Enhance</li>
+            <li data-step="save">Save</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section pd-cards-section" aria-label="What the app does">
+      <div class="container pd-cards">
+        <article class="pd-card"><span class="feature-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#mic"/></svg></span><h3>Record</h3><p class="muted">One big button and a full-screen recorder with a live waveform. Pause when you need to.</p></article>
+        <article class="pd-card"><span class="feature-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#wand"/></svg></span><h3>Enhance</h3><p class="muted">Wind, traffic and crowd noise cleaned on your phone in seconds. Nothing is uploaded.</p></article>
+        <article class="pd-card"><span class="feature-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#film"/></svg></span><h3>Save and share</h3><p class="muted">Save a WAV, share it, or put the clean sound back into your video as an MP4.</p></article>
+        <article class="pd-card"><span class="feature-icon"><svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#offline"/></svg></span><h3>Works offline</h3><p class="muted">No account, no ads and no connection needed. Your recordings stay on your phone.</p></article>
       </div>
     </section>
 
@@ -65,6 +129,7 @@
     </section>
   </main>
   <!-- include:footer -->
+  <script src="download-demo.js" defer></script>
   <script>
     // Show the latest release's version and size; the static link above works without it.
     fetch('https://api.github.com/repos/xovxshnu/Cenerino/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })

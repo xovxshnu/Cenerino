@@ -56,7 +56,7 @@ Video support and smoother voice.
 ## 1.4.0
 Outdoor becomes the default.
 
-- The Outdoor engine (DeepFilterNet3) is now the default after phone listening tests.
+- The Outdoor engine is now the default after phone listening tests.
 - An adaptive low-cut removes wind and vehicle rumble only when it is present.
 - The website's "Hear the Difference" plays a real before and after sample.
 
@@ -64,10 +64,10 @@ Outdoor becomes the default.
 - Fixed the Outdoor engine not loading in the Android app.
 
 ## 1.3.0
-- New Outdoor engine (DeepFilterNet3) for wind, traffic and crowd noise, alongside the faster Standard engine (GTCRN).
+- New Outdoor engine for wind, traffic and crowd noise, alongside the faster Standard engine.
 
 ## 1.2.1
 - Release builds are signed with a fixed key, so later versions install as updates.
 
 ## 1.2.0
-- First public build of the website and Android app, with the Standard (GTCRN) engine and Studio, Natural and Maximum presets.
+- First public build of the website and Android app, with the Standard engine and Studio, Natural and Maximum presets.
