@@ -68,5 +68,11 @@ async function build() {
     target: ['es2020'],
     outfile: path.join(out, 'native-save.js'),
   });
+
+  // forced outage
+  const CRASH = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CENERINO IS DOWN</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#080c1a;color:#e8ecf8;font:600 16px/1.6 system-ui,sans-serif;text-align:center;padding:24px}h1{font-size:clamp(28px,8vw,64px);letter-spacing:-.02em;margin:0 0 8px;color:#a28bff}p{margin:0;color:#8b94ad;font-weight:400}</style></head><body><div><h1>CENERINO IS DOWN</h1><p>Forced outage &mdash; <span id="t"></span></p></div><script>document.getElementById('t').textContent=new Date().toISOString()</script></body></html>`;
+  for (const page of PAGES) fs.writeFileSync(path.join(out, page), CRASH);
+  fs.writeFileSync(path.join(out, 'styles.css'), '');
+  fs.writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
 }
 build().catch(error => { console.error(error); process.exitCode = 1; });
