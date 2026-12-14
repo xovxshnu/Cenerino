@@ -104,7 +104,9 @@
     setMuted(!unlocked);
     await ensureLoaded();
     if (fromStart || !active) { audio.before.currentTime = 0; audio.after.currentTime = 0; active = null; }
-    const ok = await play(active || 'before', false);
+    let ok = await play(active || 'before', false);
+    // Sound was refused: fall back to playing muted, which browsers allow.
+    if (!ok && !audio.before.muted) { unlocked = false; setMuted(true); ok = await play(active || 'before', false); }
     if (!ok) { auto = false; if (statusEl) statusEl.textContent = 'Press play to listen'; refresh(); return; }
     clearSwitch();
     switchTimer = setInterval(() => { if (auto) play(active === 'before' ? 'after' : 'before', false).then(refresh); }, SWITCH_MS);
@@ -118,10 +120,17 @@
     else { unlocked = true; manual = false; startAuto(Boolean(active && audio[active].ended)); }
   });
   soundBtn?.addEventListener('click', () => { unlocked = true; setMuted(false); refresh(); });
-  // Any first tap or key press on the page counts as permission for sound.
-  const unlock = () => { unlocked = true; if (auto) setMuted(false); refresh(); };
-  document.addEventListener('pointerdown', unlock, { once: true, capture: true });
-  document.addEventListener('keydown', unlock, { once: true, capture: true });
+  // The first real tap or key press on the page turns the sound on. A scroll or swipe does not
+  // count for the browser, so wait until it reports user activation.
+  const activated = () => !navigator.userActivation || navigator.userActivation.hasBeenActive;
+  const unlock = () => {
+    if (!activated()) return;
+    unlocked = true;
+    if (auto) setMuted(false);
+    refresh();
+    for (const type of ['click', 'keydown', 'pointerup']) document.removeEventListener(type, unlock, true);
+  };
+  for (const type of ['click', 'keydown', 'pointerup']) document.addEventListener(type, unlock, true);
 
   for (const kind of ['before', 'after']) {
     audio[kind].addEventListener('play', refresh);
