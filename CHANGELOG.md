@@ -2,6 +2,10 @@
 
 User-facing changes in each release. The Android app and the website ship together.
 
+## 1.6.4
+- Settings: What's new now opens the new What's new page, and the About section links to the open-source licences.
+- Diagnostics show the engine as Outdoor AI or Standard AI.
+
 ## 1.6.3
 - Library filter options now show a tick when you choose them.
 
