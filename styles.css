@@ -168,7 +168,8 @@ summary .inline { display: inline; vertical-align: -3px; margin-right: var(--s-1
   .nav-links > a, .nav-drop-btn { padding: var(--s-3) var(--s-3); font-size: var(--fs-18); width: 100%; justify-content: space-between; }
   .nav-menu { position: static; width: auto; display: none; opacity: 1; transform: none; pointer-events: auto; box-shadow: none; border: 0; background: none; padding: 0 0 var(--s-2); }
   .nav-drop.open .nav-menu { display: grid; }
-  .nav-open .nav-links { transform: none; opacity: 1; pointer-events: auto; }
+  .nav-links { visibility: hidden; transition: opacity var(--t-fast), transform var(--t-fast), visibility 0s linear var(--t-fast); }
+  .nav-open .nav-links { transform: none; opacity: 1; pointer-events: auto; visibility: visible; transition-delay: 0s; }
   .nav-actions { margin-left: auto; }
   .hero { padding: var(--s-12) 0 var(--s-12); }
   .section { padding: var(--s-16) 0; }
@@ -280,7 +281,7 @@ summary .inline { display: inline; vertical-align: -3px; margin-right: var(--s-1
 .is-visible .wn-line, .is-visible .wn-dot { opacity: 1; }
 .is-visible .wn-line { animation: wn-dash 1.2s linear infinite; }
 @keyframes wn-dash { to { stroke-dashoffset: -30; } }
-.wn-pin { display: none; position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; place-items: center; font-size: 13px; font-weight: 700; background: var(--c-accent); color: var(--c-accent-ink); box-shadow: 0 0 0 4px rgba(162, 139, 255, 0.25); }
+.wn-pin { display: none; position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; place-items: center; font-size: 13px; font-weight: 700; background: #fff; color: #3b2a99; border: 2px solid var(--c-accent); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45); }
 .wn-browser .wn-pin { margin-top: 18px; }
 @media (max-width: 1024px) {
   .wn-feature { padding: var(--s-16) 0; }
@@ -478,7 +479,7 @@ summary .inline { display: inline; vertical-align: -3px; margin-right: var(--s-1
 .use-photo:hover .use-img img { transform: scale(1.04); }
 
 /* Home hero: tilted, self-playing Before / After card */
-.hero-grid { grid-template-columns: 1fr 1.05fr; }
+@media (min-width: 1025px) { .hero-grid { grid-template-columns: 1fr 1.05fr; } }
 .demo-wrap { position: relative; perspective: 1800px; padding: var(--s-8) var(--s-4); }
 .demo-wrap::before, .demo-wrap::after { content: ''; position: absolute; inset: var(--s-8) var(--s-4); border-radius: var(--r-lg); border: 1px solid var(--c-border); background: var(--c-surface); pointer-events: none; }
 .demo-wrap::before { transform: rotateY(-16deg) rotateX(7deg) translate3d(34px, -26px, -120px); opacity: 0.35; }
