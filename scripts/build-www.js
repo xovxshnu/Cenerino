@@ -87,5 +87,28 @@ async function build() {
     target: ['es2020'],
     outfile: path.join(out, 'native-save.js'),
   });
+  versionAssets();
+}
+
+// GitHub Pages caches files for 10 minutes. Adding ?v=<content hash> to each local CSS and JS
+// link makes a new deploy reach visitors at once, while unchanged files stay cached.
+function versionAssets() {
+  const crypto = require('node:crypto');
+  const hashes = new Map();
+  const hashOf = rel => {
+    if (!hashes.has(rel)) {
+      const file = path.join(out, rel);
+      hashes.set(rel, fs.existsSync(file) ? crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 10) : null);
+    }
+    return hashes.get(rel);
+  };
+  for (const page of PAGES) {
+    const file = path.join(out, page);
+    const html = fs.readFileSync(file, 'utf8').replace(/(\s(?:href|src)=")([\w./-]+\.(?:css|js))"/g, (match, attr, rel) => {
+      const hash = hashOf(rel);
+      return hash ? `${attr}${rel}?v=${hash}"` : match;
+    });
+    fs.writeFileSync(file, html);
+  }
 }
 build().catch(error => { console.error(error); process.exitCode = 1; });
