@@ -426,3 +426,53 @@ summary .inline { display: inline; vertical-align: -3px; margin-right: var(--s-1
   .pd-scene, .pd-wave-clean i, .pd-splash img { transition: none; }
   .pd-rec-pill::before, .pd-spinner { animation: none; }
 }
+
+/* Home: roadmap for How it works */
+.road { position: relative; }
+.road-svg { display: block; width: 100%; height: clamp(120px, 14vw, 220px); overflow: visible; }
+.road-base { fill: none; stroke: var(--c-surface-3); stroke-width: 22; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.road-line { fill: none; stroke: rgba(245, 245, 255, 0.18); stroke-width: 2; stroke-dasharray: 14 14; vector-effect: non-scaling-stroke; }
+.road-done { fill: none; stroke: var(--c-accent); stroke-width: 3.5; stroke-linecap: round; }
+.road-car, .road-stop { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; border-radius: 50%; }
+.road-track { position: relative; }
+.road-stop { left: var(--x); top: var(--y); }
+.road-car { z-index: 2; width: 38px; height: 38px; background: #fff; color: #5b3fd6; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); }
+.road-stop { width: 34px; height: 34px; font-size: var(--fs-14); font-weight: 700; background: var(--c-surface); border: 2px solid var(--c-border-strong); color: var(--c-text-muted); transition: background 300ms, color 300ms, border-color 300ms; }
+.road-stop.on { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-accent-ink); }
+.road-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-5); margin: var(--s-8) 0 0; padding: 0; list-style: none; }
+.road-step { position: relative; display: grid; gap: var(--s-3); padding: var(--s-6); border-radius: var(--r-lg); background: var(--c-surface); border: 1px solid var(--c-border); opacity: 0.55; transform: translateY(8px); transition: opacity 400ms ease-out, transform 400ms ease-out, border-color 400ms; }
+.road-step.on { opacity: 1; transform: none; border-color: var(--c-accent-line); }
+.road-step > .icon { color: var(--c-accent); }
+.road-num { position: absolute; top: var(--s-5); right: var(--s-6); font-size: var(--fs-40); font-weight: 700; line-height: 1; color: var(--c-surface-3); transition: color 400ms; }
+.road-step.on .road-num { color: rgba(162, 139, 255, 0.35); }
+@media (max-width: 768px) {
+  .road-track { display: none; }
+  .road-steps { grid-template-columns: 1fr; margin-top: 0; padding-left: var(--s-8); position: relative; }
+  .road-steps::before { content: ''; position: absolute; left: 10px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--c-surface-3); }
+  .road-steps::after { content: ''; position: absolute; left: 10px; top: 8px; width: 3px; border-radius: 2px; background: var(--c-accent); height: calc((100% - 16px) * var(--progress, 0)); }
+  .road-step::before { content: ''; position: absolute; left: calc(-1 * var(--s-8) + 4px); top: var(--s-6); width: 15px; height: 15px; border-radius: 50%; background: var(--c-surface); border: 2px solid var(--c-border-strong); transition: background 300ms, border-color 300ms; z-index: 1; }
+  .road-step.on::before { background: var(--c-accent); border-color: var(--c-accent); }
+}
+@media (prefers-reduced-motion: reduce) { .road-step { transition: none; } }
+
+/* Home: Android band with a tilted phone */
+.app-band-phone { grid-template-columns: 1.1fr 1fr; overflow: hidden; }
+.tilt-stage { position: relative; display: grid; place-items: center; min-height: 460px; perspective: 1400px; }
+.tilt-phone { width: clamp(220px, 17vw, 290px); padding: 9px; border-radius: 44px; background: linear-gradient(160deg, #2c3557, #121829 60%); border: 1px solid var(--c-border-strong); box-shadow: -30px 40px 80px rgba(0, 0, 0, 0.55); transform: rotateY(-24deg) rotateX(10deg) rotateZ(6deg); transform-style: preserve-3d; animation: tilt-float 6s ease-in-out infinite; }
+.tilt-phone img { width: 100%; height: auto; aspect-ratio: 390 / 844; border-radius: 35px; }
+@keyframes tilt-float { 50% { transform: rotateY(-18deg) rotateX(8deg) rotateZ(4deg) translateY(-10px); } }
+.tilt-chip { position: absolute; display: inline-flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-4); border-radius: var(--r-full); background: rgba(17, 24, 45, 0.92); border: 1px solid var(--c-border-strong); font-size: var(--fs-14); font-weight: 500; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); white-space: nowrap; }
+.tilt-chip .icon { color: var(--c-accent); }
+.tilt-chip-a { top: 12%; left: 4%; }
+.tilt-chip-b { top: 48%; right: 2%; }
+.tilt-chip-c { bottom: 10%; left: 10%; }
+@media (max-width: 1024px) { .app-band-phone { grid-template-columns: 1fr; } .tilt-stage { min-height: 420px; } }
+@media (max-width: 560px) { .tilt-chip { font-size: var(--fs-12); } .tilt-chip-a { left: 0; } .tilt-chip-b { right: 0; } .tilt-chip-c { left: 2%; } }
+@media (prefers-reduced-motion: reduce) { .tilt-phone { animation: none; } }
+
+/* Home: Made for photos */
+.use-photo { padding: 0 0 var(--s-6); overflow: hidden; }
+.use-photo > :not(.use-img) { margin-inline: var(--s-6); }
+.use-img { margin: 0 0 var(--s-2); aspect-ratio: 16 / 10; overflow: hidden; }
+.use-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms ease-out; }
+.use-photo:hover .use-img img { transform: scale(1.04); }

@@ -46,7 +46,7 @@ function licences() {
 async function build() {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  for (const file of ['styles.css', 'site.js', 'app.js', 'audio-processing.js', 'audio-worker.mjs', 'dfn3-chunk-worker.mjs', 'audio-alignment.mjs', 'favicon.svg', 'demo-compare.js', 'whats-new.js', 'download-demo.js']) {
+  for (const file of ['styles.css', 'site.js', 'app.js', 'audio-processing.js', 'audio-worker.mjs', 'dfn3-chunk-worker.mjs', 'audio-alignment.mjs', 'favicon.svg', 'demo-compare.js', 'whats-new.js', 'download-demo.js', 'home.js']) {
     fs.copyFileSync(path.join(root, file), path.join(out, file));
   }
   // Pages: shared head, header and footer come from design/partials via <!-- include:name --> markers.
@@ -67,6 +67,7 @@ async function build() {
   }
   fs.cpSync(path.join(root, 'assets', 'demo'), path.join(out, 'assets', 'demo'), { recursive: true });
   fs.cpSync(path.join(root, 'assets', 'whats-new'), path.join(out, 'assets', 'whats-new'), { recursive: true });
+  fs.cpSync(path.join(root, 'assets', 'made-for'), path.join(out, 'assets', 'made-for'), { recursive: true });
   fs.writeFileSync(path.join(out, 'licences.txt'), licences());
   await esbuild.build({
     entryPoints: [path.join(root, 'video-remux.js')],

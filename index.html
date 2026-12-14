@@ -18,7 +18,6 @@
           <p class="lead">Shot your video on a busy street, in the wind, or next to traffic? Cenerino removes the noise and keeps your voice natural. It runs on your phone or in your browser, so your recordings never leave your device.</p>
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="studio.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#wand"/></svg>Enhance a recording</a>
-            <a class="btn btn-secondary btn-lg" href="download.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#phone"/></svg>Get the Android app</a>
           </div>
           <ul class="hero-points" aria-label="Highlights">
             <li><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#check"/></svg>Free, no account</li>
@@ -84,26 +83,39 @@
           <span class="eyebrow">How it works</span>
           <h2 id="how-title">Three steps. About as long as the clip itself.</h2>
         </div>
-        <ol class="steps">
-          <li class="step">
-            <span class="step-num">1</span>
-            <svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#upload"/></svg>
-            <h3>Record or import</h3>
-            <p class="muted">Use the microphone, or open an audio file or an MP4 video from your camera.</p>
-          </li>
-          <li class="step">
-            <span class="step-num">2</span>
-            <svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#wand"/></svg>
-            <h3>Enhance on your device</h3>
-            <p class="muted">Pick a strength and the Outdoor engine. The AI model runs locally on all your CPU cores.</p>
-          </li>
-          <li class="step">
-            <span class="step-num">3</span>
-            <svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>
-            <h3>Compare and export</h3>
-            <p class="muted">Flip between original and enhanced, then save a WAV or the same video with clean sound.</p>
-          </li>
-        </ol>
+        <div class="road" data-road>
+          <div class="road-track">
+          <svg class="road-svg" viewBox="0 0 1200 220" preserveAspectRatio="none" aria-hidden="true">
+            <path class="road-base" d="M0 130 C100 130 110 60 200 60 C330 60 440 160 600 160 C760 160 870 60 1000 60 C1090 60 1100 130 1200 130" />
+            <path class="road-line" d="M0 130 C100 130 110 60 200 60 C330 60 440 160 600 160 C760 160 870 60 1000 60 C1090 60 1100 130 1200 130" />
+            <path class="road-done" d="M0 130 C100 130 110 60 200 60 C330 60 440 160 600 160 C760 160 870 60 1000 60 C1090 60 1100 130 1200 130" />
+          </svg>
+          <span class="road-car" aria-hidden="true"><svg class="icon icon-sm"><use href="assets/icons.svg#mic"/></svg></span>
+          <span class="road-stop" style="--x:16.667%;--y:27.27%" aria-hidden="true">1</span>
+          <span class="road-stop" style="--x:50%;--y:72.73%" aria-hidden="true">2</span>
+          <span class="road-stop" style="--x:83.333%;--y:27.27%" aria-hidden="true">3</span>
+          </div>
+          <ol class="road-steps">
+            <li class="road-step">
+              <span class="road-num">1</span>
+              <svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#upload"/></svg>
+              <h3>Record or import</h3>
+              <p class="muted">Use the microphone, or open an audio file or an MP4 video from your camera.</p>
+            </li>
+            <li class="road-step">
+              <span class="road-num">2</span>
+              <svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#wand"/></svg>
+              <h3>Enhance on your device</h3>
+              <p class="muted">Pick a strength and the Outdoor engine. The AI model runs locally on all your CPU cores.</p>
+            </li>
+            <li class="road-step">
+              <span class="road-num">3</span>
+              <svg class="icon icon-lg" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>
+              <h3>Compare and export</h3>
+              <p class="muted">Flip between original and enhanced, then save a WAV or the same video with clean sound.</p>
+            </li>
+          </ol>
+        </div>
       </div>
     </section>
 
@@ -132,16 +144,16 @@
           <h2 id="who-title">People who record where life happens.</h2>
         </div>
         <div class="grid-4">
-          <article class="use"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#video"/></svg><h3>Vloggers and reels</h3><p class="muted">Street, travel and event videos.</p></article>
-          <article class="use"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#mic"/></svg><h3>Interviews</h3><p class="muted">Vox pops and on-location talks.</p></article>
-          <article class="use"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#headphones"/></svg><h3>Podcasters</h3><p class="muted">Remote and field segments.</p></article>
-          <article class="use"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#users"/></svg><h3>Teachers and teams</h3><p class="muted">Lessons, demos and voice notes.</p></article>
+          <article class="use use-photo"><figure class="use-img"><img src="assets/made-for/vlog.webp" alt="A traveller filming himself with a phone on a selfie stick, a camera on a tripod in front" loading="lazy" width="800" height="500" /></figure><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#video"/></svg><h3>Vloggers and reels</h3><p class="muted">Street, travel and event videos.</p></article>
+          <article class="use use-photo"><figure class="use-img"><img src="assets/made-for/interview.webp" alt="Two people in a seated interview, filmed by a camera on a tripod" loading="lazy" width="800" height="500" /></figure><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#mic"/></svg><h3>Interviews</h3><p class="muted">Vox pops and on-location talks.</p></article>
+          <article class="use use-photo"><figure class="use-img"><img src="assets/made-for/podcast.webp" alt="Two podcasters talking into microphones at a desk" loading="lazy" width="800" height="500" /></figure><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#headphones"/></svg><h3>Podcasters</h3><p class="muted">Remote and field segments.</p></article>
+          <article class="use use-photo"><figure class="use-img"><img src="assets/made-for/teams.webp" alt="A team meeting with a presenter in front of a screen" loading="lazy" width="800" height="500" /></figure><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#users"/></svg><h3>Teachers and teams</h3><p class="muted">Lessons, demos and voice notes.</p></article>
         </div>
       </div>
     </section>
 
     <section class="section" aria-labelledby="app-title">
-      <div class="container app-band card">
+      <div class="container app-band app-band-phone card">
         <div>
           <span class="eyebrow">Cenerino for Android</span>
           <h2 id="app-title">Record outside. Clean it up before you post.</h2>
@@ -151,16 +163,19 @@
             <a class="btn btn-ghost btn-lg" href="studio.html">Or use it in the browser</a>
           </div>
         </div>
-        <ul class="app-points">
-          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#offline"/></svg>Works without internet</li>
-          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#film"/></svg>Enhance camera videos</li>
-          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#library"/></svg>Library and quick edits</li>
-          <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#share"/></svg>Share to any app</li>
-        </ul>
+        <div class="tilt-stage" aria-hidden="true">
+          <div class="tilt-phone">
+            <img src="assets/whats-new/studio.webp" width="390" height="844" alt="" loading="lazy" />
+          </div>
+          <span class="tilt-chip tilt-chip-a"><svg class="icon icon-sm"><use href="assets/icons.svg#offline"/></svg>Works without internet</span>
+          <span class="tilt-chip tilt-chip-b"><svg class="icon icon-sm"><use href="assets/icons.svg#film"/></svg>Enhance camera videos</span>
+          <span class="tilt-chip tilt-chip-c"><svg class="icon icon-sm"><use href="assets/icons.svg#share"/></svg>Share to any app</span>
+        </div>
       </div>
     </section>
   </main>
   <!-- include:footer -->
   <script src="demo-compare.js" defer></script>
+  <script src="home.js" defer></script>
 </body>
 </html>
