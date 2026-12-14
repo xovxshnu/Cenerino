@@ -128,9 +128,9 @@
     unlocked = true;
     if (auto) setMuted(false);
     refresh();
-    for (const type of ['click', 'keydown', 'pointerup']) document.removeEventListener(type, unlock, true);
+    for (const type of ['click', 'keydown']) document.removeEventListener(type, unlock, true);
   };
-  for (const type of ['click', 'keydown', 'pointerup']) document.addEventListener(type, unlock, true);
+  for (const type of ['click', 'keydown']) document.addEventListener(type, unlock, true);
 
   for (const kind of ['before', 'after']) {
     audio[kind].addEventListener('play', refresh);
