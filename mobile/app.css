@@ -106,6 +106,8 @@ input:focus-visible + .switch { box-shadow: var(--focus); }
 /* Enhance */
 .session { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
 /* Long file names must never widen a screen past the phone width. */
+/* React mounts the Library into this wrapper; its children stay grid items of the screen. */
+.library-root { display: contents; }
 .app-screen > *, .session > *, .field > *, .results > * { min-width: 0; }
 .clip-card .clip-name, .clip-card .clip-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .clip-card { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4); border-radius: var(--r-lg); background: var(--c-surface); border: 1px solid var(--c-border); }

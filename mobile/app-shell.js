@@ -113,10 +113,8 @@ import { StatusBar, Style } from '@capacitor/status-bar';
     App.addListener('backButton', () => {
       const sheet = document.querySelector('[data-sheet].open');
       if (sheet) return closeSheet(sheet);
-      if ($('moveDialog').open) return $('moveDialog').close();
-      if (window.CenerinoLibrary?.filterSheetOpen()) return window.CenerinoLibrary.closeFilterSheet();
+      if (window.CenerinoLibrary?.handleBack()) return;
       if (!$('onboarding').classList.contains('hidden')) return finishOnboarding();
-      if (document.body.classList.contains('selection-mode')) return $('librarySelectToggle').click();
       if (document.body.classList.contains('nav-recording')) return;
       const current = window.CenerinoNav?.current();
       if (current && current !== 'studio') return window.CenerinoNav.show(current === 'enhance' ? 'studio' : 'studio');

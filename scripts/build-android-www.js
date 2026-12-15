@@ -50,6 +50,19 @@ async function build() {
     target: ['es2020'],
     outfile: path.join(out, 'native-save.js'),
   });
+  // React screens (src/, TypeScript). Built for production so React drops its dev-only checks.
+  await esbuild.build({
+    entryPoints: [path.join(root, 'src/library/main.tsx')],
+    bundle: true,
+    minify: true,
+    format: 'iife',
+    platform: 'browser',
+    target: ['es2020'],
+    jsx: 'automatic',
+    define: { 'process.env.NODE_ENV': '"production"' },
+    legalComments: 'eof',
+    outfile: path.join(out, 'library.js'),
+  });
   await esbuild.build({
     entryPoints: [path.join(root, 'mobile/app-shell.js')],
     bundle: true,

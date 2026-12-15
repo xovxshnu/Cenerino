@@ -18,6 +18,8 @@ on:
       - 'package*.json'
       - 'capacitor.config.json'
       - 'mobile/**'
+      - 'src/**'
+      - 'tsconfig.json'
       - 'scripts/build-android-www.js'
       - '.github/workflows/android.yml'
 jobs:
