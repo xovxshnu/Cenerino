@@ -2,6 +2,10 @@
 
 User-facing changes in each release. The Android app and the website ship together.
 
+## 1.6.5
+- The Library screen is rebuilt on a new foundation. It looks and works the same: search, filters, favourites, long-press to select, and share, move or delete several clips.
+- Sharing several clips now says how many were shared.
+
 ## 1.6.4
 - Settings: What's new now opens the new What's new page, and the About section links to the open-source licences.
 - Diagnostics show the engine as Outdoor AI or Standard AI.
