@@ -1,0 +1,43 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "cenerino-web",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "server.py",
+        "--port",
+        "8123",
+        "--port-attempts",
+        "1"
+      ],
+      "port": 8123
+    },
+    {
+      "name": "cenerino-app",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8124",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "www-android"
+      ],
+      "port": 8124
+    },
+    {
+      "name": "cenerino-site",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8125",
+        "--directory",
+        "www"
+      ],
+      "port": 8125
+    }
+  ]
+}
