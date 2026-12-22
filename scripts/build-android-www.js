@@ -3,10 +3,12 @@ const path = require('node:path');
 const esbuild = require('esbuild');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'www-android');
+const { version } = require('../package.json');
 async function build() {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  const mobileIndex = fs.readFileSync(path.join(root, 'mobile/index.html'), 'utf8').replaceAll('../assets/', 'assets/').replaceAll('../design/', 'design/');
+  const mobileIndex = fs.readFileSync(path.join(root, 'mobile/index.html'), 'utf8').replaceAll('../assets/', 'assets/').replaceAll('../design/', 'design/')
+    .replace('<html lang="en">', `<html lang="en" data-version="${version}" data-platform="android">`); // read by version-gate.js
   fs.writeFileSync(path.join(out, 'index.html'), mobileIndex);
   fs.mkdirSync(path.join(out, 'design'), { recursive: true });
   for (const [source, destination] of [
@@ -14,6 +16,7 @@ async function build() {
     ['design/tokens.css', 'design/tokens.css'],
     ['design/components.css', 'design/components.css'],
     ['app.js', 'app.js'],
+    ['version-gate.js', 'version-gate.js'],
     ['audio-processing.js', 'audio-processing.js'],
     ['audio-worker.mjs', 'audio-worker.mjs'],
     ['dfn3-chunk-worker.mjs', 'dfn3-chunk-worker.mjs'],

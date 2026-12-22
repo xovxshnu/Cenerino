@@ -3,6 +3,8 @@ const path = require('node:path');
 const esbuild = require('esbuild');
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'www');
+const { version } = require('../package.json');
+const { checkManifest } = require('./sign-manifest.js');
 const PAGES = ['index.html', 'studio.html', 'features.html', 'download.html', 'whats-new.html', 'changelog.html', 'help.html', 'privacy.html', '404.html'];
 const SITE_URL = 'https://xovxshnu.github.io/Cenerino/';
 
@@ -21,7 +23,7 @@ function renderChangelog() {
 }
 
 function renderPage(html) {
-  return html.replace(/^([ \t]*)<!-- include:([a-z]+) -->/gm, (_, indent, name) => {
+  return html.replace('<html lang="en">', `<html lang="en" data-version="${version}" data-platform="web">`).replace(/^([ \t]*)<!-- include:([a-z]+) -->/gm, (_, indent, name) => {
     const partial = name === 'changelog' ? renderChangelog() : fs.readFileSync(path.join(root, 'design', 'partials', `${name}.html`), 'utf8').trimEnd();
     return partial.split('\n').map(line => indent + line).join('\n');
   });
@@ -44,9 +46,10 @@ function licences() {
 }
 
 async function build() {
+  await checkManifest(version);
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  for (const file of ['styles.css', 'site.js', 'app.js', 'audio-processing.js', 'audio-worker.mjs', 'dfn3-chunk-worker.mjs', 'audio-alignment.mjs', 'favicon.svg', 'demo-compare.js', 'whats-new.js', 'download-demo.js', 'home.js']) {
+  for (const file of ['styles.css', 'site.js', 'app.js', 'version-gate.js', 'app-manifest.json', 'audio-processing.js', 'audio-worker.mjs', 'dfn3-chunk-worker.mjs', 'audio-alignment.mjs', 'favicon.svg', 'demo-compare.js', 'whats-new.js', 'download-demo.js', 'home.js']) {
     fs.copyFileSync(path.join(root, file), path.join(out, file));
   }
   // Pages: shared head, header and footer come from design/partials via <!-- include:name --> markers.

@@ -2,6 +2,11 @@
 
 User-facing changes in each release. The Android app and the website ship together.
 
+## 1.7.0
+- New **Steady volume** switch, on by default: quiet and loud sentences come out at the same level, and sudden shouts or knocks are held back.
+- New **Soft voice** switch: a warmer tone with gentler S sounds.
+- The app now checks for required updates. When a version is retired, it asks you to download the new one; your clips stay on the phone. You can stay offline for up to 7 days between checks.
+
 ## 1.6.5
 - The Library screen is rebuilt on a new foundation. It looks and works the same: search, filters, favourites, long-press to select, and share, move or delete several clips.
 - Sharing several clips now says how many were shared.

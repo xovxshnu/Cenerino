@@ -10,7 +10,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
   const native = Capacitor.isNativePlatform();
   const SETTINGS_KEY = 'cenerino.settings.v1';
   const ONBOARD_KEY = 'cenerino.onboarded.v1';
-  const defaults = { preset: 'studio', engine: 'dfn3', loudness: -16, autoEnhance: false, haptics: true };
+  const defaults = { preset: 'studio', engine: 'dfn3', loudness: -16, evenLevel: true, softVoice: false, autoEnhance: false, haptics: true };
   const load = () => { try { return { ...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; } catch { return { ...defaults }; } };
   let settings = load();
   let applying = false;
@@ -106,6 +106,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
     setTimeout(summarize, 0);
     if (!applying) buzz();
   }));
+  ['evenLevelToggle', 'softVoiceToggle'].forEach(id => $(id).addEventListener('change', () => buzz()));
   document.querySelectorAll('.engine').forEach(button => button.addEventListener('click', () => { if (!applying) buzz(); }));
 
   /* Android back button: sheet > dialog > onboarding > previous screen > exit. */
@@ -166,12 +167,16 @@ import { StatusBar, Style } from '@capacitor/status-bar';
     const loud = $('loudnessSlider');
     loud.value = String(settings.loudness);
     loud.dispatchEvent(new Event('input', { bubbles: true }));
+    $('evenLevelToggle').checked = settings.evenLevel;
+    $('softVoiceToggle').checked = settings.softVoice;
     summarize();
     applying = false;
   }
   $('setDefaultPreset').value = settings.preset;
   $('setDefaultEngine').value = settings.engine;
   $('setDefaultLoudness').value = String(settings.loudness);
+  $('setEvenLevel').checked = settings.evenLevel;
+  $('setSoftVoice').checked = settings.softVoice;
   $('setAutoEnhance').checked = settings.autoEnhance;
   $('setHaptics').checked = settings.haptics;
   const bind = (id, key, read) => $(id).addEventListener('change', () => {
@@ -183,6 +188,8 @@ import { StatusBar, Style } from '@capacitor/status-bar';
   bind('setDefaultPreset', 'preset', el => el.value);
   bind('setDefaultEngine', 'engine', el => el.value);
   bind('setDefaultLoudness', 'loudness', el => Number(el.value));
+  bind('setEvenLevel', 'evenLevel', el => el.checked);
+  bind('setSoftVoice', 'softVoice', el => el.checked);
   bind('setAutoEnhance', 'autoEnhance', el => el.checked);
   bind('setHaptics', 'haptics', el => el.checked);
   applyDefaults();

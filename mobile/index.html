@@ -119,6 +119,14 @@
           </div>
         </div>
 
+        <div class="field">
+          <span class="label">Voice</span>
+          <label class="toggle-row"><span><b>Steady volume</b><small>Every sentence equally loud, sudden shouts held back</small></span>
+            <span class="switch-wrap"><input type="checkbox" id="evenLevelToggle" checked /><span class="switch" aria-hidden="true"></span></span></label>
+          <label class="toggle-row"><span><b>Soft voice</b><small>Warmer tone, gentler S sounds</small></span>
+            <span class="switch-wrap"><input type="checkbox" id="softVoiceToggle" /><span class="switch" aria-hidden="true"></span></span></label>
+        </div>
+
         <button class="row-button" id="openAdvanced" type="button">
           <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#sliders"/></svg>
           <span>Advanced controls</span>
@@ -213,6 +221,10 @@
             <select id="setDefaultEngine"><option value="dfn3">Outdoor</option><option value="gtcrn">Standard</option></select></label>
           <label class="setting"><span><b>Loudness target</b><small>−16 LUFS suits social video</small></span>
             <select id="setDefaultLoudness"><option value="-14">−14 LUFS (louder)</option><option value="-16">−16 LUFS</option><option value="-19">−19 LUFS</option><option value="-23">−23 LUFS (broadcast)</option></select></label>
+          <label class="setting"><span><b>Steady volume</b><small>Every sentence equally loud</small></span>
+            <span class="switch-wrap"><input type="checkbox" id="setEvenLevel" checked /><span class="switch" aria-hidden="true"></span></span></label>
+          <label class="setting"><span><b>Soft voice</b><small>Warmer tone, gentler S sounds</small></span>
+            <span class="switch-wrap"><input type="checkbox" id="setSoftVoice" /><span class="switch" aria-hidden="true"></span></span></label>
           <label class="setting"><span><b>Enhance after recording</b><small>Start cleanup as soon as you stop</small></span>
             <span class="switch-wrap"><input type="checkbox" id="setAutoEnhance" /><span class="switch" aria-hidden="true"></span></span></label>
           <label class="setting"><span><b>Haptic feedback</b><small>Vibrate on record and save</small></span>
@@ -287,6 +299,7 @@
   </nav>
 
   <audio id="player" hidden></audio>
+  <script src="version-gate.js"></script>
   <script src="audio-processing.js"></script>
   <script src="app.js"></script>
   <script src="studio-app.js"></script>
