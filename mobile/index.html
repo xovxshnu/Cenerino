@@ -102,16 +102,6 @@
         <div id="saveNotice" class="notice hidden" role="status" aria-live="polite"></div>
 
         <div class="field">
-          <span class="label">Strength</span>
-          <div class="segmented" role="group" aria-label="Strength">
-            <button class="seg preset" data-preset="natural" type="button">Natural</button>
-            <button class="seg preset active" data-preset="studio" type="button">Studio</button>
-            <button class="seg preset" data-preset="maximum" type="button">Maximum</button>
-          </div>
-          <p class="seg-hint" id="presetHint">Balanced cleanup for most clips.</p>
-        </div>
-
-        <div class="field">
           <span class="label">AI engine</span>
           <div class="choice-group choice-group-2">
             <button class="choice engine active" data-engine="dfn3" type="button"><b><svg class="icon icon-sm" aria-hidden="true"><use href="../assets/icons.svg#wind"/></svg>Outdoor</b><small>Wind, traffic, crowd</small></button>
@@ -130,7 +120,7 @@
         <button class="row-button" id="openAdvanced" type="button">
           <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#sliders"/></svg>
           <span>Advanced controls</span>
-          <small class="mono" id="advancedSummary">90% · 50% · −16</small>
+          <small class="mono" id="advancedSummary">100% · 50% · −16</small>
           <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/icons.svg#chevron-right"/></svg>
         </button>
 
@@ -215,8 +205,6 @@
       <div class="settings-group">
         <h2 class="label">Defaults for new clips</h2>
         <div class="card settings-card">
-          <label class="setting"><span><b>Strength</b><small>Used when you open a clip</small></span>
-            <select id="setDefaultPreset"><option value="natural">Natural</option><option value="studio">Studio</option><option value="maximum">Maximum</option></select></label>
           <label class="setting"><span><b>AI engine</b><small>Outdoor handles wind and traffic</small></span>
             <select id="setDefaultEngine"><option value="dfn3">Outdoor</option><option value="gtcrn">Standard</option></select></label>
           <label class="setting"><span><b>Loudness target</b><small>−16 LUFS suits social video</small></span>
@@ -268,7 +256,7 @@
       <div class="sheet-grip" aria-hidden="true"></div>
       <div class="sheet-head"><h2 id="advTitle">Advanced controls</h2><button class="btn-icon" data-close-sheet type="button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#x"/></svg></button></div>
       <div class="sliders">
-        <label class="range"><span class="range-head">Noise reduction<output id="noiseReductionValue">90%</output></span><input id="noiseReductionSlider" type="range" min="0" max="100" value="90" /></label>
+        <label class="range"><span class="range-head">Noise reduction<output id="noiseReductionValue">100%</output></span><input id="noiseReductionSlider" type="range" min="0" max="100" value="100" /></label>
         <label class="range"><span class="range-head">Voice clarity<output id="voiceClarityValue">50%</output></span><input id="voiceClaritySlider" type="range" min="0" max="100" value="50" /></label>
         <label class="range"><span class="range-head">Loudness target<output id="loudnessValue">−16 LUFS</output></span><input id="loudnessSlider" type="range" min="-24" max="-12" value="-16" /></label>
       </div>

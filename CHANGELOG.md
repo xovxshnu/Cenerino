@@ -5,6 +5,7 @@ User-facing changes in each release. The Android app and the website ship togeth
 ## 1.7.0
 - New **Steady volume** switch, on by default: quiet and loud sentences come out at the same level, and sudden shouts or knocks are held back.
 - New **Soft voice** switch: a warmer tone with gentler S sounds.
+- The Strength choice is gone. Every clip now gets the strongest cleanup, which was called Maximum. Clips you already enhanced stay as they are until you enhance them again.
 - The app now checks for required updates. When a version is retired, it asks you to download the new one; your clips stay on the phone. You can stay offline for up to 7 days between checks.
 
 ## 1.6.5

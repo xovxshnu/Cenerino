@@ -54,7 +54,7 @@
           <div class="card studio-empty">
             <svg class="icon icon-xl" aria-hidden="true"><use href="assets/icons.svg#waveform"/></svg>
             <h2>No clip yet</h2>
-            <p class="muted">Record or import a clip to choose a preset, enhance it, and compare the result.</p>
+            <p class="muted">Record or import a clip to enhance it and compare the result.</p>
           </div>
 
           <section class="card session hidden" id="session" aria-label="Your clip">
@@ -67,16 +67,7 @@
             <div id="saveNotice" class="notice hidden" role="status" aria-live="polite"></div>
 
             <div class="field">
-              <span class="label">Step 2 · Strength</span>
-              <div class="choice-group choice-group-3">
-                <button class="choice preset" data-preset="natural" type="button"><b>Natural</b><small>Gentle, keeps room feel</small></button>
-                <button class="choice preset active" data-preset="studio" type="button"><b>Studio</b><small>Balanced</small></button>
-                <button class="choice preset" data-preset="maximum" type="button"><b>Maximum</b><small>Strongest cleanup</small></button>
-              </div>
-            </div>
-
-            <div class="field">
-              <span class="label">AI engine</span>
+              <span class="label">Step 2 · AI engine</span>
               <div class="choice-group choice-group-2">
                 <button class="choice engine active" data-engine="dfn3" type="button"><b><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#wind"/></svg>Outdoor <span class="badge">Default</span></b><small>Wind, traffic, crowd</small></button>
                 <button class="choice engine" data-engine="gtcrn" type="button"><b><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#zap"/></svg>Standard</b><small>Faster, lighter cleanup</small></button>
@@ -95,7 +86,7 @@
             <details class="disclosure">
               <summary><span><svg class="icon icon-sm inline" aria-hidden="true"><use href="assets/icons.svg#sliders"/></svg> Advanced controls</span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
               <div class="disclosure-body sliders">
-                <label class="range"><span class="range-head">Noise reduction<output id="noiseReductionValue">90%</output></span><input id="noiseReductionSlider" type="range" min="0" max="100" value="90" /></label>
+                <label class="range"><span class="range-head">Noise reduction<output id="noiseReductionValue">100%</output></span><input id="noiseReductionSlider" type="range" min="0" max="100" value="100" /></label>
                 <label class="range"><span class="range-head">Voice clarity<output id="voiceClarityValue">50%</output></span><input id="voiceClaritySlider" type="range" min="0" max="100" value="50" /></label>
                 <label class="range"><span class="range-head">Loudness target<output id="loudnessValue">−16 LUFS</output></span><input id="loudnessSlider" type="range" min="-24" max="-12" value="-16" /></label>
               </div>

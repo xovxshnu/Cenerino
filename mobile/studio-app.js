@@ -150,7 +150,7 @@ import { downloadClip } from '../src/library/save.ts';
         collection: previous?.collection || 'Inbox',
         favorite: Boolean(previous?.favorite),
         duration: detail.duration || 0,
-        preset: detail.preset || 'studio',
+        preset: detail.preset || 'maximum',
         controls: detail.controls || {},
         originalBlob: detail.originalBlob,
         enhancedBlob: detail.enhancedBlob || (sameEnhancement ? previous.enhancedBlob : null),
