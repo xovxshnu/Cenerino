@@ -21,10 +21,18 @@ class CenerinoRealtimeProcessor extends AudioWorkletProcessor {
       if(this.inputOffset===this.blockSize){const block=this.input.slice();this.port.postMessage({type:'input',samples:block,rms:rms(block),frame:++this.frames},[block.buffer]);this.inputOffset=0;}}
     if(this.bypass){for(let i=0;i<out.length;i++)out[i]=src[i]||0;}
     else {
-      if(!this.playing&&this.started&&this.ready.length){this.playing=this.ready.shift();this.playOffset=0;}
-      else if(!this.playing&&!this.started&&this.ready.length>=2){this.started=true;this.playing=this.ready.shift();this.playOffset=0;}
-      if(this.playing){const n=Math.min(out.length,this.playing.length-this.playOffset);out.set(this.playing.subarray(this.playOffset,this.playOffset+n));this.playOffset+=n;if(this.playOffset>=this.playing.length){this.playing=null;this.playOffset=0}if(n<out.length)out.fill(0,n);}
-      else out.fill(0);
+      if(!this.started&&this.ready.length>=2)this.started=true;
+      // A result block can end partway through this output buffer (blocks are only a multiple of
+      // 128 samples at some sample rates), so continue straight into the next one.
+      let filled=0;
+      while(this.started&&filled<out.length){
+        if(!this.playing){if(!this.ready.length)break;this.playing=this.ready.shift();this.playOffset=0;}
+        const n=Math.min(out.length-filled,this.playing.length-this.playOffset);
+        out.set(this.playing.subarray(this.playOffset,this.playOffset+n),filled);
+        filled+=n;this.playOffset+=n;
+        if(this.playOffset>=this.playing.length){this.playing=null;this.playOffset=0;}
+      }
+      if(filled<out.length)out.fill(0,filled);
     }
     if(++this.meterTick>=6){this.meterTick=0;this.port.postMessage({type:'meter',input:rms(src),output:rms(out),dropped:this.dropped});}
     return true;

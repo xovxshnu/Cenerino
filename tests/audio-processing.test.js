@@ -71,6 +71,47 @@ test('live stats export exact CSV header and keeps only the latest 3600 frames',
 test('live bypass returns the untouched microphone block',()=>{const mic=new Float32Array([.1,-.2,.3]),clean=new Float32Array([0,0,0]);assert.equal(Live.chooseLiveOutput(mic,clean,true),mic)});
 test('live GTCRN worker processes bounded 48 kHz frames for every preset',async()=>{for(const preset of ['studio','natural','maximum']){const {results}=await runRealtimeFrames(preset,3);assert.equal(results.length,3)}});
 test('live pipeline handles a full 10 seconds in 768-sample frames',async()=>{const {results}=await runRealtimeFrames('studio',625);const samples=results.flatMap(r=>Array.from(new Float32Array(r.samples)));const average=results.reduce((s,r)=>s+r.ms,0)/results.length,max=Math.max(...results.map(r=>r.ms));assert.equal(results.length,625);assert.equal(samples.length,48000*10);assert.ok(samples.every(Number.isFinite));assert.ok(Number.isFinite(average)&&Number.isFinite(max));console.log(`Realtime harness: average ${average.toFixed(3)} ms/frame, max ${max.toFixed(3)} ms/frame, factor ${(average/16).toFixed(4)}x`)});
+// Streams `input` through the live worker in 16 ms blocks and returns the joined output.
+function runRealtimeStream(preset,input,rate){
+  const size=Math.round(rate*.016),output=new Float32Array(Math.floor(input.length/size)*size);
+  return new Promise((resolve,reject)=>{
+    const worker=new Worker(path.join(__dirname,'../realtime-worker.mjs'));let offset=0;
+    const finish=(error)=>{clearTimeout(timeout);worker.terminate();error?reject(error):resolve(output)};
+    const timeout=setTimeout(()=>finish(new Error('Realtime worker timed out')),20000);
+    const next=()=>{if(offset>=output.length)return finish();worker.postMessage({type:'frame',samples:input.slice(offset,offset+size).buffer,sampleRate:rate,frame:offset/size})};
+    worker.on('error',finish);
+    worker.on('message',m=>{if(m.type==='failure')return finish(new Error(`${m.name}: ${m.message}`));if(m.type==='result'){output.set(new Float32Array(m.samples),offset);offset+=size}next()});
+    worker.postMessage({type:'init',preset});
+  });
+}
+test('live worker delays the original to match the cleaned voice before mixing',async()=>{
+  const {measureModelDelay}=await Alignment,{loadGtcrnModule}=await import('../vendor/gtcrn/index.mjs');
+  const model=await loadGtcrnModule({wasmBinary:fs.readFileSync(path.join(__dirname,'../vendor/gtcrn/gtcrn.wasm'))});
+  for(const rate of [48000,44100]){
+    const x=recordedVoice(2,rate),wetOnly=await runRealtimeStream('maximum',x,rate),mixed=await runRealtimeStream('studio',x,rate);
+    const delay=Math.round(measureModelDelay(model,48000)*rate/48000);assert.ok(delay>0);
+    // Maximum is 100% cleaned voice, so Studio must equal 84% of it plus 16% of the delayed original.
+    let worst=0;for(let i=delay;i<mixed.length;i++)worst=Math.max(worst,Math.abs(mixed[i]-(.84*wetOnly[i]+.16*x[i-delay])));
+    assert.ok(worst<1e-5,`${rate} Hz: largest mix error ${worst}`);
+  }
+});
+test('live worklet plays result blocks without gaps at every sample rate',()=>{
+  const source=fs.readFileSync(path.join(__dirname,'../realtime-worklet.js'),'utf8');
+  for(const rate of [48000,44100,32000,96000]){
+    let Processor;const inbox=[];
+    class AudioWorkletProcessor{constructor(){this.port={postMessage:m=>{if(m.type==='input')inbox.push(m.samples)}}}}
+    new Function('AudioWorkletProcessor','registerProcessor','sampleRate',source)(AudioWorkletProcessor,(name,type)=>{Processor=type},rate);
+    const node=new Processor(),played=[];let next=1;
+    for(let q=0;q<600;q++){
+      const input=Float32Array.from({length:128},()=>next++),out=new Float32Array(128);
+      node.process([[input]],[[out]]);played.push(...out);
+      while(inbox.length)node.port.onmessage({data:{type:'result',samples:inbox.shift()}});
+    }
+    const first=played.findIndex(v=>v!==0);assert.ok(first>0);
+    for(let i=first;i<played.length;i++)assert.equal(played[i],i-first+1,`${rate} Hz: gap at output sample ${i}`);
+    assert.equal(node.dropped,0);
+  }
+});
 test('GTCRN worker reduces synthetic pause noise relative to voice',async()=>{
   const x=recordedVoice(15),{result}=await runWorker(x,48000,'studio'),y=new Float32Array(result.channels[0]);let voiceIn=0,voiceOut=0,noiseIn=0,noiseOut=0,nVoice=0,nNoise=0;
   for(let i=0;i<x.length;i++){const phrase=(i/48000)%3;if(phrase>.26&&phrase<2.6){voiceIn+=x[i]*x[i];voiceOut+=y[i]*y[i];nVoice++}else if(phrase<.18||phrase>2.7){noiseIn+=x[i]*x[i];noiseOut+=y[i]*y[i];nNoise++}}
