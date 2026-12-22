@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
 import android.provider.DocumentsContract;
 import android.util.Base64;
 import android.webkit.MimeTypeMap;
@@ -92,6 +93,10 @@ public class SaveFolderPlugin extends Plugin {
     public void pick(PluginCall call) {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         intent.addFlags(ACCESS | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+        // Start in the current folder, or in Documents: Android refuses the top folder it would open.
+        Uri tree = tree();
+        Uri start = tree != null ? folderOf(tree) : DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Documents");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, start);
         try {
             startActivityForResult(call, intent, "picked");
         } catch (android.content.ActivityNotFoundException error) {

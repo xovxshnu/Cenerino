@@ -97,7 +97,7 @@ function createNativeSave({isNative,Filesystem,Directory,Share,Folder,FileReader
     try { return {...await writeToFolder(blob,fileName),location:folder.name}; }
     catch(error) {
       if(error?.stage==='encode')throw error;
-      return {...await writeTo(blob,fileName,Directory.Documents),location:`Documents, because “${folder.name}” could not be used`};
+      return {...await writeTo(blob,fileName,Directory.Documents),location:`Documents, because the chosen folder could not be used`};
     }
   }
 

@@ -51,7 +51,7 @@ test('a chosen folder that fails falls back to Documents and leaves no half file
     const fs=fakeFs(),folder=fakeFolder({failAt}),bytes=Buffer.from('RIFF small wav');
     const save=createNativeSave({isNative:()=>true,Filesystem:fs.Filesystem,Directory:fs.Directory,Share:{},Folder:folder.Folder,FileReaderClass:FakeReader});
     const r=await save.saveOrShare({blob:new Blob([bytes]),fileName:'a.wav'});
-    assert.match(r.location,/^Documents, because “Voice clips”/);
+    assert.match(r.location,/^Documents, because the chosen folder/);
     assert.ok(fs.files.get('a.wav').equals(bytes));
     assert.equal(folder.files.size,0);assert.equal(folder.aborted.length,failAt==='write'?1:0);
   }
