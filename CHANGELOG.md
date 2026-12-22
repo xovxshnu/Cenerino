@@ -6,6 +6,11 @@ User-facing changes in each release. The Android app and the website ship togeth
 - New **Steady volume** switch, on by default: quiet and loud sentences come out at the same level, and sudden shouts or knocks are held back.
 - New **Soft voice** switch: a warmer tone with gentler S sounds.
 - The Strength choice is gone. Every clip now gets the strongest cleanup, which was called Maximum. Clips you already enhanced stay as they are until you enhance them again.
+- Before / After has a play and pause button and a position bar, and switching between A and B keeps your place.
+- In the editor, drag on the waveform or the bar to move forward and back. Fade, gain and speed now show on the waveform as you change them.
+- Turning up the gain in the editor now really makes a clip louder. Before, clips that were already at full level stayed the same.
+- Choose where files are saved in Settings, under "Save files to". Documents is still the default.
+- A new opening animation and a short animated intro, with less text across the app.
 - The app now checks for required updates. When a version is retired, it asks you to download the new one; your clips stay on the phone. You can stay offline for up to 7 days between checks.
 
 ## 1.6.5

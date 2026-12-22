@@ -39,6 +39,17 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run android:sync
+      # Android only updates an app when both builds share a signing key. Keep one debug key in the
+      # build cache (never in the repo), so a new Cenerino Test installs over the last one.
+      - uses: actions/cache@v4
+        with:
+          path: ~/cenerino-debug-key
+          key: cenerino-debug-key-v1
+      - name: Create the debug key if the cache has none
+        run: |
+          mkdir -p ~/cenerino-debug-key
+          [ -f ~/cenerino-debug-key/debug.keystore ] || keytool -genkeypair -keystore ~/cenerino-debug-key/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          echo "ANDROID_USER_HOME=$HOME/cenerino-debug-key" >> "$GITHUB_ENV"
       - run: cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:

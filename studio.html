@@ -105,7 +105,12 @@
                 <button class="choice play-card" data-version="original" type="button"><b><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#play"/></svg>Original</b><small id="originalDuration">Unprocessed</small></button>
                 <button class="choice play-card active" data-version="enhanced" type="button"><b><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#play"/></svg>Enhanced</b><small id="enhancedDuration">Voice cleaned</small></button>
               </div>
-              <div class="now-playing muted" id="currentFile">Playing enhanced version</div>
+              <div class="compare-bar">
+                <button class="compare-play" id="comparePlay" type="button" aria-label="Play"><svg class="icon play-glyph" aria-hidden="true"><use href="assets/icons.svg#play"/></svg><svg class="icon pause-glyph" aria-hidden="true"><use href="assets/icons.svg#pause"/></svg></button>
+                <input id="compareSeek" type="range" min="0" max="1000" value="0" aria-label="Position" />
+                <span class="mono" id="compareTime">00:00 / 00:00</span>
+              </div>
+              <div class="sr-only" id="currentFile"></div>
               <div class="export-row">
                 <button class="btn btn-primary" id="saveBtn" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#download"/></svg>Enhanced WAV</button>
                 <button class="btn btn-primary hidden" id="saveVideoBtn" type="button"><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#film"/></svg>Enhanced video (MP4)</button>

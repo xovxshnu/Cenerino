@@ -43,7 +43,7 @@ export async function shareClips(clips: readonly Clip[]) {
       files,
       title: `${files.length} Cenerino audio clips`,
       share: true,
-      onSaved: () => announce(`Saved ${files.length} selected ${files.length === 1 ? 'clip' : 'clips'} to Documents. Opening share options…`),
+      onSaved: ({ location }) => announce(`Saving to ${location}…`),
       webDownload: list => { downloadAll(list); announce(`Downloaded ${list.length} audio files.`); },
       webShare: async list => {
         const shareFiles = list.map(file => new File([file.blob], file.fileName, { type: file.blob.type || 'audio/wav' }));

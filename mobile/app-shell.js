@@ -188,7 +188,35 @@ import { StatusBar, Style } from '@capacitor/status-bar';
   applyDefaults();
   // New clips start from the saved defaults, not whatever the last clip used.
   window.addEventListener('cenerino:clip', event => { if (event.detail?.originalBlob && !event.detail.enhancedBlob && !event.detail.id) applyDefaults(); });
-  if (navigator.storage?.estimate) navigator.storage.estimate().then(({ usage }) => { if (usage > 1048576) $('libraryUsage').textContent = `About ${(usage / 1048576).toFixed(0)} MB used on this phone`; }).catch(() => {});
+  if (navigator.storage?.estimate) navigator.storage.estimate().then(({ usage }) => { if (usage > 1048576) $('libraryUsage').textContent = `${(usage / 1048576).toFixed(0)} MB on this phone`; }).catch(() => {});
+
+  /* Save folder: Android's own folder picker. Other platforms use their normal downloads. */
+  const showFolder = info => {
+    const chosen = Boolean(info?.chosen);
+    $('saveFolderName').textContent = !chosen ? 'Documents' : info.available ? info.name : `${info.name} is missing. Using Documents.`;
+    $('saveFolderReset').classList.toggle('hidden', !chosen);
+  };
+  if (native) {
+    let folder = null;
+    const refreshFolder = () => folder?.get().then(showFolder).catch(() => {});
+    nativeSaveReady.then(save => { folder = save.folder; refreshFolder(); }).catch(() => {}); // from app.js
+    window.addEventListener('cenerino:screen', event => { if (event.detail.name === 'settings') refreshFolder(); });
+    $('saveFolderRow').addEventListener('click', async () => {
+      try {
+        const info = await folder?.pick();
+        if (!info) return;
+        showFolder(info);
+        if (!info.cancelled) toast(`Saving to ${info.name}`);
+      } catch (error) { toast(error.message || String(error), { error: true }); }
+    });
+    $('saveFolderReset').addEventListener('click', async () => {
+      try { showFolder(await folder.clear()); toast('Saving to Documents'); } catch (error) { toast(error.message || String(error), { error: true }); }
+    });
+  } else $('saveFolderRow').classList.add('hidden');
+
+  /* Opening: tap to skip. CSS hides it even if this script never runs. */
+  $('opening').addEventListener('pointerdown', () => $('opening').remove());
+  $('opening').addEventListener('animationend', event => { if (event.target === $('opening')) $('opening').remove(); });
 
   /* Onboarding */
   const track = $('onboardTrack'), dots = [...$('onboardDots').children];
@@ -197,6 +225,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
     slide = Math.max(0, Math.min(2, index));
     track.style.transform = `translateX(${-slide * 100}%)`;
     dots.forEach((dot, i) => dot.classList.toggle('active', i === slide));
+    [...track.children].forEach((el, i) => el.classList.toggle('active', i === slide)); // only the visible slide animates
     $('onboardNext').textContent = slide === 2 ? 'Get started' : 'Next';
   }
   function finishOnboarding() {
