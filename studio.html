@@ -84,6 +84,14 @@
               <small class="muted field-note">Outdoor downloads about 10 MB the first time; your browser keeps it cached.</small>
             </div>
 
+            <div class="field">
+              <span class="label">Voice</span>
+              <label class="toggle-row"><span><b>Steady volume</b><small>Every sentence equally loud, sudden shouts held back</small></span>
+                <span class="switch-wrap"><input type="checkbox" id="evenLevelToggle" checked /><span class="switch" aria-hidden="true"></span></span></label>
+              <label class="toggle-row"><span><b>Soft voice</b><small>Warmer tone, gentler S sounds</small></span>
+                <span class="switch-wrap"><input type="checkbox" id="softVoiceToggle" /><span class="switch" aria-hidden="true"></span></span></label>
+            </div>
+
             <details class="disclosure">
               <summary><span><svg class="icon icon-sm inline" aria-hidden="true"><use href="assets/icons.svg#sliders"/></svg> Advanced controls</span><svg class="icon icon-sm" aria-hidden="true"><use href="assets/icons.svg#chevron-down"/></svg></summary>
               <div class="disclosure-body sliders">
@@ -124,6 +132,7 @@
   </main>
   <!-- include:footer -->
   <audio id="player" hidden></audio>
+  <script src="version-gate.js"></script>
   <script src="audio-processing.js"></script>
   <script src="app.js"></script>
 </body>

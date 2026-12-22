@@ -237,3 +237,45 @@ test('Long clips run DeepFilterNet3 on several cores with the same quality',asyn
   assert.ok(Math.abs(a-b)<0.5,`sequential ${a.toFixed(2)} dB vs parallel ${b.toFixed(2)} dB`);
   const y=new Float32Array(many.result.channels[0]);assert.equal(y.length,n);assert.ok(y.every(Number.isFinite));
 });
+
+// Steady volume and Soft voice (1.7.0). Sentences are separated by pauses and recorded at different levels.
+function sentences(levelsDb,rate=48000,seconds=2,gap=.6){
+  const one=recordedVoice(2.6,rate).slice(Math.round(.25*rate),Math.round((.25+seconds)*rate)),step=one.length+Math.round(gap*rate),x=new Float32Array(step*levelsDb.length);
+  levelsDb.forEach((g,k)=>one.forEach((v,i)=>{x[k*step+i]=v*Math.pow(10,g/20)}));
+  const levels=y=>levelsDb.map((_,k)=>20*Math.log10(rms(y,k*step,k*step+one.length)));
+  return{x,levels,step,length:one.length};
+}
+const spread=v=>Math.max(...v)-Math.min(...v);
+test('steady volume brings quiet and loud sentences to the same level',()=>{
+  const {x,levels}=sentences([0,-10,4,-7]);
+  const off=Audio.process({sampleRate:48000,channels:[x]},{denoiser:c=>c}),on=Audio.process({sampleRate:48000,channels:[x]},{denoiser:c=>c,evenLevel:true,spikeControl:true});
+  assert.ok(spread(levels(off.channels[0]))>8,`without: ${spread(levels(off.channels[0])).toFixed(1)} dB`);
+  assert.ok(spread(levels(on.channels[0]))<3,`with: ${spread(levels(on.channels[0])).toFixed(1)} dB`);
+  assert.ok(on.output[0].truePeakDbtp<=-.95);assert.equal(on.evenLevel.phrases,4);assert.equal(off.evenLevel.enabled,false);
+});
+test('steady volume leaves speech that is already even untouched',()=>{
+  const {x}=sentences([0,0,0]),r=Audio.evenLevel([x],48000);
+  assert.equal(r.channels[0],x);assert.equal(r.info.phrases,3);assert.equal(r.info.maxGainDb,0);
+});
+test('steady volume does not lift background far below the voice, and handles silence',()=>{
+  const {x,step,length}=sentences([0,-30,0]),y=Audio.evenLevel([x],48000).channels[0];
+  const lift=20*Math.log10(rms(y,step,step+length)/rms(x,step,step+length));
+  assert.ok(Math.abs(lift)<2,`background moved ${lift.toFixed(1)} dB`);
+  for(const n of [1,480,48000]){const r=Audio.process({sampleRate:48000,channels:[new Float32Array(n)]},{denoiser:c=>c,evenLevel:true,spikeControl:true,softVoice:true});assert.equal(r.channels[0].length,n);assert.ok(r.channels[0].every(v=>v===0))}
+});
+test('stereo channels share one gain, so the balance is kept',()=>{
+  const {x}=sentences([0,-10]),right=x.map(v=>v*.5),r=Audio.tameSpikes(Audio.evenLevel([x,right],48000).channels,48000);
+  for(let i=0;i<x.length;i+=97)assert.ok(Math.abs(r.channels[1][i]-r.channels[0][i]*.5)<1e-6);
+});
+test('spike control turns down a sudden shout and leaves the rest alone',()=>{
+  const {x}=sentences([-14,-14,-14]),a=Math.round(3.2*48000),b=a+Math.round(.25*48000);
+  const loud=x.map((v,i)=>i>=a&&i<b?v*Math.pow(10,16/20):v),r=Audio.tameSpikes([loud],48000),y=r.channels[0];
+  assert.ok(20*Math.log10(rms(loud,a,b)/rms(y,a,b))>5,`only ${(20*Math.log10(rms(loud,a,b)/rms(y,a,b))).toFixed(1)} dB`);
+  assert.ok(Math.abs(20*Math.log10(rms(y,0,96000)/rms(loud,0,96000)))<.2);
+});
+test('soft voice lowers the bright band and keeps the body of the voice',()=>{
+  const rate=48000,x=recordedVoice(3,rate).map((v,i)=>v+.02*Math.sin(2*Math.PI*6000*i/rate)*(Math.abs(v)>.02?1:.2));
+  const run=soft=>Audio.process({sampleRate:rate,channels:[x]},{denoiser:c=>c,softVoice:soft}).channels[0];
+  const balance=y=>20*Math.log10(rms(Audio.zeroPhaseHighpass(y,rate,4500))/rms(y));
+  assert.ok(balance(run(false))-balance(run(true))>2.5,`${(balance(run(false))-balance(run(true))).toFixed(1)} dB softer`);
+});

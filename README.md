@@ -20,6 +20,21 @@ GTCRN is a lightweight single-channel speech enhancer, not an Adobe Podcast impl
 
 Import a phone video (MP4/MOV) like an audio file. The app decodes its audio track and enhances it as usual. After that, **Enhanced video (MP4)** writes a new MP4. The video stream is copied packet by packet, so there is no re-encode and no quality loss, and the rotation is kept. The audio is encoded as AAC when the device supports it (Android Chrome and WebView) or as Opus otherwise. The AAC priming samples are trimmed, so the audio stays in sync. All of this runs on the device through WebCodecs and [Mediabunny](https://github.com/Vanilagy/mediabunny) (MPL-2.0, unmodified, bundled into `video-remux.js` with its license header). The bundle is about 140 KB gzipped and loads only when a video is opened. In the APK, large files are saved in 3 MB chunks.
 
+### Steady volume and Soft voice
+
+Both run after the denoiser in `audio-processing.js`. `evenLevel()` finds phrases with the VAD and gives each one a slow gain toward the middle phrase level; `tameSpikes()` turns down moments far above the speech level. Soft voice lowers the band above 3 kHz by 4 dB and uses a stronger de-esser. `process()` leaves all three off unless asked, so the eval baseline is unchanged; the app and website switch Steady volume on.
+
+### Version lock
+
+`version-gate.js` downloads `app-manifest.json` from the website, checks the owner's signature and blocks versions below `minVersion`. The Android app also needs one successful check every 7 days. Versions before 1.7.0 have no lock. To retire old versions, publish the new release first, then:
+
+```sh
+node scripts/sign-manifest.js sign --min 1.8.0
+node scripts/sign-manifest.js check
+```
+
+Commit `app-manifest.json` and deploy the website. The private key is `~/cenerino-signing/manifest-private.pem` on the owner's computer. Back it up; it must never be committed or added to CI. The website build stops if the manifest is missing, badly signed, or would lock the version being built. The lock stops normal use of old versions; it cannot stop someone who modifies the app.
+
 ### Model and licenses
 
 The bundled runtime is `@sapphi-red/gtcrn-wasm` 0.0.3, MIT licensed. Its model is derived from the official Xiaobin-Rong GTCRN implementation, also MIT licensed; the bundled FFT includes pffft/UCAR notices retained in the runtime file. See `vendor/gtcrn/NOTICE.txt` and `vendor/gtcrn/LICENSE`.

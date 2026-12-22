@@ -308,6 +308,98 @@ function softExpander(x,sr,analysis,{ratio=2,maxReductionDb=12,attackMs=5,releas
   return{y,meanNoiseGainDb:noiseFrames?noiseSum/noiseFrames:0,minNoiseGainDb:noiseFrames?noiseMin:0,frames:noiseFrames};
 }
 
+// Average the channels' power, so one gain curve drives every channel and the stereo image holds.
+function linkedPower(channels){
+  if(channels.length===1)return channels[0];
+  const y=new Float32Array(channels[0].length);
+  for(let i=0;i<y.length;i++){let s=0;for(const c of channels)s+=c[i]*c[i];y[i]=Math.sqrt(s/channels.length)}
+  return y;
+}
+
+// Multiply every channel by a per-frame dB curve, interpolated between frame centres.
+function applyGainCurve(channels,gainsDb,hop){
+  const last=gainsDb.length-1;
+  return channels.map(c=>{
+    const y=new Float32Array(c.length);
+    for(let i=0;i<c.length;i++){
+      const p=clamp(i/hop-.5,0,last),k=Math.floor(p),g=gainsDb[k]+(gainsDb[Math.min(last,k+1)]-gainsDb[k])*(p-k);
+      y[i]=c[i]*Math.pow(10,g/20);
+    }
+    return y;
+  });
+}
+
+function smoothCurve(values,radius){
+  let v=values;
+  for(let pass=0;pass<2;pass++){
+    const sums=new Float64Array(v.length+1),out=new Float32Array(v.length);
+    for(let i=0;i<v.length;i++)sums[i+1]=sums[i]+v[i];
+    for(let i=0;i<v.length;i++){const a=Math.max(0,i-radius),b=Math.min(v.length,i+radius+1);out[i]=(sums[b]-sums[a])/(b-a)}
+    v=out;
+  }
+  return v;
+}
+
+// Even level: bring quiet and loud sentences to the same loudness. The VAD splits the clip into
+// phrases. Inside a phrase the level is averaged over up to 3 s, so a short sentence gets one gain
+// and a long one is followed slowly, without pumping on syllables. Pauses take a gain between their
+// neighbours. Phrases far below the speech level are treated as background and are not lifted.
+function evenLevel(channels,sr,{windowSeconds=3,amount=.9,maxBoostDb=10,maxCutDb=12,evenEnoughDb=1.5,minPhraseMs=250,joinMs=200,backgroundDb=22}={}){
+  const info={enabled:true,phrases:0,spreadBeforeDb:0,minGainDb:0,maxGainDb:0},mono=linkedPower(channels);
+  const {frameActive,levels}=speechAnalysis(mono,sr,{hangoverMs:60}),hop=Math.max(1,Math.round(sr*.01)),n=levels.length;
+  const runs=[];
+  for(let i=0;i<n;i++){
+    if(!frameActive[i])continue;
+    const last=runs[runs.length-1];
+    if(last&&i-last.b<=joinMs/10)last.b=i+1;else runs.push({a:i,b:i+1});
+  }
+  const power=new Float64Array(n+1),count=new Float64Array(n+1);
+  for(let i=0;i<n;i++){power[i+1]=power[i]+(frameActive[i]?Math.pow(10,levels[i]/10):0);count[i+1]=count[i]+frameActive[i]}
+  const level=(a,b)=>10*Math.log10((power[b]-power[a])/Math.max(1,count[b]-count[a])+1e-20);
+  const all=runs.filter(r=>r.b-r.a>=minPhraseMs/10).map(r=>({...r,db:level(r.a,r.b)}));
+  const loudest=Math.max(...all.map(r=>r.db)),phrases=all.filter(r=>r.db>loudest-backgroundDb);
+  if(!phrases.length){info.enabled=false;return{channels,info}}
+  // Aim for the middle phrase (weighted by length), so the overall level barely moves.
+  const sorted=[...phrases].sort((x,y)=>x.db-y.db),half=sorted.reduce((s,r)=>s+r.b-r.a,0)/2;
+  let seen=0,target=sorted[0].db;
+  for(const r of sorted){seen+=r.b-r.a;target=r.db;if(seen>=half)break}
+  const gains=new Float32Array(n),radius=Math.round(windowSeconds*50);
+  phrases.forEach((r,k)=>{
+    for(let i=r.a;i<r.b;i++)gains[i]=clamp((target-level(Math.max(r.a,i-radius),Math.min(r.b,i+radius+1)))*amount,-maxCutDb,maxBoostDb);
+    const from=k?phrases[k-1].b:0,g1=gains[r.a],g0=k?gains[from-1]:g1;
+    for(let i=from;i<r.a;i++)gains[i]=g0+(g1-g0)*(i-from+1)/(r.a-from+1);
+  });
+  const end=phrases[phrases.length-1].b;gains.fill(gains[end-1],end);
+  const curve=smoothCurve(gains,6);
+  info.phrases=phrases.length;info.spreadBeforeDb=loudest-sorted[0].db;
+  info.minGainDb=curve.reduce((a,b)=>Math.min(a,b));info.maxGainDb=curve.reduce((a,b)=>Math.max(a,b));
+  // Speech that is already even is left exactly as it was.
+  if(info.minGainDb>-evenEnoughDb&&info.maxGainDb<evenEnoughDb){info.minGainDb=info.maxGainDb=0;return{channels,info}}
+  return{channels:applyGainCurve(channels,curve,hop),info};
+}
+
+// Spike control: turn down shouts, laughs and knocks that jump well above the speech level.
+// The gain is ready before the spike arrives, and normal syllable peaks stay under the threshold.
+function tameSpikes(channels,sr,{thresholdDb=6,ratio=5,maxReductionDb=14,releaseMs=120}={}){
+  const info={enabled:true,activeFrames:0,maxReductionDb:0},mono=linkedPower(channels);
+  const analysis=speechAnalysis(mono,sr),hop=Math.max(1,Math.round(sr*.005)),n=Math.ceil(mono.length/hop);
+  // The upper-middle active frame is a steady reference: a few very loud frames cannot raise it.
+  const active=analysis.levels.filter((v,i)=>analysis.frameActive[i]),speechDb=percentile(active,.75);
+  if(!active.length||speechDb<-65){info.enabled=false;return{channels,info}}
+  const wanted=new Float32Array(n);
+  for(let f=0;f<n;f++){
+    const over=db(frameRms(mono,f*hop-hop/2|0,hop*2))-speechDb-thresholdDb;
+    if(over>0){wanted[f]=Math.min(maxReductionDb,over*(1-1/ratio));info.activeFrames++}
+  }
+  if(!info.activeFrames)return{channels,info};
+  const release=Math.exp(-hop/(sr*releaseMs/1000)),gains=new Float32Array(n);let held=0;
+  for(let f=0;f<n;f++){
+    let ahead=wanted[f];for(let k=1;k<=2&&f+k<n;k++)ahead=Math.max(ahead,wanted[f+k]);
+    held=Math.max(ahead,held*release);gains[f]=-held;info.maxReductionDb=Math.max(info.maxReductionDb,held);
+  }
+  return{channels:applyGainCurve(channels,smoothCurve(gains,1),hop),info};
+}
+
 function metrics(x,sr){
   let peak=0,s=0;
   for(const v of x){peak=Math.max(peak,Math.abs(v));s+=v*v}
@@ -334,7 +426,7 @@ function prepareDenoiseInput(input,{inputNormalize=true}={}){
   return normalizeForDenoise(channels,input.sampleRate,inputNormalize);
 }
 
-function process(input,{preset='studio',targetLufs=-16,peakCeilingDbtp=-1,onStage=()=>{},denoiser=null,noiseReduction,voiceClarity=50,inputNormalize=true,adaptiveLowCut:useAdaptiveLowCut=true,deEsser:useDeEsser=true,speechGain=true,expander=null,expanderRatio=2,expanderMaxReductionDb=12,expanderThresholdOffsetDb=3,bypass={}}={}){
+function process(input,{preset='studio',targetLufs=-16,peakCeilingDbtp=-1,onStage=()=>{},denoiser=null,noiseReduction,voiceClarity=50,inputNormalize=true,adaptiveLowCut:useAdaptiveLowCut=true,deEsser:useDeEsser=true,speechGain=true,evenLevel:useEvenLevel=false,spikeControl=false,softVoice=false,expander=null,expanderRatio=2,expanderMaxReductionDb=12,expanderThresholdOffsetDb=3,bypass={}}={}){
   if(!input||!input.channels?.length||!input.channels[0]?.length)throw new Error('Audio is empty');
   const cfg=PRESETS[preset]||PRESETS.studio,sr=input.sampleRate;
   if(!Number.isFinite(sr)||sr<8000||sr>192000)throw new RangeError(`Unsupported sample rate: ${sr}`);
@@ -366,12 +458,19 @@ function process(input,{preset='studio',targetLufs=-16,peakCeilingDbtp=-1,onStag
     const r=adaptiveLowCut(cleaned,sr);lowCut.push(r.info);return r.y;
   });
   onStage('compression');
+  const evened=useEvenLevel?evenLevel(denoised,sr):{channels:denoised,info:{enabled:false}};
+  const tamed=spikeControl?tameSpikes(evened.channels,sr):{channels:evened.channels,info:{enabled:false}};
   const clarityGainDb=cleanMode?0:clamp((Number(voiceClarity)-50)*0.05,-2.5,2.5);
   const compressionRatio=cleanMode?1:cfg.compression;
   const deEssInfo=[];
-  const compressed=denoised.map(c=>{
+  const compressed=tamed.channels.map(c=>{
     const leveled=bypass.compression?c:compress(c,sr,compressionRatio);
     const shaped=Math.abs(clarityGainDb)<0.01?leveled:biquad(leveled,sr,'highshelf',Math.min(3400,sr*0.42),0.707,clarityGainDb);
+    if(softVoice){
+      // Soft tone: ease the bright edge and hold back sharp S sounds, on clean recordings too.
+      const r=deEss(biquad(shaped,sr,'highshelf',Math.min(3000,sr*.42),.707,-4),sr,{thresholdDb:-9,ratio:4});
+      deEssInfo.push(r.info);return r.y;
+    }
     if(!useDeEsser||cleanMode||bypass.deEsser){deEssInfo.push({enabled:false});return shaped}
     const r=deEss(shaped,sr);deEssInfo.push(r.info);return r.y;
   });
@@ -426,6 +525,7 @@ function process(input,{preset='studio',targetLufs=-16,peakCeilingDbtp=-1,onStag
     input:before,output:after,targetLufs:desiredLufs,appliedGainDb:gainDb,peakCeilingDbtp,
     inputNormalization:{enabled:inputNormalize,gainDb:inputGainDb,inputSpeechDb},
     speechGain:{enabled:speechGain,speechLufs,appliedGainDb:gainDb},
+    evenLevel:evened.info,spikeControl:tamed.info,softVoice:!!softVoice,
     expander:expanderInfo,lowCut,deEsser:deEssInfo,
     inputSnrDb,cleanMode,compressionRatio,
     diagnostics:{
@@ -452,5 +552,5 @@ function encodeWav(input){
 
 function performanceNow(){return typeof performance!=='undefined'&&performance.now?performance.now():Date.now()}
 
-return{PRESETS,process,metrics,loudness,truePeak,denoise,encodeWav,highpass,compress,peakLimit,biquad,speechAnalysis,speechLevelDb,softExpander,adaptiveLowCut,zeroPhaseHighpass,deEss,prepareDenoiseInput};
+return{PRESETS,process,metrics,loudness,truePeak,denoise,encodeWav,highpass,compress,peakLimit,biquad,speechAnalysis,speechLevelDb,softExpander,adaptiveLowCut,zeroPhaseHighpass,deEss,evenLevel,tameSpikes,prepareDenoiseInput};
 });

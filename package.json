@@ -1,11 +1,11 @@
 {
   "name": "cenerino-audio-studio",
-  "version": "1.6.5",
+  "version": "1.7.0",
   "private": true,
   "type": "commonjs",
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
-    "test": "tsc --noEmit -p . && node --test tests/audio-processing.test.js tests/eval-harness.test.js tests/native-save.test.js tests/library-clips.test.mts",
+    "test": "tsc --noEmit -p . && node --test tests/audio-processing.test.js tests/eval-harness.test.js tests/native-save.test.js tests/library-clips.test.mts tests/version-gate.test.js",
     "build:www": "node scripts/build-www.js",
     "android:sync": "npm run build:android-www && cap sync android",
     "android:build": "npm run android:sync && cd android && ./gradlew assembleDebug",
