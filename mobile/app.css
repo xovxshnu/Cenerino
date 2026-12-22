@@ -110,10 +110,6 @@ h1, h2, h3, p { margin: 0; }
 .clip-card .clip-sub { font-size: var(--fs-12); color: var(--c-text-muted); }
 .clip-card .btn-icon { border: 0; }
 .field { display: grid; gap: var(--s-2); }
-.segmented { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: var(--r-md); background: var(--c-surface); border: 1px solid var(--c-border); }
-.seg { min-height: 40px; border: 0; border-radius: var(--r-sm); background: none; color: var(--c-text-muted); font-size: var(--fs-14); font-weight: 600; transition: background var(--t-fast), color var(--t-fast); }
-.seg.active { background: var(--c-surface-3); color: var(--c-text); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset; }
-.seg-hint { font-size: var(--fs-12); color: var(--c-text-muted); }
 .row-button { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 52px; padding: 0 var(--s-4); border-radius: var(--r-md); background: var(--c-surface); border: 1px solid var(--c-border); text-align: left; font-size: var(--fs-14); font-weight: 500; }
 .row-button > span { flex: 1; }
 .row-button small { color: var(--c-text-muted); font-size: var(--fs-12); }
@@ -233,7 +229,7 @@ body.selection-mode[data-screen='library'] .tab-bar::before { display: none; }
 /* Edit */
 .editor-source { font-size: var(--fs-12); color: var(--c-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .editor-wave-wrap { display: grid; gap: var(--s-1); }
-.editor-wave { width: 100%; height: 170px; border-radius: var(--r-lg); border: 1px solid var(--c-border); touch-action: none; cursor: ew-resize; }
+.editor-wave { width: 100%; height: 170px; border-radius: var(--r-lg); border: 1px solid var(--c-border); touch-action: pan-y; cursor: ew-resize; }
 .editor-ruler { display: flex; justify-content: space-between; padding: 0 2px; font-size: 11px; color: var(--c-text-subtle); }
 .selection-readout { text-align: center; font-size: var(--fs-14); color: var(--c-text-muted); }
 .tool-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-2); }
@@ -244,12 +240,6 @@ body.selection-mode[data-screen='library'] .tab-bar::before { display: none; }
 .tool-panel { display: grid; gap: var(--s-4); padding: var(--s-4); border-radius: var(--r-lg); background: var(--c-surface); border: 1px solid var(--c-border); }
 .trim-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
 .num-field { display: grid; gap: var(--s-2); }
-.preview-row { display: flex; align-items: center; gap: var(--s-3); }
-.preview-play { width: 48px; height: 48px; flex: none; }
-.preview-play.is-playing { border-color: var(--c-accent-line); color: var(--c-accent); }
-.preview-track { flex: 1; height: 6px; border-radius: 3px; background: var(--c-surface-3); overflow: hidden; }
-.preview-track span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a897ff, #8365f3); border-radius: 3px; transition: width 0.25s linear; }
-.preview-time { font-size: var(--fs-12); color: var(--c-text-muted); }
 .fine-print { font-size: var(--fs-12); color: var(--c-text-muted); text-align: center; }
 
 /* Recent recordings on Studio */
@@ -282,8 +272,6 @@ body.selection-mode[data-screen='library'] .tab-bar::before { display: none; }
 .onboarding.closing { opacity: 0; }
 .onboard-track { display: flex; min-width: 0; width: 100%; transition: transform var(--t-base); }
 .onboard-slide { flex: 0 0 100%; display: grid; align-content: center; justify-items: center; gap: var(--s-5); padding: 0 var(--s-8); text-align: center; }
-.onboard-art { width: 132px; height: 132px; display: grid; place-items: center; border-radius: 36px; background: var(--c-accent-soft); border: 1px solid var(--c-accent-line); color: var(--c-accent); margin-bottom: var(--s-4); }
-.onboard-art .icon { width: 56px; height: 56px; stroke-width: 1.5; }
 .onboard-slide h1 { font-size: var(--fs-28); font-weight: 700; letter-spacing: -0.02em; }
 .onboard-slide p { color: var(--c-text-muted); font-size: var(--fs-16); max-width: 320px; }
 .onboard-foot { display: grid; gap: var(--s-6); padding: 0 var(--s-5); }
@@ -297,3 +285,80 @@ body.selection-mode[data-screen='library'] .tab-bar::before { display: none; }
 .notice { font-size: var(--fs-14); }
 #enhanceScreen:has(#results:not(.hidden)) .sticky-cta { display: none; }
 .is-recording .rec-timer { font-family: var(--font-sans); font-weight: 600; }
+
+/* Opening: the parrot appears, its rough voice turns smooth, then it fades. Only transform and
+   opacity move, which every phone's graphics chip handles without slowing the app down. */
+.opening { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; background: var(--c-bg); animation: opening-out 0.35s ease 1.75s both; }
+.opening-stage { display: grid; justify-items: center; gap: var(--s-5); }
+.opening img { width: 128px; height: auto; animation: opening-bird 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.opening b { padding-left: 0.32em; font-size: var(--fs-20); letter-spacing: 0.32em; animation: opening-in 0.5s ease 0.35s both; }
+.opening-voice { display: flex; align-items: center; gap: 5px; height: 44px; animation: opening-in 0.3s ease 0.25s both; }
+.opening-voice i { width: 4px; height: 100%; border-radius: 2px; background: var(--c-accent); animation: voice-clean 1.2s ease 0.35s both; }
+.opening > small { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-bottom) + var(--s-8)); text-align: center; font-size: var(--fs-12); letter-spacing: 0.04em; color: var(--c-text-muted); animation: opening-in 0.5s ease 0.4s both; }
+@keyframes opening-out { to { opacity: 0; visibility: hidden; } }
+@keyframes opening-in { from { opacity: 0; } }
+@keyframes opening-bird { from { opacity: 0; transform: translateY(10px) scale(0.92); } }
+/* --rough is the noisy height and --clean the enhanced one. */
+@keyframes voice-clean {
+  0%, 24% { transform: scaleY(var(--rough)); opacity: 0.45; }
+  12%, 36% { transform: scaleY(calc(1.15 - var(--rough))); opacity: 0.45; }
+  75%, 100% { transform: scaleY(var(--clean)); opacity: 1; }
+}
+.opening-voice i:nth-child(1) { --rough: 0.35; --clean: 0.26; }
+.opening-voice i:nth-child(2) { --rough: 0.9; --clean: 0.42; }
+.opening-voice i:nth-child(3) { --rough: 0.5; --clean: 0.49; }
+.opening-voice i:nth-child(4) { --rough: 1; --clean: 0.76; }
+.opening-voice i:nth-child(5) { --rough: 0.3; --clean: 0.7; }
+.opening-voice i:nth-child(6) { --rough: 0.8; --clean: 0.97; }
+.opening-voice i:nth-child(7) { --rough: 0.45; --clean: 0.78; }
+.opening-voice i:nth-child(8) { --rough: 0.95; --clean: 0.97; }
+.opening-voice i:nth-child(9) { --rough: 0.4; --clean: 0.7; }
+.opening-voice i:nth-child(10) { --rough: 0.85; --clean: 0.76; }
+.opening-voice i:nth-child(11) { --rough: 0.3; --clean: 0.49; }
+.opening-voice i:nth-child(12) { --rough: 0.7; --clean: 0.42; }
+.opening-voice i:nth-child(13) { --rough: 0.5; --clean: 0.26; }
+
+/* Intro pictures. Only the slide on screen moves. */
+.intro-art { position: relative; width: 240px; height: 200px; display: grid; place-items: center; margin-bottom: var(--s-4); }
+.intro-art * { animation-play-state: paused; }
+.onboard-slide.active .intro-art * { animation-play-state: running; }
+.intro-mic { width: 96px; height: 96px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: radial-gradient(circle at 35% 30%, #b9a6ff 0%, #8f72f6 45%, #6545d8 100%); }
+.intro-mic .icon { width: 40px; height: 40px; }
+.intro-ring { position: absolute; width: 96px; height: 96px; border-radius: 50%; border: 2px solid var(--c-accent); opacity: 0; animation: intro-ring 2.4s ease-out infinite; }
+.intro-ring + .intro-ring { animation-delay: 1.2s; }
+@keyframes intro-ring { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.05); opacity: 0; } }
+.intro-clean { grid-template-rows: auto auto; gap: var(--s-4); align-content: center; }
+.intro-clean img { width: 104px; height: auto; }
+.intro-wave { display: flex; align-items: center; gap: 6px; height: 56px; }
+.intro-wave i { width: 5px; height: 100%; border-radius: 3px; background: var(--c-accent); animation: voice-clean 2.2s ease infinite alternate; }
+.intro-share { gap: var(--s-5); align-content: center; }
+.intro-ab { position: relative; display: grid; grid-template-columns: 72px 72px; padding: 6px; border-radius: var(--r-full); background: var(--c-surface-2); border: 1px solid var(--c-border); font-size: var(--fs-20); font-weight: 700; }
+.intro-ab span { z-index: 1; height: 56px; display: grid; place-items: center; }
+.intro-ab em { position: absolute; top: 6px; left: 6px; width: 72px; height: 56px; border-radius: var(--r-full); background: var(--c-accent); opacity: 0.55; animation: intro-ab 2.6s ease-in-out infinite alternate; }
+@keyframes intro-ab { 0%, 35% { transform: none; } 65%, 100% { transform: translateX(72px); } }
+.intro-send { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; color: var(--c-accent); background: var(--c-accent-soft); border: 1px solid var(--c-accent-line); animation: intro-send 1.3s ease-in-out infinite alternate; }
+@keyframes intro-send { to { transform: translateY(-6px); } }
+.intro-wave i:nth-child(1) { --rough: 0.35; --clean: 0.25; }
+.intro-wave i:nth-child(2) { --rough: 0.8; --clean: 0.36; }
+.intro-wave i:nth-child(3) { --rough: 0.3; --clean: 0.42; }
+.intro-wave i:nth-child(4) { --rough: 0.5; --clean: 0.62; }
+.intro-wave i:nth-child(5) { --rough: 0.95; --clean: 0.6; }
+.intro-wave i:nth-child(6) { --rough: 0.5; --clean: 0.85; }
+.intro-wave i:nth-child(7) { --rough: 0.3; --clean: 0.73; }
+.intro-wave i:nth-child(8) { --rough: 0.85; --clean: 0.98; }
+.intro-wave i:nth-child(9) { --rough: 0.9; --clean: 0.78; }
+.intro-wave i:nth-child(10) { --rough: 0.45; --clean: 0.98; }
+.intro-wave i:nth-child(11) { --rough: 0.7; --clean: 0.73; }
+.intro-wave i:nth-child(12) { --rough: 1; --clean: 0.85; }
+.intro-wave i:nth-child(13) { --rough: 0.4; --clean: 0.6; }
+.intro-wave i:nth-child(14) { --rough: 0.35; --clean: 0.62; }
+.intro-wave i:nth-child(15) { --rough: 0.8; --clean: 0.42; }
+.intro-wave i:nth-child(16) { --rough: 0.3; --clean: 0.36; }
+.intro-wave i:nth-child(17) { --rough: 0.5; --clean: 0.25; }
+
+/* Phones set to "Remove animations" see still pictures and a short fade. */
+@media (prefers-reduced-motion: reduce) {
+  .opening *, .intro-art * { animation: none !important; }
+  .opening-voice i, .intro-wave i { transform: scaleY(var(--clean)); }
+  .opening { animation: opening-out 0.2s linear 0.9s both; }
+}

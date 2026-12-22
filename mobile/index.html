@@ -15,23 +15,33 @@
 <body>
   <aside id="fileOriginNotice" class="notice error hidden" role="alert">Cenerino needs to run through its local server for audio enhancement. Start it using run.sh.</aside>
 
+  <!-- Opening animation: CSS only, so it runs on every phone and always goes away by itself. -->
+  <div class="opening" id="opening" aria-hidden="true">
+    <div class="opening-stage">
+      <img src="../assets/cenerino-mark.png" alt="" />
+      <div class="opening-voice"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <b>CENERINO</b>
+    </div>
+    <small>Powered by Teenofes</small>
+  </div>
+
   <!-- Onboarding (first launch) -->
   <div class="onboarding hidden" id="onboarding" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
     <div class="onboard-track" id="onboardTrack">
-      <section class="onboard-slide">
-        <div class="onboard-art"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#mic"/></svg></div>
-        <h1 id="onboardTitle">Record anywhere.</h1>
-        <p>Street, wind, traffic, crowds. Record your voice or import a video from your camera.</p>
+      <section class="onboard-slide active">
+        <div class="intro-art intro-record" aria-hidden="true"><span class="intro-ring"></span><span class="intro-ring"></span><span class="intro-mic"><svg class="icon"><use href="../assets/icons.svg#mic"/></svg></span></div>
+        <h1 id="onboardTitle">Record anywhere</h1>
+        <p>Or import audio and video.</p>
       </section>
       <section class="onboard-slide">
-        <div class="onboard-art"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#wand"/></svg></div>
-        <h1>Clean it on your phone.</h1>
-        <p>The Outdoor AI engine removes background noise right here. Nothing is uploaded, and it works offline.</p>
+        <div class="intro-art intro-clean" aria-hidden="true"><img src="../assets/cenerino-mark.png" alt="" /><div class="intro-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <h1>Noise out, voice in</h1>
+        <p>All on your phone. Works offline.</p>
       </section>
       <section class="onboard-slide">
-        <div class="onboard-art"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#film"/></svg></div>
-        <h1>Compare and share.</h1>
-        <p>Flip between before and after, then save a WAV or your video with clean sound.</p>
+        <div class="intro-art intro-share" aria-hidden="true"><div class="intro-ab"><span>A</span><span>B</span><em></em></div><div class="intro-send"><svg class="icon"><use href="../assets/icons.svg#share"/></svg></div></div>
+        <h1>Compare and share</h1>
+        <p>Hear before and after, then save.</p>
       </section>
     </div>
     <div class="onboard-foot">
@@ -102,16 +112,6 @@
         <div id="saveNotice" class="notice hidden" role="status" aria-live="polite"></div>
 
         <div class="field">
-          <span class="label">Strength</span>
-          <div class="segmented" role="group" aria-label="Strength">
-            <button class="seg preset" data-preset="natural" type="button">Natural</button>
-            <button class="seg preset active" data-preset="studio" type="button">Studio</button>
-            <button class="seg preset" data-preset="maximum" type="button">Maximum</button>
-          </div>
-          <p class="seg-hint" id="presetHint">Balanced cleanup for most clips.</p>
-        </div>
-
-        <div class="field">
           <span class="label">AI engine</span>
           <div class="choice-group choice-group-2">
             <button class="choice engine active" data-engine="dfn3" type="button"><b><svg class="icon icon-sm" aria-hidden="true"><use href="../assets/icons.svg#wind"/></svg>Outdoor</b><small>Wind, traffic, crowd</small></button>
@@ -121,22 +121,22 @@
 
         <div class="field">
           <span class="label">Voice</span>
-          <label class="toggle-row"><span><b>Steady volume</b><small>Every sentence equally loud, sudden shouts held back</small></span>
+          <label class="toggle-row"><span><b>Steady volume</b><small>Every sentence equally loud</small></span>
             <span class="switch-wrap"><input type="checkbox" id="evenLevelToggle" checked /><span class="switch" aria-hidden="true"></span></span></label>
-          <label class="toggle-row"><span><b>Soft voice</b><small>Warmer tone, gentler S sounds</small></span>
+          <label class="toggle-row"><span><b>Soft voice</b><small>Warmer tone</small></span>
             <span class="switch-wrap"><input type="checkbox" id="softVoiceToggle" /><span class="switch" aria-hidden="true"></span></span></label>
         </div>
 
         <button class="row-button" id="openAdvanced" type="button">
           <svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#sliders"/></svg>
           <span>Advanced controls</span>
-          <small class="mono" id="advancedSummary">90% · 50% · −16</small>
+          <small class="mono hidden" id="advancedSummary">100% · 50% · −16</small>
           <svg class="icon icon-sm" aria-hidden="true"><use href="../assets/icons.svg#chevron-right"/></svg>
         </button>
 
         <div class="processing hidden" id="processing" role="status">
           <div class="spinner"></div>
-          <div><b id="processingTitle">Cleaning background noise</b><small id="processingDetail">Local processing · your audio stays on device</small></div>
+          <div><b id="processingTitle">Cleaning background noise</b><small id="processingDetail">On your phone</small></div>
         </div>
 
         <div class="results hidden" id="results">
@@ -145,7 +145,12 @@
             <button class="ab-side play-card" type="button" data-version="original"><span class="ab-letter">A</span><span><b>Original</b><small id="originalDuration">Unprocessed</small></span></button>
             <button class="ab-side play-card active" type="button" data-version="enhanced"><span class="ab-letter">B</span><span><b>Enhanced</b><small id="enhancedDuration">Voice cleaned</small></span></button>
           </div>
-          <div class="now-playing" id="currentFile">Ready to compare</div>
+          <div class="compare-bar">
+            <button class="compare-play" id="comparePlay" type="button" aria-label="Play"><svg class="icon play-glyph" aria-hidden="true"><use href="../assets/icons.svg#play"/></svg><svg class="icon pause-glyph" aria-hidden="true"><use href="../assets/icons.svg#pause"/></svg></button>
+            <input id="compareSeek" type="range" min="0" max="1000" value="0" aria-label="Position" />
+            <span class="mono" id="compareTime">00:00 / 00:00</span>
+          </div>
+          <div class="sr-only" id="currentFile"></div>
           <div class="export-grid">
             <button class="btn btn-primary btn-lg" id="saveBtn" type="button"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#download"/></svg>Save WAV</button>
             <button class="btn btn-secondary btn-lg" id="shareBtn" type="button"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#share"/></svg>Share</button>
@@ -164,12 +169,12 @@
 
     <!-- Edit -->
     <section class="app-screen hidden" id="editScreen" data-screen="edit" data-title="Editor" data-back="studio">
-      <p class="editor-source" id="editorSourceLabel">Open a recording from Studio or Library to edit it.</p>
+      <p class="editor-source" id="editorSourceLabel">No clip open</p>
       <div class="editor-wave-wrap">
-        <canvas id="editorWaveform" class="editor-wave" aria-label="Audio waveform and trim selection. Drag the handles to trim."></canvas>
+        <canvas id="editorWaveform" class="editor-wave" aria-label="Audio waveform. Drag the handles to trim, or anywhere else to move forward and back."></canvas>
         <div class="editor-ruler mono" id="editorRuler" aria-hidden="true"></div>
       </div>
-      <p class="selection-readout" id="selectionReadout">Select a clip to see its duration.</p>
+      <p class="selection-readout" id="selectionReadout"></p>
 
       <div class="tool-tabs" role="tablist" aria-label="Edit tools">
         <button class="tool-tab active" data-tool="trim" type="button" role="tab" aria-selected="true"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#scissors"/></svg>Trim</button>
@@ -185,8 +190,8 @@
         </div>
       </div>
       <div class="tool-panel hidden" data-panel="fade">
-        <label class="range"><span class="range-head">Fade in<output id="fadeInValue">0 ms</output></span><input id="fadeInSlider" type="range" min="0" max="3000" step="100" value="0" /></label>
-        <label class="range"><span class="range-head">Fade out<output id="fadeOutValue">0 ms</output></span><input id="fadeOutSlider" type="range" min="0" max="3000" step="100" value="0" /></label>
+        <label class="range"><span class="range-head">Fade in<output id="fadeInValue">0.0 s</output></span><input id="fadeInSlider" type="range" min="0" max="3000" step="100" value="0" /></label>
+        <label class="range"><span class="range-head">Fade out<output id="fadeOutValue">0.0 s</output></span><input id="fadeOutSlider" type="range" min="0" max="3000" step="100" value="0" /></label>
       </div>
       <div class="tool-panel hidden" data-panel="gain">
         <label class="range"><span class="range-head">Gain<output id="gainValue">0 dB</output></span><input id="gainSlider" type="range" min="-12" max="12" step="1" value="0" /></label>
@@ -195,13 +200,12 @@
         <label class="range"><span class="range-head">Speed<output id="speedValue">1.00×</output></span><input id="speedSlider" type="range" min="0.75" max="1.25" step="0.05" value="1" /></label>
       </div>
 
-      <div class="preview-row">
-        <button class="round-btn preview-play" id="previewEditBtn" type="button" aria-label="Preview edit"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#play"/></svg></button>
-        <div class="preview-track"><span id="editProgress"></span></div>
-        <span class="preview-time mono" id="editTime">00:00 / 00:00</span>
+      <div class="compare-bar">
+        <button class="compare-play" id="previewEditBtn" type="button" aria-label="Play edit"><svg class="icon play-glyph" aria-hidden="true"><use href="../assets/icons.svg#play"/></svg><svg class="icon pause-glyph" aria-hidden="true"><use href="../assets/icons.svg#pause"/></svg></button>
+        <input id="editSeek" type="range" min="0" max="1000" value="0" aria-label="Position" />
+        <span class="mono" id="editTime">00:00 / 00:00</span>
       </div>
-      <button class="btn btn-primary btn-lg btn-block" id="saveEditBtn" type="button">Save edit</button>
-      <p class="fine-print">Saving creates a new clip. The source stays in your Library.</p>
+      <button class="btn btn-primary btn-lg btn-block" id="saveEditBtn" type="button">Save as new clip</button>
     </section>
 
     <!-- Library -->
@@ -213,38 +217,37 @@
     <!-- Settings -->
     <section class="app-screen hidden" id="settingsScreen" data-screen="settings" data-title="Settings" data-back="studio">
       <div class="settings-group">
-        <h2 class="label">Defaults for new clips</h2>
+        <h2 class="label">New clips</h2>
         <div class="card settings-card">
-          <label class="setting"><span><b>Strength</b><small>Used when you open a clip</small></span>
-            <select id="setDefaultPreset"><option value="natural">Natural</option><option value="studio">Studio</option><option value="maximum">Maximum</option></select></label>
-          <label class="setting"><span><b>AI engine</b><small>Outdoor handles wind and traffic</small></span>
+          <label class="setting"><span><b>AI engine</b></span>
             <select id="setDefaultEngine"><option value="dfn3">Outdoor</option><option value="gtcrn">Standard</option></select></label>
-          <label class="setting"><span><b>Loudness target</b><small>−16 LUFS suits social video</small></span>
-            <select id="setDefaultLoudness"><option value="-14">−14 LUFS (louder)</option><option value="-16">−16 LUFS</option><option value="-19">−19 LUFS</option><option value="-23">−23 LUFS (broadcast)</option></select></label>
-          <label class="setting"><span><b>Steady volume</b><small>Every sentence equally loud</small></span>
+          <label class="setting"><span><b>Loudness</b></span>
+            <select id="setDefaultLoudness"><option value="-14">Louder (−14)</option><option value="-16">Social (−16)</option><option value="-19">Quieter (−19)</option><option value="-23">Broadcast (−23)</option></select></label>
+          <label class="setting"><span><b>Steady volume</b></span>
             <span class="switch-wrap"><input type="checkbox" id="setEvenLevel" checked /><span class="switch" aria-hidden="true"></span></span></label>
-          <label class="setting"><span><b>Soft voice</b><small>Warmer tone, gentler S sounds</small></span>
+          <label class="setting"><span><b>Soft voice</b></span>
             <span class="switch-wrap"><input type="checkbox" id="setSoftVoice" /><span class="switch" aria-hidden="true"></span></span></label>
-          <label class="setting"><span><b>Enhance after recording</b><small>Start cleanup as soon as you stop</small></span>
+          <label class="setting"><span><b>Enhance after recording</b></span>
             <span class="switch-wrap"><input type="checkbox" id="setAutoEnhance" /><span class="switch" aria-hidden="true"></span></span></label>
-          <label class="setting"><span><b>Haptic feedback</b><small>Vibrate on record and save</small></span>
+          <label class="setting"><span><b>Vibration</b></span>
             <span class="switch-wrap"><input type="checkbox" id="setHaptics" checked /><span class="switch" aria-hidden="true"></span></span></label>
         </div>
       </div>
       <div class="settings-group">
-        <h2 class="label">Storage</h2>
+        <h2 class="label">Files</h2>
         <div class="card settings-card">
-          <div class="setting static"><span><b>Exports</b><small>Saved to the Documents folder</small></span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#move"/></svg></div>
-          <div class="setting static"><span><b>Library</b><small id="libraryUsage">Clips stay private on this phone</small></span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#library"/></svg></div>
+          <button class="setting link" id="saveFolderRow" type="button"><span><b>Save files to</b><small id="saveFolderName">Documents</small></span><svg class="icon icon-sm" aria-hidden="true"><use href="../assets/icons.svg#chevron-right"/></svg></button>
+          <button class="setting link hidden" id="saveFolderReset" type="button"><span><b>Use Documents again</b></span></button>
+          <div class="setting static"><span><b>Library</b><small id="libraryUsage">Only on this phone</small></span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#library"/></svg></div>
         </div>
       </div>
       <div class="settings-group">
         <h2 class="label">About</h2>
         <div class="card settings-card">
           <a class="setting link" href="https://xovxshnu.github.io/Cenerino/help.html" target="_blank" rel="noopener"><span><b>Help &amp; FAQ</b></span><svg class="icon icon-sm" aria-hidden="true"><use href="../assets/icons.svg#external"/></svg></a>
-          <a class="setting link" href="https://xovxshnu.github.io/Cenerino/privacy.html" target="_blank" rel="noopener"><span><b>Privacy</b><small>No uploads, no accounts, no tracking</small></span><svg class="icon icon-sm" aria-hidden="true"><use href="../assets/icons.svg#external"/></svg></a>
+          <a class="setting link" href="https://xovxshnu.github.io/Cenerino/privacy.html" target="_blank" rel="noopener"><span><b>Privacy</b></span><svg class="icon icon-sm" aria-hidden="true"><use href="../assets/icons.svg#external"/></svg></a>
           <a class="setting link" href="https://xovxshnu.github.io/Cenerino/whats-new.html" target="_blank" rel="noopener"><span><b>What's new</b></span><svg class="icon icon-sm" aria-hidden="true"><use href="../assets/icons.svg#external"/></svg></a>
-          <button class="setting link" id="replayOnboarding" type="button"><span><b>Show the intro again</b></span><svg class="icon icon-sm" aria-hidden="true"><use href="../assets/icons.svg#chevron-right"/></svg></button>
+          <button class="setting link" id="replayOnboarding" type="button"><span><b>Show intro</b></span><svg class="icon icon-sm" aria-hidden="true"><use href="../assets/icons.svg#chevron-right"/></svg></button>
           <div class="setting static"><span><b>Version</b><small id="appVersion">Cenerino</small></span></div>
         </div>
         <p class="fine-print">Powered by Teenofes. <a href="https://xovxshnu.github.io/Cenerino/licences.txt" target="_blank" rel="noopener">Open-source licences</a></p>
@@ -268,7 +271,7 @@
       <div class="sheet-grip" aria-hidden="true"></div>
       <div class="sheet-head"><h2 id="advTitle">Advanced controls</h2><button class="btn-icon" data-close-sheet type="button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#x"/></svg></button></div>
       <div class="sliders">
-        <label class="range"><span class="range-head">Noise reduction<output id="noiseReductionValue">90%</output></span><input id="noiseReductionSlider" type="range" min="0" max="100" value="90" /></label>
+        <label class="range"><span class="range-head">Noise reduction<output id="noiseReductionValue">100%</output></span><input id="noiseReductionSlider" type="range" min="0" max="100" value="100" /></label>
         <label class="range"><span class="range-head">Voice clarity<output id="voiceClarityValue">50%</output></span><input id="voiceClaritySlider" type="range" min="0" max="100" value="50" /></label>
         <label class="range"><span class="range-head">Loudness target<output id="loudnessValue">−16 LUFS</output></span><input id="loudnessSlider" type="range" min="-24" max="-12" value="-16" /></label>
       </div>

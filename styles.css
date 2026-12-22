@@ -178,7 +178,6 @@ summary .inline { display: inline; vertical-align: -3px; margin-right: var(--s-1
   .app-band { grid-template-columns: 1fr; padding: var(--s-6); gap: var(--s-8); }
   .footer-grid { grid-template-columns: 1fr; gap: var(--s-8); }
   .hero-actions .btn { flex: 1 1 100%; }
-  .choice-group-3 { grid-template-columns: 1fr; }
   .studio-head h1 { font-size: var(--fs-28); }
   .card { padding: var(--s-5); }
 }
@@ -373,9 +372,6 @@ summary .inline { display: inline; vertical-align: -3px; margin-right: var(--s-1
 .pd-clip > i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--c-accent-soft); color: var(--c-accent); }
 .pd-clip > span { display: grid; font-size: 12px; font-weight: 600; }
 .pd-clip small { font-size: 9.5px; font-weight: 400; color: var(--c-text-muted); }
-.pd-seg { align-self: stretch; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 14px; padding: 3px; border-radius: 10px; background: var(--c-surface); border: 1px solid var(--c-border); font-size: 10.5px; text-align: center; }
-.pd-seg span { padding: 7px 0; border-radius: 7px; color: var(--c-text-muted); }
-.pd-seg .on { background: var(--c-surface-3); color: var(--c-text); font-weight: 600; }
 .pd-engine { align-self: stretch; display: flex; gap: 8px; align-items: center; margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid var(--c-accent-line, rgba(162, 139, 255, 0.4)); background: var(--c-accent-soft); color: var(--c-accent-strong); }
 .pd-engine span { display: grid; font-size: 11px; font-weight: 600; }
 .pd-engine small { font-size: 9px; font-weight: 400; color: var(--c-text-muted); }

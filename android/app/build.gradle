@@ -77,6 +77,11 @@ android {
         }
     }
     buildTypes {
+        // Test builds install next to the released app, as "Cenerino Test" (src/debug/res), with
+        // their own clips. Without this, Android refuses them: they are signed with another key.
+        debug {
+            applicationIdSuffix ".test"
+        }
         release {
             if (releaseStoreFile) signingConfig signingConfigs.release
             minifyEnabled false

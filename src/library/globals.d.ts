@@ -18,7 +18,7 @@ declare global {
         files: SaveFile[];
         title: string;
         share: boolean;
-        onSaved: () => void;
+        onSaved: (saved: { fileName: string; location: string }) => void;
         webDownload: (list: SaveFile[]) => void;
         webShare: (list: SaveFile[]) => Promise<void>;
       }): Promise<unknown>;

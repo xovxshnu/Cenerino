@@ -10,7 +10,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
   const native = Capacitor.isNativePlatform();
   const SETTINGS_KEY = 'cenerino.settings.v1';
   const ONBOARD_KEY = 'cenerino.onboarded.v1';
-  const defaults = { preset: 'studio', engine: 'dfn3', loudness: -16, evenLevel: true, softVoice: false, autoEnhance: false, haptics: true };
+  const defaults = { engine: 'dfn3', loudness: -16, evenLevel: true, softVoice: false, autoEnhance: false, haptics: true };
   const load = () => { try { return { ...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') }; } catch { return { ...defaults }; } };
   let settings = load();
   let applying = false;
@@ -100,12 +100,6 @@ import { StatusBar, Style } from '@capacitor/status-bar';
     $('advancedSummary').textContent = `${$('noiseReductionSlider').value}% · ${$('voiceClaritySlider').value}% · ${loud < 0 ? '−' + Math.abs(loud) : loud}`;
   };
   ['noiseReductionSlider', 'voiceClaritySlider', 'loudnessSlider'].forEach(id => $(id).addEventListener('input', summarize));
-  const presetHints = { natural: 'Gentle cleanup that keeps the room feel.', studio: 'Balanced cleanup for most clips.', maximum: 'Strongest cleanup for loud wind, traffic or crowds.' };
-  document.querySelectorAll('.preset').forEach(button => button.addEventListener('click', () => {
-    $('presetHint').textContent = presetHints[button.dataset.preset] || '';
-    setTimeout(summarize, 0);
-    if (!applying) buzz();
-  }));
   ['evenLevelToggle', 'softVoiceToggle'].forEach(id => $(id).addEventListener('change', () => buzz()));
   document.querySelectorAll('.engine').forEach(button => button.addEventListener('click', () => { if (!applying) buzz(); }));
 
@@ -162,7 +156,8 @@ import { StatusBar, Style } from '@capacitor/status-bar';
   /* Settings */
   function applyDefaults() {
     applying = true;
-    document.querySelector(`.preset[data-preset="${settings.preset}"]`)?.click();
+    $('noiseReductionSlider').value = '100';
+    $('noiseReductionSlider').dispatchEvent(new Event('input', { bubbles: true }));
     document.querySelector(`.engine[data-engine="${settings.engine}"]`)?.click();
     const loud = $('loudnessSlider');
     loud.value = String(settings.loudness);
@@ -172,7 +167,6 @@ import { StatusBar, Style } from '@capacitor/status-bar';
     summarize();
     applying = false;
   }
-  $('setDefaultPreset').value = settings.preset;
   $('setDefaultEngine').value = settings.engine;
   $('setDefaultLoudness').value = String(settings.loudness);
   $('setEvenLevel').checked = settings.evenLevel;
@@ -185,7 +179,6 @@ import { StatusBar, Style } from '@capacitor/status-bar';
     if (key !== 'autoEnhance' && key !== 'haptics') applyDefaults();
     toast('Saved');
   });
-  bind('setDefaultPreset', 'preset', el => el.value);
   bind('setDefaultEngine', 'engine', el => el.value);
   bind('setDefaultLoudness', 'loudness', el => Number(el.value));
   bind('setEvenLevel', 'evenLevel', el => el.checked);
@@ -195,7 +188,35 @@ import { StatusBar, Style } from '@capacitor/status-bar';
   applyDefaults();
   // New clips start from the saved defaults, not whatever the last clip used.
   window.addEventListener('cenerino:clip', event => { if (event.detail?.originalBlob && !event.detail.enhancedBlob && !event.detail.id) applyDefaults(); });
-  if (navigator.storage?.estimate) navigator.storage.estimate().then(({ usage }) => { if (usage > 1048576) $('libraryUsage').textContent = `About ${(usage / 1048576).toFixed(0)} MB used on this phone`; }).catch(() => {});
+  if (navigator.storage?.estimate) navigator.storage.estimate().then(({ usage }) => { if (usage > 1048576) $('libraryUsage').textContent = `${(usage / 1048576).toFixed(0)} MB on this phone`; }).catch(() => {});
+
+  /* Save folder: Android's own folder picker. Other platforms use their normal downloads. */
+  const showFolder = info => {
+    const chosen = Boolean(info?.chosen);
+    $('saveFolderName').textContent = !chosen ? 'Documents' : info.available ? info.name : `${info.name} is missing. Using Documents.`;
+    $('saveFolderReset').classList.toggle('hidden', !chosen);
+  };
+  if (native) {
+    let folder = null;
+    const refreshFolder = () => folder?.get().then(showFolder).catch(() => {});
+    nativeSaveReady.then(save => { folder = save.folder; refreshFolder(); }).catch(() => {}); // from app.js
+    window.addEventListener('cenerino:screen', event => { if (event.detail.name === 'settings') refreshFolder(); });
+    $('saveFolderRow').addEventListener('click', async () => {
+      try {
+        const info = await folder?.pick();
+        if (!info) return;
+        showFolder(info);
+        if (!info.cancelled) toast(`Saving to ${info.name}`);
+      } catch (error) { toast(error.message || String(error), { error: true }); }
+    });
+    $('saveFolderReset').addEventListener('click', async () => {
+      try { showFolder(await folder.clear()); toast('Saving to Documents'); } catch (error) { toast(error.message || String(error), { error: true }); }
+    });
+  } else $('saveFolderRow').classList.add('hidden');
+
+  /* Opening: tap to skip. CSS hides it even if this script never runs. */
+  $('opening').addEventListener('pointerdown', () => $('opening').remove());
+  $('opening').addEventListener('animationend', event => { if (event.target === $('opening')) $('opening').remove(); });
 
   /* Onboarding */
   const track = $('onboardTrack'), dots = [...$('onboardDots').children];
@@ -204,6 +225,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
     slide = Math.max(0, Math.min(2, index));
     track.style.transform = `translateX(${-slide * 100}%)`;
     dots.forEach((dot, i) => dot.classList.toggle('active', i === slide));
+    [...track.children].forEach((el, i) => el.classList.toggle('active', i === slide)); // only the visible slide animates
     $('onboardNext').textContent = slide === 2 ? 'Get started' : 'Next';
   }
   function finishOnboarding() {

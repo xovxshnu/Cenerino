@@ -150,7 +150,7 @@ import { downloadClip } from '../src/library/save.ts';
         collection: previous?.collection || 'Inbox',
         favorite: Boolean(previous?.favorite),
         duration: detail.duration || 0,
-        preset: detail.preset || 'studio',
+        preset: detail.preset || 'maximum',
         controls: detail.controls || {},
         originalBlob: detail.originalBlob,
         enhancedBlob: detail.enhancedBlob || (sameEnhancement ? previous.enhancedBlob : null),
@@ -169,9 +169,9 @@ import { downloadClip } from '../src/library/save.ts';
   let currentScreen = 'studio';
   function showScreen(name) {
     if (name === 'edit' && !window.CenerinoStudio.getCurrent().originalBuffer) {
-      $('editorSourceLabel').textContent = 'Open a recording from Studio or Library to edit it.';
+      $('editorSourceLabel').textContent = 'No clip open';
       document.querySelectorAll('.app-screen').forEach(screen => screen.classList.toggle('hidden', screen.id !== screenIds.studio));
-      $('libraryStatus').textContent = 'Choose a clip from your Library before opening Edit.';
+      $('libraryStatus').textContent = 'Choose a clip to edit first.';
       name = 'studio';
     }
     document.querySelectorAll('.app-screen').forEach(screen => screen.classList.toggle('hidden', screen.id !== screenIds[name]));
@@ -190,32 +190,90 @@ import { downloadClip } from '../src/library/save.ts';
   window.addEventListener('cenerino:edit-created', () => showScreen('enhance'));
   window.addEventListener('cenerino:closed', () => showScreen('studio'));
   $('quickEnhanceBtn').addEventListener('click', () => { window.CenerinoStudio.queueQuickEnhance(); $('fileInput').click(); });
+  /* Editor waveform. It shows what the edit will sound like: gain changes the height, fades taper
+     the ends and speed squeezes or stretches the selection. Values ease towards the sliders. */
+  const BASE_LOOK = { gain: 1, fadeIn: 0, fadeOut: 0, speed: 1 };
+  let look = { ...BASE_LOOK };
+  let peaks = new Float32Array(0);
+  let playhead = 0; // seconds in the source clip
+  let frozenSpan = 0; // keeps the scale still while a handle is dragged
+  let drawFrame = 0;
+  const calmMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const wantedLook = () => ({
+    gain: Math.pow(10, Number($('gainSlider').value) / 20),
+    fadeIn: Number($('fadeInSlider').value) / 1000,
+    fadeOut: Number($('fadeOutSlider').value) / 1000,
+    speed: Number($('speedSlider').value) || 1,
+  });
+  const selection = () => ({
+    start: Math.max(0, Number($('trimStart').value) || 0),
+    end: Math.min(editorDuration, Number($('trimEnd').value) || editorDuration),
+  });
+  // Source time <-> time on screen. Only the selection is squeezed or stretched by speed.
+  function timeline() {
+    const { start, end } = selection(), length = (end - start) / look.speed, total = start + length + (editorDuration - end);
+    const span = frozenSpan || Math.max(editorDuration, total) || 1;
+    return {
+      start, end, length, total, span,
+      toView: t => (t <= start ? t : t <= end ? start + (t - start) / look.speed : start + length + (t - end)),
+      toSource: v => (v <= start ? v : v <= start + length ? start + (v - start) * look.speed : end + (v - start - length)),
+    };
+  }
+  function measurePeaks() {
+    const count = editorBuffer ? 4000 : 0;
+    peaks = new Float32Array(count);
+    if (!count) return;
+    const data = editorBuffer.getChannelData(0);
+    for (let i = 0; i < count; i++) {
+      const to = Math.floor((i + 1) * data.length / count);
+      let peak = 0;
+      for (let j = Math.floor(i * data.length / count); j < to; j++) peak = Math.max(peak, Math.abs(data[j]));
+      peaks[i] = peak;
+    }
+  }
+  function peakBetween(from, to) {
+    const first = Math.max(0, Math.floor(from / editorDuration * peaks.length)), last = Math.min(peaks.length, Math.max(first + 1, Math.ceil(to / editorDuration * peaks.length)));
+    let peak = 0;
+    for (let i = first; i < last; i++) peak = Math.max(peak, peaks[i]);
+    return peak;
+  }
+  function fadeAt(seconds, length) {
+    const fadeIn = Math.min(look.fadeIn, length / 2), fadeOut = Math.min(look.fadeOut, length / 2);
+    return Math.max(0, Math.min(1, fadeIn ? seconds / fadeIn : 1, fadeOut ? (length - seconds) / fadeOut : 1));
+  }
   function drawEditorWaveform() {
-    const canvas = $('editorWaveform');
-    const ctx = canvas.getContext('2d');
-    const rect = canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = Math.max(1, Math.round(rect.width * dpr));
-    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    const canvas = $('editorWaveform'), rect = canvas.getBoundingClientRect();
+    if (!rect.width) return;
+    const ctx = canvas.getContext('2d'), dpr = window.devicePixelRatio || 1;
+    const width = Math.max(1, Math.round(rect.width * dpr)), height = Math.max(1, Math.round(rect.height * dpr));
+    if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, rect.width, rect.height);
     ctx.fillStyle = '#11182d'; ctx.fillRect(0, 0, rect.width, rect.height);
     if (!editorBuffer) {
-      ctx.fillStyle = '#a9b1c9'; ctx.font = '13px Inter, system-ui'; ctx.textAlign = 'center'; ctx.fillText('Choose a clip to see its waveform', rect.width / 2, rect.height / 2);
+      ctx.fillStyle = '#a9b1c9'; ctx.font = '13px Inter, system-ui'; ctx.textAlign = 'center'; ctx.fillText('No clip open', rect.width / 2, rect.height / 2);
       return;
     }
-    const data = editorBuffer.getChannelData(0), bins = Math.max(30, Math.floor(rect.width / 4)), mid = rect.height / 2 - 6;
-    const start = Math.max(0, Number($('trimStart').value) || 0) / editorDuration;
-    const end = Math.min(editorDuration, Number($('trimEnd').value) || editorDuration) / editorDuration;
-    const sx = start * rect.width, ex = end * rect.width;
-    ctx.fillStyle = 'rgba(162, 139, 255, 0.16)'; ctx.fillRect(sx, 6, ex - sx, rect.height - 24);
-    for (let i = 0; i < bins; i++) {
-      const from = Math.floor(i * data.length / bins), to = Math.max(from + 1, Math.floor((i + 1) * data.length / bins));
-      let peak = 0; for (let j = from; j < Math.min(to, data.length); j++) peak = Math.max(peak, Math.abs(data[j]));
-      const x = (i + .5) * rect.width / bins, h = Math.max(2, peak * (rect.height * .34));
-      const selected = i / bins >= start && i / bins <= end;
-      ctx.fillStyle = selected ? '#bd83ff' : '#625678';
-      ctx.beginPath(); ctx.roundRect(x - 1.5, mid - h, 3, h * 2, 2); ctx.fill();
+    const line = timeline(), px = v => v / line.span * rect.width, mid = rect.height / 2 - 6, tall = rect.height * .4;
+    const sx = px(line.start), ex = px(line.start + line.length);
+    ctx.fillStyle = 'rgba(162, 139, 255, 0.14)'; ctx.fillRect(sx, 6, ex - sx, rect.height - 24);
+    const bars = Math.max(30, Math.floor(rect.width / 4)), step = line.span / bars;
+    for (let i = 0; i < bars; i++) {
+      const v = (i + .5) * step;
+      if (v > line.total) break;
+      const inside = v >= line.start && v <= line.start + line.length;
+      let level = peakBetween(line.toSource(i * step), line.toSource((i + 1) * step));
+      if (inside) level *= look.gain * fadeAt(v - line.start, line.length);
+      const limited = inside && level > .98, h = Math.max(1.5, Math.min(1, level) * tall);
+      ctx.fillStyle = !inside ? '#4a4663' : limited ? '#fbbf24' : line.toSource(v) <= playhead ? '#e2d8ff' : '#a28bff';
+      ctx.beginPath(); ctx.roundRect(px(v) - 1.5, mid - h, 3, h * 2, 2); ctx.fill();
+    }
+    if (look.fadeIn > .005 || look.fadeOut > .005) {
+      ctx.strokeStyle = '#f5f5ff'; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const at = line.length * i / 80, y = mid - fadeAt(at, line.length) * tall;
+        if (i) ctx.lineTo(px(line.start + at), y); else ctx.moveTo(px(line.start), y);
+      }
+      ctx.stroke();
     }
     // Trim handles: a line with a round knob at the bottom.
     for (const hx of [sx, ex]) {
@@ -223,35 +281,81 @@ import { downloadClip } from '../src/library/save.ts';
       ctx.fillStyle = '#f5f5ff'; ctx.fillRect(x - 1, 6, 2, rect.height - 24);
       ctx.beginPath(); ctx.arc(x, rect.height - 12, 7, 0, Math.PI * 2); ctx.fill();
     }
+    // Playhead: drag anywhere on the waveform to move it.
+    const x = Math.min(rect.width - 2, Math.max(2, px(line.toView(playhead))));
+    ctx.fillStyle = '#34d399'; ctx.fillRect(x - 1, 2, 2, rect.height - 22);
+    ctx.beginPath(); ctx.arc(x, 6, 5, 0, Math.PI * 2); ctx.fill();
   }
-  // Drag the trim handles on the waveform.
+  // Redraws on the next frame, and keeps going only while something is moving.
+  function refreshWaveform() {
+    if (drawFrame) return;
+    drawFrame = requestAnimationFrame(() => {
+      drawFrame = 0;
+      const wanted = wantedLook();
+      let moving = false;
+      for (const key of Object.keys(wanted)) {
+        const gap = wanted[key] - look[key];
+        if (Math.abs(gap) < .004 || calmMotion?.matches) look[key] = wanted[key];
+        else { look[key] += gap * .22; moving = true; }
+      }
+      const playing = previewing && !player.paused && !player.ended;
+      if (playing) { const { start, end } = selection(); playhead = Math.min(end, start + player.currentTime * previewSpeed); }
+      drawEditorWaveform();
+      renderEditTime();
+      if ((moving || playing) && !$('editScreen').classList.contains('hidden')) refreshWaveform();
+    });
+  }
+  function renderEditTime() {
+    const { start, end } = selection(), speed = wantedLook().speed, total = Math.max(0, (end - start) / speed), at = Math.max(0, Math.min(total, (playhead - start) / speed));
+    $('editTime').textContent = `${formatDuration(at)} / ${formatDuration(total)}`;
+    $('editSeek').value = String(total ? Math.round(at / total * 1000) : 0);
+  }
+  // Drag a trim handle, or anywhere else to move forward and back.
   (() => {
     const canvas = $('editorWaveform');
-    let dragging = null;
-    const timeAt = event => { const r = canvas.getBoundingClientRect(); return Math.max(0, Math.min(1, (event.clientX - r.left) / r.width)) * editorDuration; };
-    canvas.addEventListener('pointerdown', event => {
-      if (!editorDuration) return;
-      const t = timeAt(event), s0 = Number($('trimStart').value) || 0, e0 = Number($('trimEnd').value) || editorDuration;
-      dragging = Math.abs(t - s0) <= Math.abs(t - e0) ? 'trimStart' : 'trimEnd';
-      canvas.setPointerCapture(event.pointerId);
-      move(event);
-    });
+    let dragging = null, resume = false;
+    const viewAt = event => { const r = canvas.getBoundingClientRect(); return Math.max(0, Math.min(1, (event.clientX - r.left) / r.width)) * timeline().span; };
     const move = event => {
       if (!dragging) return;
-      const t = timeAt(event), s0 = Number($('trimStart').value) || 0, e0 = Number($('trimEnd').value) || editorDuration;
-      const value = dragging === 'trimStart' ? Math.min(t, e0 - 0.1) : Math.max(t, s0 + 0.1);
+      const v = viewAt(event), line = timeline();
+      if (dragging === 'playhead') { seekPreview(line.toSource(v)); return; }
+      const value = dragging === 'trimStart' ? Math.min(v, line.end - 0.1) : Math.max(line.start + (v - line.start) * look.speed, line.start + 0.1);
       $(dragging).value = Math.max(0, Math.min(editorDuration, value)).toFixed(2);
       updateSelection();
     };
+    canvas.addEventListener('pointerdown', event => {
+      if (!editorDuration) return;
+      const r = canvas.getBoundingClientRect(), line = timeline(), x = event.clientX - r.left;
+      const toStart = Math.abs(x - line.start / line.span * r.width), toEnd = Math.abs(x - (line.start + line.length) / line.span * r.width);
+      dragging = Math.min(toStart, toEnd) > 22 ? 'playhead' : toStart <= toEnd ? 'trimStart' : 'trimEnd';
+      frozenSpan = line.span;
+      resume = previewing && !player.paused && !player.ended;
+      if (resume) player.pause();
+      canvas.setPointerCapture(event.pointerId);
+      if (dragging === 'playhead') move(event);
+    });
     canvas.addEventListener('pointermove', move);
-    ['pointerup', 'pointercancel'].forEach(type => canvas.addEventListener(type, () => { dragging = null; }));
+    ['pointerup', 'pointercancel'].forEach(type => canvas.addEventListener(type, () => {
+      if (!dragging) return;
+      dragging = null; frozenSpan = 0;
+      if (resume) startPreview();
+      resume = false;
+      renderRuler(); refreshWaveform();
+    }));
   })();
   function renderRuler() {
     const ruler = $('editorRuler');
     if (!editorDuration) { ruler.innerHTML = ''; return; }
-    ruler.innerHTML = [0, 1, 2, 3].map(i => `<span>${formatDuration(editorDuration * i / 3)}</span>`).join('');
+    const { start, end } = selection(), span = Math.max(editorDuration, start + (end - start) / wantedLook().speed + editorDuration - end);
+    ruler.innerHTML = [0, 1, 2, 3].map(i => `<span>${formatDuration(span * i / 3)}</span>`).join('');
   }
-  const readout = (start, end) => `Selected: ${formatDuration(start)} – ${formatDuration(end)} (${formatDuration(end - start)})`;
+  const readout = (start, end) => `${formatDuration(start)} – ${formatDuration(end)} · ${formatDuration(end - start)} selected`;
+  const showToolValues = () => {
+    $('fadeInValue').textContent = `${(Number($('fadeInSlider').value) / 1000).toFixed(1)} s`;
+    $('fadeOutValue').textContent = `${(Number($('fadeOutSlider').value) / 1000).toFixed(1)} s`;
+    $('gainValue').textContent = `${Number($('gainSlider').value) > 0 ? '+' : ''}${$('gainSlider').value} dB`;
+    $('speedValue').textContent = `${Number($('speedSlider').value).toFixed(2)}×`;
+  };
   async function prepareEditor(id = null) {
     const current = window.CenerinoStudio.getCurrent();
     if (id && id !== openedEditorId) {
@@ -266,14 +370,20 @@ import { downloadClip } from '../src/library/save.ts';
     editorBuffer = state.enhancedBuffer || state.originalBuffer;
     editorName = state.name || 'Voice clip';
     editorDuration = editorBuffer?.duration || 0;
-    $('editorSourceLabel').textContent = editorBuffer ? `${editorName} · ${state.enhancedBuffer ? 'Enhanced version' : 'Original recording'} · ${formatDuration(editorDuration)}` : 'Open a recording from Studio or Library to edit it.';
+    $('editorSourceLabel').textContent = editorBuffer ? `${editorName} · ${state.enhancedBuffer ? 'Enhanced' : 'Original'}` : 'No clip open';
     $('trimStart').max = String(editorDuration); $('trimStart').value = '0';
     $('trimEnd').max = String(editorDuration); $('trimEnd').value = String(editorDuration);
-    $('selectionReadout').textContent = editorDuration ? readout(0, editorDuration) : 'Select a clip to see its duration.';
-    $('editTime').textContent = `00:00 / ${formatDuration(editorDuration)}`;
-    $('editProgress').style.width = '0%';
+    $('selectionReadout').textContent = editorDuration ? readout(0, editorDuration) : '';
+    // Every clip starts with clean tools, so an earlier gain or fade is never applied twice.
+    for (const [id, value] of [['fadeInSlider', 0], ['fadeOutSlider', 0], ['gainSlider', 0], ['speedSlider', 1]]) $(id).value = String(value);
+    showToolValues();
+    if (previewing) player.pause();
+    previewing = false;
+    look = { ...BASE_LOOK };
+    playhead = 0;
+    measurePeaks();
     renderRuler();
-    drawEditorWaveform();
+    refreshWaveform();
   }
   function updateSelection() {
     let start = Math.max(0, Math.min(editorDuration, Number($('trimStart').value) || 0));
@@ -284,13 +394,16 @@ import { downloadClip } from '../src/library/save.ts';
     }
     const selected = Math.max(0, end - start);
     $('selectionReadout').textContent = readout(start, start + selected);
-    drawEditorWaveform();
+    playhead = Math.max(start, Math.min(end, playhead));
+    if (!frozenSpan) renderRuler();
+    refreshWaveform();
   }
   $('trimStart').addEventListener('input', updateSelection); $('trimEnd').addEventListener('input', updateSelection);
-  $('fadeInSlider').addEventListener('input', () => $('fadeInValue').textContent = `${$('fadeInSlider').value} ms`);
-  $('fadeOutSlider').addEventListener('input', () => $('fadeOutValue').textContent = `${$('fadeOutSlider').value} ms`);
-  $('gainSlider').addEventListener('input', () => $('gainValue').textContent = `${Number($('gainSlider').value) > 0 ? '+' : ''}${$('gainSlider').value} dB`);
-  $('speedSlider').addEventListener('input', () => $('speedValue').textContent = `${Number($('speedSlider').value).toFixed(2)}×`);
+  for (const id of ['fadeInSlider', 'fadeOutSlider', 'gainSlider', 'speedSlider']) {
+    $(id).addEventListener('input', () => { showToolValues(); renderRuler(); refreshWaveform(); });
+    // While the preview plays, let go of a slider to hear the change from the same place.
+    $(id).addEventListener('change', () => { if (previewing && !player.paused && !player.ended) startPreview(); });
+  }
   function makeEditedBuffer() {
     if (!editorBuffer || !editorDuration) throw new Error('Open a recording before editing it');
     const sr = editorBuffer.sampleRate, start = Math.floor(Math.max(0, Number($('trimStart').value) || 0) * sr);
@@ -314,28 +427,57 @@ import { downloadClip } from '../src/library/save.ts';
       }
       channels.push(result);
     }
-    if (peak > .98) { const scale = .98 / peak; channels.forEach(channel => { for (let i = 0; i < channel.length; i++) channel[i] *= scale; }); }
+    // Hold back only the loudest peaks, so turning the gain up really makes a clip louder.
+    if (peak > .98) channels.forEach((channel, index) => { channels[index] = window.VoiceAudio.peakLimit(channel, sr, -0.2); });
     const speedContext = audioContext();
     const result = speedContext.createBuffer(channels.length, outLength, sr);
     channels.forEach((channel, index) => result.copyToChannel(channel, index));
     void speedContext.close();
     return result;
   }
-  let previewing = false;
-  player.addEventListener('timeupdate', () => {
-    if (!previewing || !player.duration) return;
-    $('editProgress').style.width = `${Math.min(100, player.currentTime / player.duration * 100)}%`;
-    $('editTime').textContent = `${formatDuration(player.currentTime)} / ${formatDuration(player.duration)}`;
+  let previewing = false; // the player holds this editor's preview
+  let previewKey = '';
+  let previewSpeed = 1;
+  const editKey = () => JSON.stringify([selection(), wantedLook()]);
+  function seekPreview(source) {
+    const { start, end } = selection();
+    playhead = Math.max(start, Math.min(end, source));
+    if (previewing && previewKey === editKey()) player.currentTime = (playhead - start) / previewSpeed;
+    refreshWaveform();
+  }
+  function startPreview() {
+    try {
+      const { start, end } = selection();
+      if (playhead >= end - .05 || playhead < start) playhead = start;
+      if (!previewing || previewKey !== editKey()) {
+        const from = playhead;
+        window.CenerinoStudio.playBlob(window.CenerinoStudio.createWav(makeEditedBuffer()));
+        previewing = true; previewKey = editKey(); previewSpeed = wantedLook().speed;
+        playhead = from;
+        if (from > start) player.addEventListener('loadedmetadata', () => { if (previewing) player.currentTime = (from - start) / previewSpeed; }, { once: true });
+      } else {
+        player.currentTime = (playhead - start) / previewSpeed;
+        void player.play();
+      }
+    } catch (error) { $('libraryStatus').textContent = error.message || String(error); }
+  }
+  const syncPreviewButton = () => {
+    const playing = previewing && !player.paused && !player.ended;
+    $('previewEditBtn').classList.toggle('is-playing', playing);
+    $('previewEditBtn').setAttribute('aria-label', playing ? 'Pause' : 'Play edit');
+  };
+  player.addEventListener('play', () => { syncPreviewButton(); if (previewing) refreshWaveform(); });
+  player.addEventListener('playing', () => { syncPreviewButton(); if (previewing) refreshWaveform(); });
+  player.addEventListener('pause', syncPreviewButton);
+  player.addEventListener('ended', () => { if (previewing) { playhead = selection().start; refreshWaveform(); } syncPreviewButton(); });
+  window.addEventListener('cenerino:playback', () => { previewing = false; syncPreviewButton(); });
+  // Leaving a screen stops its sound, because its pause button is gone.
+  window.addEventListener('cenerino:screen', event => {
+    if (previewing && event.detail.name !== 'edit') player.pause();
+    if (event.detail.name !== 'enhance') window.CenerinoStudio.stopCompare();
   });
-  player.addEventListener('ended', () => { previewing = false; $('previewEditBtn').classList.remove('is-playing'); });
-  player.addEventListener('pause', () => $('previewEditBtn').classList.remove('is-playing'));
-  window.addEventListener('cenerino:playback', () => { previewing = false; });
-  $('previewEditBtn').addEventListener('click', () => {
-    if (previewing && !player.paused) { player.pause(); return; }
-    if (previewing && player.paused && player.currentTime < player.duration) { void player.play(); $('previewEditBtn').classList.add('is-playing'); return; }
-    try { window.CenerinoStudio.playBlob(window.CenerinoStudio.createWav(makeEditedBuffer())); previewing = true; $('previewEditBtn').classList.add('is-playing'); }
-    catch (error) { $('libraryStatus').textContent = error.message || String(error); }
-  });
+  $('previewEditBtn').addEventListener('click', () => { if (previewing && !player.paused) player.pause(); else startPreview(); });
+  $('editSeek').addEventListener('input', () => { const { start, end } = selection(); seekPreview(start + (end - start) * Number($('editSeek').value) / 1000); });
   $('saveEditBtn').addEventListener('click', () => {
     try {
       const edited = makeEditedBuffer();
@@ -344,7 +486,7 @@ import { downloadClip } from '../src/library/save.ts';
       openedEditorId = null;
     } catch (error) { $('libraryStatus').textContent = error.message || String(error); }
   });
-  window.addEventListener('resize', () => { if (!$('editScreen').classList.contains('hidden')) drawEditorWaveform(); });
+  window.addEventListener('resize', () => { if (!$('editScreen').classList.contains('hidden')) refreshWaveform(); });
   // Used by the React Library screen.
   window.CenerinoApp = {
     async openClip(clip, target) {
