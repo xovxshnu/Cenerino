@@ -205,6 +205,8 @@ import { downloadClip } from '../src/library/save.ts';
     fadeOut: Number($('fadeOutSlider').value) / 1000,
     speed: Number($('speedSlider').value) || 1,
   });
+  // The clip's end for the trim box, rounded up so the last few milliseconds are never cut.
+  const endOfClip = () => (Math.ceil(editorDuration * 100 - 1e-6) / 100).toFixed(2);
   const selection = () => ({
     start: Math.max(0, Number($('trimStart').value) || 0),
     end: Math.min(editorDuration, Number($('trimEnd').value) || editorDuration),
@@ -320,7 +322,7 @@ import { downloadClip } from '../src/library/save.ts';
       const v = viewAt(event), line = timeline();
       if (dragging === 'playhead') { seekPreview(line.toSource(v)); return; }
       const value = dragging === 'trimStart' ? Math.min(v, line.end - 0.1) : Math.max(line.start + (v - line.start) * look.speed, line.start + 0.1);
-      $(dragging).value = Math.max(0, Math.min(editorDuration, value)).toFixed(2);
+      $(dragging).value = value >= editorDuration ? endOfClip() : Math.max(0, value).toFixed(2);
       updateSelection();
     };
     canvas.addEventListener('pointerdown', event => {
@@ -372,7 +374,7 @@ import { downloadClip } from '../src/library/save.ts';
     editorDuration = editorBuffer?.duration || 0;
     $('editorSourceLabel').textContent = editorBuffer ? `${editorName} · ${state.enhancedBuffer ? 'Enhanced' : 'Original'}` : 'No clip open';
     $('trimStart').max = String(editorDuration); $('trimStart').value = '0';
-    $('trimEnd').max = String(editorDuration); $('trimEnd').value = String(editorDuration);
+    $('trimEnd').max = $('trimEnd').value = endOfClip();
     $('selectionReadout').textContent = editorDuration ? readout(0, editorDuration) : '';
     // Every clip starts with clean tools, so an earlier gain or fade is never applied twice.
     for (const [id, value] of [['fadeInSlider', 0], ['fadeOutSlider', 0], ['gainSlider', 0], ['speedSlider', 1]]) $(id).value = String(value);
